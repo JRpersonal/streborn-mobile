@@ -1,0 +1,22 @@
+ST Reborn mobile app, part of STR (SoundTouch Reborn)
+Copyright 2026 Jens Roggenfelder (JRpersonal)
+https://github.com/JRpersonal/streborn
+
+This product includes software developed as STR (SoundTouch Reborn) by
+Jens Roggenfelder. A work based on it must keep this notice, and show it
+wherever it shows its other attribution notices (an About or credits
+screen, the README, the website), as section 4(d) of the Apache License
+2.0 requires.
+
+The names "STR", "ST Reborn" and "SoundTouch Reborn" identify the original
+project. The Apache License grants no permission to use them (section 6).
+A fork or derived work must use a different name.
+
+The app uses third-party packages under their own licences (BSD-3-Clause
+and MIT); README.md lists them, and the app shows their full texts under
+About > Open-source licenses.
+
+"Bose" and "SoundTouch" are registered trademarks of Bose Corporation. ST
+Reborn is an unofficial, community-built project, not affiliated with,
+endorsed by, or authorized by Bose. It is provided as-is, without warranty
+of any kind.

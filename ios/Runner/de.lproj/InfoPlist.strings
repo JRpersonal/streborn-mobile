@@ -1,0 +1,2 @@
+/* Zeigt iOS, wenn die App zum ersten Mal Zugriff aufs lokale Netzwerk anfragt. */
+"NSLocalNetworkUsageDescription" = "ST Reborn sucht deine SoundTouch-Lautsprecher im lokalen Netzwerk und öffnet ihre Fernbedienung.";

@@ -1,0 +1,31 @@
+name: streborn_mobile
+description: "ST Reborn: finds STR speakers on the local network and opens their phone page."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+# Kept deliberately small and well-known. Every package and its license is
+# listed in README.md; update that table when this list changes.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.6.0
+  intl: any
+  material_ui: ^1.1.0
+  nsd: ^5.0.1
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  webview_flutter: ^4.14.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true

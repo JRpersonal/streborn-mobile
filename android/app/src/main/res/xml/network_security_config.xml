@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  STR agents serve their API and phone page over plain HTTP on the local
+  network (ports 8888 and 17008); a speaker has no certificate a phone could
+  trust. Android's network security config cannot scope cleartext to an IP
+  range such as 192.168.0.0/16, only to named domains, and speakers are
+  reached by bare IPv4 address. So cleartext is permitted in the base config.
+
+  What keeps that from reaching the internet is the app itself: it only ever
+  builds URLs from addresses it discovered or the user typed, and the web
+  view's navigation delegate (lib/src/ui/speaker_screen.dart) hands every
+  link whose host is not a private, link-local or .local address to the
+  system browser instead of loading it in the app.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

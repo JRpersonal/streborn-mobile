@@ -1,0 +1,19 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    # Written by `flutter gen-l10n` from the ARB files on every `pub get`.
+    # The generator in Flutter 3.50 still emits the flutter_localizations
+    # delegates that the same release deprecated in favour of material_ui's;
+    # the app wires material_ui's delegates itself (lib/src/app.dart).
+    - lib/l10n/app_localizations*.dart
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - always_declare_return_types
+    - avoid_print
+    - unawaited_futures
