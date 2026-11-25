@@ -1,0 +1,234 @@
+# ST Reborn (mobile)
+
+A small Android and iOS app for [STR (SoundTouch Reborn)](https://st-reborn.de).
+It does two things:
+
+1. **Finds the STR speakers on your local network**, natively, with several
+   discovery mechanisms running side by side.
+2. **Opens the chosen speaker's phone page** (the remote control the STR
+   agent already serves at `http://<speaker>:<port>/`) in a web view.
+
+The phone page is not reimplemented here. Everything you can do with a
+speaker is whatever its agent's phone page offers; this app makes getting
+there one tap instead of typing an address.
+
+> "SoundTouch" and "Bose" are registered trademarks of Bose Corporation.
+> ST Reborn is an unofficial, community-built project, not affiliated with,
+> endorsed by, or authorized by Bose. It is provided as-is, without warranty
+> of any kind, and you use it at your own risk. See [NOTICE](NOTICE).
+
+Status: first version, built and unit-tested on a development machine,
+**not yet run on a phone or against a real speaker**. The application id /
+bundle id `de.streborn.mobile` is a placeholder until a store listing
+decides the final one.
+
+## What the app does
+
+- **Speaker list** (native Flutter UI): every speaker found, with its name,
+  model (when the agent reports one) and address. Speakers remembered from
+  earlier sessions show at once, dimmed and marked "Last seen ...", until they
+  answer again. Pull to refresh or the refresh button searches again;
+  "Add speaker" takes an address by hand; About carries the legal notice and
+  the open-source licences.
+- **Speaker screen**: the agent's phone page in a web view, with a back
+  button to switch speakers and a reload button. Links to other speakers
+  (the phone page has its own speaker switcher) stay in the app; anything on
+  the internet opens in the system browser.
+- **Last speaker**: the app remembers the speaker opened last and, on the
+  next start, opens it directly if it answers within a few seconds.
+
+## Discovery design
+
+Five mechanisms feed one list (`lib/src/discovery/`). They run in parallel
+and are merged by the agent's identity, so a speaker reached three ways is
+listed once.
+
+| # | Mechanism | What it does |
+|---|-----------|--------------|
+| 1 | **mDNS / DNS-SD** (`mdns.dart`) | Browses `_streborn._tcp` and the legacy `_soundtouchstick._tcp` (agents from before the rename announce only the latter). Uses the [`nsd`](https://pub.dev/packages/nsd) plugin: Android's `NsdManager`, iOS's `NetServiceBrowser`, so the OS's own mDNS stack does the work and iOS's local network permission applies normally. The TXT record (`deviceID`, `boxDeviceID`, `model`, `friendlyName`, `version`, `build`) fills in names for older agents. A browse is bounded to 30 s per run. |
+| 2 | **Peer expansion** (`discovery_controller.dart`) | Every agent that answers is asked once per run for `GET /api/peers` (its list of the other STR speakers it knows), and those addresses are probed. Agents know each other, so one hit usually yields the whole house, even where multicast is filtered. |
+| 3 | **Subnet sweep** | The phone's own IPv4 /24 (read from the interface list, no plugin and no location permission needed): every host `.1` to `.254` except the phone's own address (the network and broadcast addresses are never in the list), probed on **both 8888 and 17008** with an 800 ms timeout and at most 24 requests in flight. Runs only when nothing answered 4 s after start, or right away on pull-to-refresh. Only RFC 1918 networks are swept, never a carrier network. |
+| 4 | **Last known** (`speaker_store.dart`) | Speakers seen before are kept in `shared_preferences` (address, ids, name, model, agent version, last-seen time; at most 32), shown immediately, then re-verified. |
+| 5 | **Manual entry** | `host` or `host:port`, also a pasted `http://...` phone page URL. Checked with the same probe as everything else. |
+
+**What counts as a speaker.** Every candidate, from every mechanism, is
+verified with `GET /api/agent/version`. A hit counts only if the answer is a
+JSON object whose values are **all strings** (the agent emits a Go
+`map[string]string`), with a non-empty `version` and at least one
+STR-specific key (`build`, `boxHealth`, `presetRows`, `goLibrespot`,
+`usbStick`, `internet`). A router, printer or NAS answering on 8888 is
+therefore not listed.
+
+**The port trap.** sm2 chassis serve the agent on 8888 directly; BCO /
+whitelisted chassis (Portable, and the SoundTouch 20/30/Wave variants built
+on that platform) only let 17008 in from the LAN, where a PREROUTING
+redirect hands it to the agent. They still announce 8888 over mDNS. A probe
+on the wrong port looks exactly like a dead speaker, so every probe tries the
+hinted port first and then both 8888 and 17008.
+
+**De-duplication** (`registry.dart`). Two sightings are the same speaker if
+they share any device id (`deviceID` or `boxDeviceID`, normalised to upper
+case without separators). Agents too old to report an id are matched by
+host. Two different ids at the same address are two speakers: a router hands
+a released address to the next speaker that asks, so an address alone proves
+nothing.
+
+## The deep-standby rule
+
+SoundTouch speakers must be able to reach deep standby. An app that keeps
+talking to a speaker all night prevents that; the desktop app had exactly
+this bug (fixed in PR #2087 of the main repo). So this app:
+
+- does **no background work at all**: no background fetch, no services, no
+  periodic timers;
+- **stops discovery** (mDNS browse, multicast lock, probes) as soon as the
+  app is hidden, and also while a speaker's page is open;
+- **blanks the web view** (loads an empty page, which stops the phone page's
+  own scripts and polling) when the app is hidden, and reloads the page when
+  it comes back;
+- never polls speakers from the native side: discovery runs on start, on
+  return to the foreground, on refresh, and the sweep only when nothing
+  answered otherwise.
+
+## Cleartext HTTP
+
+STR agents serve plain HTTP on the LAN; a speaker has no certificate a phone
+could trust.
+
+- **Android**: `res/xml/network_security_config.xml` permits cleartext in the
+  base config. Android's config cannot scope cleartext to IP ranges such as
+  192.168.0.0/16, only to named domains, and speakers are reached by bare IP
+  address. What keeps cleartext on the LAN is the app: it only builds URLs
+  from discovered or typed addresses, and the web view's navigation policy
+  (`lib/src/ui/navigation_policy.dart`) sends every link whose host is not a
+  private, link-local or `.local` address to the system browser.
+- **iOS**: ATS stays on, with `NSAllowsLocalNetworking` only. The Dart HTTP
+  client used for discovery does not go through ATS at all. **To verify on a
+  device**: if WKWebView refuses to load `http://<private IP>:8888/` despite
+  that key, the fallback is `NSAllowsArbitraryLoadsInWebContent`, which is
+  broader and would need its own justification in App Review.
+
+## Permissions
+
+- Android: `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
+  `CHANGE_WIFI_MULTICAST_STATE`. The `nsd` plugin acquires a Wi-Fi multicast
+  lock in `startDiscovery` and releases it in `stopDiscovery`; the app always
+  stops discovery, so the lock is held only while browsing.
+- iOS: `NSLocalNetworkUsageDescription` (English in `Info.plist`, German in
+  `ios/Runner/de.lproj/InfoPlist.strings`) and `NSBonjourServices` listing
+  `_streborn._tcp` and `_soundtouchstick._tcp`. iOS asks for local network
+  access on first use. Without it iOS blocks every LAN connection, so the app
+  finds nothing; the empty list then says where to turn it on.
+
+## Privacy
+
+No analytics, no tracking, no crash reporter, no ads. The app talks to
+addresses on your local network and nothing else; the only internet link it
+opens (in the browser) is the About screen's st-reborn.de.
+
+## App Store note (guideline 4.2)
+
+Apple's App Store Review Guideline 4.2 (minimum functionality) can reject an
+app that is mostly a web view around a website. What argues against that
+here is the native part: on-device discovery of the user's own hardware over
+mDNS, peer lists and a subnet sweep, a native speaker list with remembered
+speakers and manual entry, and a page that is served by a device on the
+user's LAN rather than a website. That is an argument, not a guarantee; a
+reviewer may still ask for more native functionality (for example native
+playback controls or preset buttons using the agent's API).
+
+## Building
+
+Requirements: Flutter stable (built with Flutter 3.50.1 / Dart 3.14.0), JDK
+17 and the Android SDK for Android; a Mac with Xcode for iOS.
+
+```sh
+flutter pub get          # also generates lib/l10n/app_localizations*.dart
+flutter analyze
+flutter test
+```
+
+### Android SDK licences (one-time, needs the maintainer)
+
+The Android SDK packages (platform, build-tools, platform-tools) can only be
+installed after their licence terms are accepted, and accepting them is the
+maintainer's decision, so the development machine has only the command-line
+tools so far. Review and accept them with:
+
+```sh
+flutter doctor --android-licenses
+```
+
+(equivalently `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat --licenses`).
+Then:
+
+```sh
+flutter doctor                 # should show the Android toolchain as OK
+flutter build apk --debug      # Gradle fetches the SDK packages it needs
+flutter run                    # with a phone connected via USB debugging
+```
+
+### iOS
+
+On a Mac: `flutter build ios`, or open `ios/Runner.xcworkspace` in Xcode,
+set the signing team and run on a device. The project already carries the
+bundle id, display name, local network strings (EN/DE), Bonjour service
+types and the ATS exception.
+
+## Project layout
+
+```
+lib/
+  main.dart                       entry point
+  l10n/app_en.arb, app_de.arb     UI strings (English, German); the Dart
+                                  files next to them are generated
+  src/app.dart                    MaterialApp, theme (M3, light/dark), wiring
+  src/discovery/
+    agent_info.dart               /api/agent/version + TXT parsing, STR check
+    address.dart                  ports, manual address parsing, /24 list
+    prober.dart                   HTTP probes, /api/peers, bounded concurrency
+    mdns.dart                     DNS-SD browse via nsd
+    registry.dart                 merged, de-duplicated speaker list
+    speaker.dart                  speaker model
+    speaker_store.dart            shared_preferences persistence
+    discovery_controller.dart     runs the five mechanisms
+  src/ui/
+    speaker_list_screen.dart      native list, refresh, manual add, auto-open
+    speaker_screen.dart           web view, lifecycle blank-out
+    navigation_policy.dart        what stays in the web view
+    add_speaker_dialog.dart
+    about_screen.dart             legal notice, licences
+test/                             unit and widget tests (no network)
+```
+
+Tests use only documentation addresses (192.0.2.x) and placeholder ids; the
+one exception is the RFC 1918 range-boundary test, which needs private-range
+values by definition.
+
+## Dependencies
+
+Kept few and well known.
+
+| Package | Purpose | Licence |
+|---------|---------|---------|
+| `flutter`, `flutter_localizations` (SDK) | framework, localisation | BSD-3-Clause |
+| [`material_ui`](https://pub.dev/packages/material_ui) | Material 3 widgets (moved out of the framework in recent Flutter) | BSD-3-Clause |
+| [`intl`](https://pub.dev/packages/intl) | message formatting, dates | BSD-3-Clause |
+| [`http`](https://pub.dev/packages/http) | probes to the agents | BSD-3-Clause |
+| [`nsd`](https://pub.dev/packages/nsd) | mDNS / DNS-SD browsing via the platform APIs | MIT |
+| [`shared_preferences`](https://pub.dev/packages/shared_preferences) | remembered speakers, last chosen speaker | BSD-3-Clause |
+| [`webview_flutter`](https://pub.dev/packages/webview_flutter) | the phone page | BSD-3-Clause |
+| [`url_launcher`](https://pub.dev/packages/url_launcher) | opening st-reborn.de and non-LAN links in the browser | BSD-3-Clause |
+| `flutter_test`, [`flutter_lints`](https://pub.dev/packages/flutter_lints) (dev only) | tests, lints | BSD-3-Clause |
+
+`nsd` was chosen over a pure-Dart mDNS client (`multicast_dns`) because it
+uses the OS's mDNS stack: on iOS that is the supported path through the local
+network permission and `NSBonjourServices`, and on Android it avoids binding
+port 5353 next to the system responder. The phone's own address comes from
+`dart:io`'s interface list instead of `network_info_plus`, one dependency
+fewer.
+
+## Licence
+
+Apache License 2.0, the same as the main STR repository. See
+[LICENSE](LICENSE) and [NOTICE](NOTICE).
