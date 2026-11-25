@@ -1,0 +1,50 @@
+{
+  "@@locale": "en",
+  "appTitle": "ST Reborn",
+  "speakersTitle": "Speakers",
+  "refresh": "Search again",
+  "about": "About",
+  "addSpeaker": "Add speaker",
+  "searching": "Looking for speakers…",
+  "scanning": "Checking every address on this network…",
+  "emptyTitle": "No speakers found yet",
+  "emptyHint": "Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them. On an iPhone, ST Reborn also needs local network access (Settings > ST Reborn).",
+  "noLanAddress": "This phone has no Wi-Fi address right now, so the network cannot be searched.",
+  "lastSeen": "Last seen {when}",
+  "@lastSeen": {
+    "placeholders": { "when": { "type": "String" } }
+  },
+  "notAnswering": "Not answering right now",
+  "checking": "Checking {name}…",
+  "@checking": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "speakerNotAnswering": "{name} is not answering. Is it switched on and on this network?",
+  "@speakerNotAnswering": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "manualTitle": "Add a speaker by address",
+  "manualLabel": "Address",
+  "manualHint": "192.0.2.10 or 192.0.2.10:17008",
+  "manualHelp": "The ST Reborn desktop app and your router's device list both show the address.",
+  "manualInvalid": "That does not look like an address.",
+  "manualNotFound": "No STR speaker answered at that address (tried ports 8888 and 17008).",
+  "manualAdded": "{name} added.",
+  "@manualAdded": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "cancel": "Cancel",
+  "add": "Add",
+  "switchSpeaker": "Switch speaker",
+  "reload": "Reload",
+  "pageLoadFailed": "The speaker's page did not load.",
+  "tryAgain": "Try again",
+  "aboutWhat": "ST Reborn finds the speakers running STR on your network and opens their remote control.",
+  "aboutTrademark": "\"SoundTouch\" and \"Bose\" are registered trademarks of Bose Corporation.",
+  "aboutUnofficial": "ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose.",
+  "aboutAsIs": "Provided as-is, without warranty of any kind. You use it at your own risk.",
+  "aboutPrivacy": "The app talks only to speakers on your local network. No analytics, no tracking, no ads.",
+  "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
+  "aboutWebsite": "st-reborn.de",
+  "aboutLicenses": "Open-source licenses"
+}

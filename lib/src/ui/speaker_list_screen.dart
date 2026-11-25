@@ -1,0 +1,283 @@
+import 'dart:async';
+
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../discovery/discovery_controller.dart';
+import '../discovery/speaker.dart';
+import 'about_screen.dart';
+import 'add_speaker_dialog.dart';
+import 'speaker_screen.dart';
+
+/// The native speaker list: what discovery found, merged, with refresh,
+/// manual add and About.
+///
+/// Discovery runs only while this screen is on top AND the app is in the
+/// foreground. Opening a speaker or sending the app to the background stops
+/// it; coming back starts one fresh run.
+class SpeakerListScreen extends StatefulWidget {
+  const SpeakerListScreen({super.key, required this.controller});
+
+  final DiscoveryController controller;
+
+  @override
+  State<SpeakerListScreen> createState() => _SpeakerListScreenState();
+}
+
+class _SpeakerListScreenState extends State<SpeakerListScreen> {
+  /// How long after start the last chosen speaker may still auto-open. Past
+  /// that the user is looking at the list and a page popping up would be a
+  /// surprise.
+  static const _autoOpenWindow = Duration(seconds: 8);
+
+  late final AppLifecycleListener _life;
+  bool _onSpeaker = false;
+  bool _userActed = false;
+  Speaker? _lastChosen;
+  Timer? _autoOpenTimer;
+
+  DiscoveryController get _c => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(
+      onHide: () {
+        if (!_onSpeaker) unawaited(_c.stop());
+      },
+      onShow: () {
+        if (!_onSpeaker && mounted) unawaited(_c.start());
+      },
+    );
+    unawaited(_boot());
+  }
+
+  Future<void> _boot() async {
+    try {
+      _lastChosen = await _c.loadLastChosen();
+    } catch (_) {
+      _lastChosen = null;
+    }
+    if (!mounted) return;
+    final last = _lastChosen;
+    if (last != null) {
+      // Make sure it is on the list (and so re-verified) even if the
+      // remembered list lost it.
+      _c.registry.addRemembered([last]);
+      _c.registry.addListener(_checkAutoOpen);
+      _autoOpenTimer = Timer(_autoOpenWindow, _endAutoOpen);
+    }
+    await _c.start();
+  }
+
+  void _checkAutoOpen() {
+    final last = _lastChosen;
+    if (last == null || _userActed || _onSpeaker || !mounted) return;
+    for (final s in _c.registry.speakers) {
+      if (s.verified && s.sameSpeaker(last)) {
+        _endAutoOpen();
+        unawaited(_open(s));
+        return;
+      }
+    }
+  }
+
+  void _endAutoOpen() {
+    _autoOpenTimer?.cancel();
+    _autoOpenTimer = null;
+    _c.registry.removeListener(_checkAutoOpen);
+  }
+
+  @override
+  void dispose() {
+    _endAutoOpen();
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(Speaker s) async {
+    _userActed = true;
+    _endAutoOpen();
+    _onSpeaker = true;
+    await _c.stop();
+    unawaited(_c.rememberChosen(s));
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SpeakerScreen(speaker: s),
+    ));
+    _onSpeaker = false;
+    if (mounted) unawaited(_c.start());
+  }
+
+  Future<void> _tap(Speaker s) async {
+    _userActed = true;
+    if (s.verified) {
+      await _open(s);
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(content: Text(l.checking(s.displayName))));
+    final v = await _c.verifyOne(s);
+    if (!mounted) return;
+    messenger.hideCurrentSnackBar();
+    if (v != null) {
+      await _open(v);
+    } else {
+      messenger.showSnackBar(
+          SnackBar(content: Text(l.speakerNotAnswering(s.displayName))));
+    }
+  }
+
+  Future<void> _refresh() {
+    _userActed = true;
+    return _c.refresh();
+  }
+
+  Future<void> _add() async {
+    _userActed = true;
+    final added = await showDialog<Speaker>(
+      context: context,
+      builder: (_) => AddSpeakerDialog(controller: _c),
+    );
+    if (added != null && mounted) await _open(added);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([_c, _c.registry]),
+      builder: (context, _) {
+        final speakers = _c.registry.speakers;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l.speakersTitle),
+            actions: [
+              IconButton(
+                tooltip: l.refresh,
+                icon: const Icon(Icons.refresh),
+                onPressed: _c.scanning ? null : _refresh,
+              ),
+              IconButton(
+                tooltip: l.about,
+                icon: const Icon(Icons.info_outline),
+                onPressed: () {
+                  _userActed = true;
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const AboutScreen()));
+                },
+              ),
+            ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(4),
+              child: _c.busy
+                  ? const LinearProgressIndicator(minHeight: 4)
+                  : const SizedBox(height: 4),
+            ),
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _add,
+            icon: const Icon(Icons.add),
+            label: Text(l.addSpeaker),
+          ),
+          body: RefreshIndicator(
+            onRefresh: _refresh,
+            child: speakers.isEmpty
+                ? _EmptyState(controller: _c)
+                : ListView(
+                    padding: const EdgeInsets.only(bottom: 96),
+                    children: [
+                      if (_c.scanning) _StatusLine(text: l.scanning),
+                      for (final s in speakers)
+                        _SpeakerTile(speaker: s, onTap: () => _tap(s)),
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SpeakerTile extends StatelessWidget {
+  const _SpeakerTile({required this.speaker, required this.onTap});
+
+  final Speaker speaker;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final s = speaker;
+    final lines = <String>[
+      [if (s.model.isNotEmpty) s.model, s.address].join(' · '),
+      if (!s.verified)
+        s.lastSeen == null
+            ? l.notAnswering
+            : l.lastSeen(DateFormat.yMMMd(Localizations.localeOf(context).toString())
+                .add_Hm()
+                .format(s.lastSeen!.toLocal())),
+    ];
+    final dim = !s.verified;
+    return Opacity(
+      opacity: dim ? 0.6 : 1,
+      child: ListTile(
+        leading: Icon(Icons.speaker, color: dim ? null : theme.colorScheme.primary),
+        title: Text(s.displayName),
+        subtitle: Text(lines.join('\n')),
+        isThreeLine: lines.length > 1,
+        trailing: Icon(dim ? Icons.history : Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+      );
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.controller});
+  final DiscoveryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = Theme.of(context).textTheme;
+    final String status;
+    if (controller.noLanAddress) {
+      status = l.noLanAddress;
+    } else if (controller.scanning) {
+      status = l.scanning;
+    } else {
+      status = l.emptyHint;
+    }
+    // A ListView, not a Column, so pull to refresh works on an empty list.
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 64, 24, 96),
+      children: [
+        Icon(Icons.speaker_group_outlined,
+            size: 64, color: Theme.of(context).colorScheme.outline),
+        const SizedBox(height: 16),
+        Text(
+          controller.busy ? l.searching : l.emptyTitle,
+          style: t.titleMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(status, style: t.bodyMedium, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
