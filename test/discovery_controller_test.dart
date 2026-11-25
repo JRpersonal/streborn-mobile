@@ -1,0 +1,204 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:streborn_mobile/src/discovery/address.dart';
+import 'package:streborn_mobile/src/discovery/agent_info.dart';
+import 'package:streborn_mobile/src/discovery/discovery_controller.dart';
+import 'package:streborn_mobile/src/discovery/mdns.dart';
+import 'package:streborn_mobile/src/discovery/prober.dart';
+import 'package:streborn_mobile/src/discovery/registry.dart';
+import 'package:streborn_mobile/src/discovery/speaker.dart';
+import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+
+import 'support/fakes.dart';
+
+const ownAddress = '192.0.2.5';
+
+class Rig {
+  Rig({List<Speaker> remembered = const []}) {
+    store.speakers = remembered;
+    controller = DiscoveryController(
+      registry: SpeakerRegistry(),
+      prober: Prober(client: lan.client()),
+      mdns: mdns,
+      store: store,
+      localAddresses: () async => const [LocalAddress('wlan0', ownAddress)],
+      mdnsFallbackDelay: const Duration(milliseconds: 100),
+      mdnsWindow: const Duration(seconds: 5),
+      persistDelay: const Duration(milliseconds: 10),
+      requirePrivateLan: false,
+    );
+  }
+
+  final lan = FakeLan();
+  final mdns = FakeMdnsBrowser();
+  final store = MemorySpeakerStore();
+  late final DiscoveryController controller;
+
+  List<Speaker> get speakers => controller.registry.speakers;
+
+  /// Waits until nothing is in flight (or gives up after [max]).
+  Future<void> settle({Duration max = const Duration(seconds: 10)}) async {
+    final end = DateTime.now().add(max);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    while (controller.busy && DateTime.now().isBefore(end)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+}
+
+MdnsSighting sighting(String ip,
+        {String type = strServiceType, int port = 8888, TxtRecord txt = TxtRecord.empty}) =>
+    MdnsSighting(
+        serviceType: type,
+        instanceName: 'STR-EE0001',
+        addresses: [ip],
+        port: port,
+        txt: txt);
+
+void main() {
+  test('browses both STR service types', () async {
+    final r = Rig();
+    await r.controller.start();
+    expect(r.mdns.lastTypes, ['_streborn._tcp', '_soundtouchstick._tcp']);
+    await r.controller.stop();
+  });
+
+  test('mDNS hit on the wrong port is still found, peers bring the rest', () async {
+    final r = Rig();
+    // A BCO speaker: announces 8888, reachable only on 17008.
+    r.lan.agent('192.0.2.10:17008', agentVersion(name: 'Portable', deviceId: idA),
+        peerList: [
+          {'name': 'Bedroom', 'url': 'http://192.0.2.11:8888/', 'ip': '192.0.2.11'},
+        ]);
+    r.lan.agent('192.0.2.11:8888', agentVersion(name: 'Bedroom', deviceId: idB),
+        peerList: [
+          {'name': 'Portable', 'url': 'http://192.0.2.10:17008/', 'ip': '192.0.2.10'},
+        ]);
+    await r.controller.start();
+    r.mdns.emit(sighting('192.0.2.10'));
+    // The same agents again under the legacy type: no duplicates.
+    r.mdns.emit(sighting('192.0.2.10', type: legacyStrServiceType));
+    r.mdns.emit(sighting('192.0.2.11', type: legacyStrServiceType));
+    await r.settle();
+
+    expect(r.speakers.map((s) => s.name), ['Bedroom', 'Portable']);
+    final portable = r.speakers.firstWhere((s) => s.name == 'Portable');
+    expect(portable.port, 17008);
+    expect(portable.sources, contains(DiscoverySource.mdns));
+    final bedroom = r.speakers.firstWhere((s) => s.name == 'Bedroom');
+    expect(bedroom.sources, contains(DiscoverySource.peer));
+    // Something was verified, so no subnet sweep ran.
+    expect(r.lan.asked('192.0.2.50'), isFalse);
+    await r.controller.stop();
+  });
+
+  test('subnet sweep when mDNS finds nothing; skips foreign devices', () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.23:17008', agentVersion(name: 'Office', deviceId: idC));
+    r.lan.foreign('192.0.2.30:8888', '{"version":"3.0"}');
+    await r.controller.start();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    await r.settle(max: const Duration(seconds: 30));
+
+    expect(r.speakers.map((s) => s.name), ['Office']);
+    expect(r.speakers.single.sources, {DiscoverySource.scan});
+    expect(r.lan.asked(ownAddress), isFalse);
+    expect(r.lan.asked('192.0.2.0'), isFalse);
+    expect(r.lan.asked('192.0.2.255'), isFalse);
+    expect(r.lan.asked('192.0.2.254'), isTrue);
+    await r.controller.stop();
+  });
+
+  test('refresh sweeps right away', () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.200:8888', agentVersion(name: 'Garage', deviceId: idA));
+    await r.controller.refresh();
+    expect(r.controller.scanning, isTrue);
+    await r.settle(max: const Duration(seconds: 30));
+    expect(r.speakers.single.name, 'Garage');
+    await r.controller.stop();
+  });
+
+  test('remembered speakers show at once, re-verify, and survive a moved address',
+      () async {
+    final r = Rig(remembered: [
+      Speaker(host: '192.0.2.40', port: 8888, ids: {idA}, name: 'Kitchen',
+          lastSeen: DateTime.utc(2026, 11, 20)),
+    ]);
+    // Kitchen moved to .41; .40 now belongs to another STR speaker.
+    r.lan.agent('192.0.2.41:8888', agentVersion(name: 'Kitchen', deviceId: idA));
+    r.lan.agent('192.0.2.40:8888', agentVersion(name: 'Hall', deviceId: idB));
+    await r.controller.start();
+    r.mdns.emit(sighting('192.0.2.41'));
+    await r.settle();
+
+    expect(r.speakers, hasLength(2));
+    final kitchen = r.speakers.firstWhere((s) => s.ids.contains(idA));
+    expect(kitchen.host, '192.0.2.41');
+    expect(kitchen.verified, isTrue);
+    final hall = r.speakers.firstWhere((s) => s.ids.contains(idB));
+    expect(hall.host, '192.0.2.40');
+    // Persisted.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(r.store.speakers.map((s) => s.host).toSet(), {'192.0.2.40', '192.0.2.41'});
+    await r.controller.stop();
+  });
+
+  test('a remembered speaker that does not answer stays as last seen', () async {
+    final r = Rig(remembered: [
+      Speaker(host: '192.0.2.40', port: 8888, ids: {idA}, name: 'Kitchen',
+          lastSeen: DateTime.utc(2026, 11, 20)),
+    ]);
+    await r.controller.start();
+    expect(r.speakers.single.verified, isFalse);
+    expect(r.speakers.single.name, 'Kitchen');
+    await r.controller.stop();
+  });
+
+  test('stop ends mDNS and ignores late sightings', () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.10:8888', agentVersion(name: 'Late', deviceId: idA));
+    await r.controller.start();
+    final before = r.mdns.stops;
+    await r.controller.stop();
+    expect(r.mdns.stops, before + 1);
+    expect(r.controller.active, isFalse);
+    r.mdns.emit(sighting('192.0.2.10'));
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(r.speakers, isEmpty);
+    expect(r.lan.requests, isEmpty, reason: 'nothing is probed after stop');
+  });
+
+  group('manual entry', () {
+    test('invalid, not an agent, added', () async {
+      final r = Rig();
+      r.lan.agent('192.0.2.60:17008', agentVersion(name: 'Manual', deviceId: idA));
+      r.lan.foreign('192.0.2.61:8888', '{"version":"1"}');
+
+      expect((await r.controller.addManual('not an address')).outcome,
+          ManualAddOutcome.invalidAddress);
+      expect((await r.controller.addManual('192.0.2.61')).outcome,
+          ManualAddOutcome.notAnAgent);
+      final ok = await r.controller.addManual('http://192.0.2.60:17008/');
+      expect(ok.outcome, ManualAddOutcome.added);
+      expect(ok.speaker!.name, 'Manual');
+      expect(ok.speaker!.sources, {DiscoverySource.manual});
+      expect(r.store.speakers.single.host, '192.0.2.60');
+    });
+
+    test('an address without port finds the agent on 17008', () async {
+      final r = Rig();
+      r.lan.agent('192.0.2.60:17008', agentVersion(name: 'Manual', deviceId: idA));
+      final ok = await r.controller.addManual('192.0.2.60');
+      expect(ok.speaker!.port, 17008);
+    });
+  });
+
+  test('verifyOne refuses a different speaker at the address', () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.40:8888', agentVersion(name: 'Hall', deviceId: idB));
+    final kitchen = Speaker(host: '192.0.2.40', port: 8888, ids: {idA});
+    expect(await r.controller.verifyOne(kitchen), isNull);
+    final hall = Speaker(host: '192.0.2.40', port: 8888, ids: {idB});
+    expect((await r.controller.verifyOne(hall))!.verified, isTrue);
+  });
+}
