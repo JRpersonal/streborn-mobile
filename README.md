@@ -19,8 +19,8 @@ there one tap instead of typing an address.
 
 Status: first version, built and unit-tested on a development machine,
 **not yet run on a phone or against a real speaker**. The application id /
-bundle id `de.streborn.mobile` is a placeholder until a store listing
-decides the final one.
+bundle id is `de.streborn.app` (Google Play and the App Store), the store
+name is "ST Reborn".
 
 ## What the app does
 

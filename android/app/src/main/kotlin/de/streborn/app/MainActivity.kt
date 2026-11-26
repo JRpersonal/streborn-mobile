@@ -1,4 +1,4 @@
-package de.streborn.mobile
+package de.streborn.app
 
 import io.flutter.embedding.android.FlutterActivity
 
