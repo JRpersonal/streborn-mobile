@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../discovery/discovery_controller.dart';
@@ -185,7 +186,9 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
           body: RefreshIndicator(
             onRefresh: _refresh,
             child: speakers.isEmpty
-                ? _EmptyState(controller: _c)
+                ? (_c.showFirstRunGuide
+                    ? _FirstRunGuide(controller: _c, onSearchAgain: _refresh)
+                    : _EmptyState(controller: _c))
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 96),
                     children: [
@@ -277,6 +280,75 @@ class _EmptyState extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(status, style: t.bodyMedium, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
+
+/// Shown when a full discovery round found no STR speaker and none is
+/// remembered: most likely the app was installed before STR was put on any
+/// speaker. Sends the user to the desktop app, names the stock SoundTouch
+/// speakers the round saw, and keeps "Search again" and (through the
+/// screen's button) "Add speaker" in reach.
+class _FirstRunGuide extends StatelessWidget {
+  const _FirstRunGuide({required this.controller, required this.onSearchAgain});
+
+  final DiscoveryController controller;
+  final Future<void> Function() onSearchAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final t = theme.textTheme;
+    final stock = controller.stockSpeakers;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
+      children: [
+        Icon(Icons.computer_outlined,
+            size: 64, color: theme.colorScheme.primary),
+        const SizedBox(height: 16),
+        Text(l.guideTitle, style: t.titleLarge, textAlign: TextAlign.center),
+        const SizedBox(height: 12),
+        Text(l.guideBody, style: t.bodyLarge, textAlign: TextAlign.center),
+        if (stock.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.speaker, color: theme.colorScheme.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l.guideStockFound(stock.length,
+                          stock.map((s) => s.displayName).join(', ')),
+                      style: t.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          icon: const Icon(Icons.open_in_new),
+          label: Text(l.guideDownload),
+          onPressed: () => launchUrl(Uri.parse(l.guideDownloadUrl),
+              mode: LaunchMode.externalApplication),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.refresh),
+          label: Text(l.refresh),
+          onPressed: onSearchAgain,
+        ),
+        const SizedBox(height: 24),
+        Text(l.guideAlreadySetUp,
+            style: t.bodySmall, textAlign: TextAlign.center),
       ],
     );
   }

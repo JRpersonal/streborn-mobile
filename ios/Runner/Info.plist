@@ -40,6 +40,7 @@
 	<array>
 		<string>_streborn._tcp</string>
 		<string>_soundtouchstick._tcp</string>
+		<string>_soundtouch._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>ST Reborn looks for your SoundTouch speakers on the local network and opens their remote control.</string>

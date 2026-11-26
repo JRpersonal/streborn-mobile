@@ -36,6 +36,16 @@ name is "ST Reborn".
   the internet opens in the system browser.
 - **Last speaker**: the app remembers the speaker opened last and, on the
   next start, opens it directly if it answers within a few seconds.
+- **First-run guide**: someone who installs the app before any speaker runs
+  STR gets sent to the desktop app. When a full discovery round (including
+  the subnet sweep) found no STR speaker and none is remembered, the list
+  says that the app controls speakers that already run STR, that STR is put
+  on them once with the free app for Windows, Mac or Linux, and offers a
+  button to the website's download section (English or German page by app
+  language), "Search again", and the usual "Add speaker". It is never shown
+  while discovery is still running, and not when the phone has no Wi-Fi
+  address (then the no-Wi-Fi hint shows instead). If the round saw stock
+  SoundTouch speakers that do not run STR yet, the guide names them.
 
 ## Discovery design
 
@@ -50,6 +60,17 @@ listed once.
 | 3 | **Subnet sweep** | The phone's own IPv4 /24 (read from the interface list, no plugin and no location permission needed): every host `.1` to `.254` except the phone's own address (the network and broadcast addresses are never in the list), probed on **both 8888 and 17008** with an 800 ms timeout and at most 24 requests in flight. Runs only when nothing answered 4 s after start, or right away on pull-to-refresh. Only RFC 1918 networks are swept, never a carrier network. |
 | 4 | **Last known** (`speaker_store.dart`) | Speakers seen before are kept in `shared_preferences` (address, ids, name, model, agent version, last-seen time; at most 32), shown immediately, then re-verified. |
 | 5 | **Manual entry** | `host` or `host:port`, also a pasted `http://...` phone page URL. Checked with the same probe as everything else. |
+
+**Stock speakers (first-run guide only).** The speaker firmware itself
+announces `_soundtouch._tcp` and answers `GET :8090/info` with XML
+(`<info deviceID=...><name>...</name><type>...</type>`). The same mDNS browse
+also covers that type, and while the list is still empty the sweep also asks
+`:8090/info` on each host. STR speakers run the same firmware underneath, so
+both signals also come from them: every such speaker is first asked
+`/api/agent/version` on 8888 and 17008, and goes onto the STR list when it
+answers. Only a speaker without an agent is noted as stock, at most once per
+host per run, and one whose address or device id is on the STR list is never
+shown as stock (`lib/src/discovery/stock.dart`).
 
 **What counts as a speaker.** Every candidate, from every mechanism, is
 verified with `GET /api/agent/version`. A hit counts only if the answer is a
@@ -88,7 +109,8 @@ this bug (fixed in PR #2087 of the main repo). So this app:
   it comes back;
 - never polls speakers from the native side: discovery runs on start, on
   return to the foreground, on refresh, and the sweep only when nothing
-  answered otherwise.
+  answered otherwise. The stock check on `:8090/info` is part of that one
+  sweep, never repeated on its own.
 
 ## Cleartext HTTP
 
@@ -116,15 +138,17 @@ could trust.
   stops discovery, so the lock is held only while browsing.
 - iOS: `NSLocalNetworkUsageDescription` (English in `Info.plist`, German in
   `ios/Runner/de.lproj/InfoPlist.strings`) and `NSBonjourServices` listing
-  `_streborn._tcp` and `_soundtouchstick._tcp`. iOS asks for local network
+  `_streborn._tcp`, `_soundtouchstick._tcp` and `_soundtouch._tcp` (the
+  last one only to name stock speakers in the first-run guide). iOS asks for local network
   access on first use. Without it iOS blocks every LAN connection, so the app
   finds nothing; the empty list then says where to turn it on.
 
 ## Privacy
 
 No analytics, no tracking, no crash reporter, no ads. The app talks to
-addresses on your local network and nothing else; the only internet link it
-opens (in the browser) is the About screen's st-reborn.de.
+addresses on your local network and nothing else; the only internet links it
+opens (in the browser) are st-reborn.de from the About screen and the
+website's download section from the first-run guide.
 
 ## App Store note (guideline 4.2)
 
@@ -189,6 +213,7 @@ lib/
     prober.dart                   HTTP probes, /api/peers, bounded concurrency
     mdns.dart                     DNS-SD browse via nsd
     registry.dart                 merged, de-duplicated speaker list
+    stock.dart                    stock SoundTouch speakers (:8090/info)
     speaker.dart                  speaker model
     speaker_store.dart            shared_preferences persistence
     discovery_controller.dart     runs the five mechanisms

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'address.dart';
 import 'agent_info.dart';
+import 'stock.dart';
 
 /// An STR agent that answered at [host]:[port].
 class AgentHit {
@@ -108,10 +109,24 @@ class Prober {
     return body == null ? const [] : PeerLink.parseList(body);
   }
 
+  /// Asks [host] for the speaker firmware's own `GET :8090/info`. Returns
+  /// what it says when the answer is a SoundTouch `<info>` document, else
+  /// null. This does not tell STR and stock apart; the caller checks for an
+  /// agent separately.
+  Future<StockInfo?> stockInfo(String host,
+      {Duration timeout = scanTimeout}) async {
+    final body = await _get(
+        Uri(scheme: 'http', host: host, port: stockPort, path: '/info'),
+        timeout,
+        accept: 'application/xml, text/xml, */*');
+    return body == null ? null : StockInfo.parse(body);
+  }
+
   /// One GET with a hard deadline. The deadline aborts the request itself,
   /// not just the wait for it, so a sweep of a few hundred silent addresses
   /// does not leave a few hundred half-open connections behind.
-  Future<String?> _get(Uri url, Duration timeout) async {
+  Future<String?> _get(Uri url, Duration timeout,
+      {String accept = 'application/json'}) async {
     final abort = Completer<void>();
     final timer = Timer(timeout, () {
       if (!abort.isCompleted) abort.complete();
@@ -119,7 +134,7 @@ class Prober {
     try {
       final req = http.AbortableRequest('GET', url, abortTrigger: abort.future)
         ..followRedirects = false
-        ..headers['Accept'] = 'application/json';
+        ..headers['Accept'] = accept;
       final resp = await _client.send(req).timeout(timeout);
       if (resp.statusCode != 200) {
         unawaited(resp.stream.drain<void>().catchError((_) {}));

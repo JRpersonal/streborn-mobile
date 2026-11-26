@@ -7,6 +7,7 @@ import 'package:streborn_mobile/src/discovery/prober.dart';
 import 'package:streborn_mobile/src/discovery/registry.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+import 'package:streborn_mobile/src/discovery/stock.dart';
 
 import 'support/fakes.dart';
 
@@ -55,10 +56,11 @@ MdnsSighting sighting(String ip,
         txt: txt);
 
 void main() {
-  test('browses both STR service types', () async {
+  test('browses both STR service types and the stock one', () async {
     final r = Rig();
     await r.controller.start();
-    expect(r.mdns.lastTypes, ['_streborn._tcp', '_soundtouchstick._tcp']);
+    expect(r.mdns.lastTypes,
+        ['_streborn._tcp', '_soundtouchstick._tcp', '_soundtouch._tcp']);
     await r.controller.stop();
   });
 
@@ -116,6 +118,76 @@ void main() {
     await r.settle(max: const Duration(seconds: 30));
     expect(r.speakers.single.name, 'Garage');
     await r.controller.stop();
+  });
+
+  test('the sweep names stock speakers; the round ends with the guide',
+      () async {
+    final r = Rig();
+    r.lan.stock('192.0.2.20', name: 'Living room', deviceId: 'AA:BB:CC:DD:EE:20');
+    r.lan.stock('192.0.2.21', name: 'Kitchen', type: 'SoundTouch 20');
+    await r.controller.start();
+    expect(r.controller.showFirstRunGuide, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    await r.settle(max: const Duration(seconds: 30));
+
+    expect(r.speakers, isEmpty);
+    expect(r.controller.roundDone, isTrue);
+    expect(r.controller.showFirstRunGuide, isTrue);
+    expect(r.controller.stockSpeakers.map((s) => s.displayName),
+        ['Kitchen', 'Living room']);
+    expect(r.controller.stockSpeakers.last.deviceId, 'AABBCCDDEE20');
+    await r.controller.stop();
+  });
+
+  test('a speaker that answers as STR is never listed as stock', () async {
+    final r = Rig();
+    // An STR speaker: the firmware answers /info and the agent answers too.
+    r.lan.agent('192.0.2.10:17008', agentVersion(name: 'Portable', deviceId: idA));
+    r.lan.stock('192.0.2.10', name: 'Portable', deviceId: idA);
+    r.lan.stock('192.0.2.11', name: 'Bedroom');
+    await r.controller.start();
+    // Both show up under the firmware's own service type first.
+    r.mdns.emit(sighting('192.0.2.10', type: stockServiceType));
+    r.mdns.emit(sighting('192.0.2.11', type: stockServiceType));
+    await r.settle();
+
+    expect(r.speakers.map((s) => s.name), ['Portable']);
+    expect(r.speakers.single.port, 17008);
+    expect(r.controller.stockSpeakers.map((s) => s.displayName), ['Bedroom']);
+    expect(r.controller.showFirstRunGuide, isFalse);
+    // Something was verified, so no sweep ran and :8090 was asked only of
+    // the two sighted speakers.
+    expect(r.lan.asked('192.0.2.50'), isFalse);
+    await r.controller.stop();
+  });
+
+  test('a stock speaker found by id is dropped once the agent shows up',
+      () async {
+    final r = Rig();
+    r.lan.stock('192.0.2.30', name: 'Office', deviceId: idB);
+    await r.controller.start();
+    r.mdns.emit(sighting('192.0.2.30', type: stockServiceType));
+    await r.settle();
+    expect(r.controller.stockSpeakers.single.displayName, 'Office');
+
+    // The same speaker, now with STR, answers at another address.
+    r.lan.agent('192.0.2.31:8888', agentVersion(name: 'Office', boxDeviceId: idB));
+    await r.controller.addManual('192.0.2.31');
+    expect(r.controller.stockSpeakers, isEmpty);
+    await r.controller.stop();
+  });
+
+  test('StockInfo parses /info and refuses anything else', () {
+    final ok = StockInfo.parse('<?xml version="1.0" encoding="UTF-8" ?>'
+        '<info deviceID="aa:bb:cc:dd:ee:01"><name>Tom &amp; Jerry</name>'
+        '<type>SoundTouch 10</type></info>');
+    expect(ok, isNotNull);
+    expect(ok!.name, 'Tom & Jerry');
+    expect(ok.type, 'SoundTouch 10');
+    expect(ok.deviceId, 'AABBCCDDEE01');
+    expect(StockInfo.parse('<html><body>router</body></html>'), isNull);
+    expect(StockInfo.parse('<info></info>'), isNull);
+    expect(StockInfo.parse(''), isNull);
   });
 
   test('remembered speakers show at once, re-verify, and survive a moved address',

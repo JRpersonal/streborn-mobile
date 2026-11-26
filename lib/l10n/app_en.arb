@@ -10,6 +10,21 @@
   "emptyTitle": "No speakers found yet",
   "emptyHint": "Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them. On an iPhone, ST Reborn also needs local network access (Settings > ST Reborn).",
   "noLanAddress": "This phone has no Wi-Fi address right now, so the network cannot be searched.",
+  "guideTitle": "Set up your speakers first",
+  "guideBody": "ST Reborn controls speakers that already run STR. You put STR onto your speakers once, with the free ST Reborn app for Windows, Mac or Linux.",
+  "guideStockFound": "{count, plural, =1{I found one SoundTouch speaker that doesn't run STR yet: {names}} other{I found {count} SoundTouch speakers that don't run STR yet: {names}}}",
+  "@guideStockFound": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "names": { "type": "String" }
+    }
+  },
+  "guideDownload": "Get the app for Windows, Mac or Linux",
+  "guideDownloadUrl": "https://st-reborn.de/#download",
+  "@guideDownloadUrl": {
+    "description": "The website's download section in the app's language. Not shown, opened in the browser."
+  },
+  "guideAlreadySetUp": "Already set up? Make sure this phone is on the same Wi-Fi as your speakers. On an iPhone, ST Reborn also needs local network access (Settings > ST Reborn).",
   "lastSeen": "Last seen {when}",
   "@lastSeen": {
     "placeholders": { "when": { "type": "String" } }

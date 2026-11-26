@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:streborn_mobile/src/app.dart';
+import 'package:streborn_mobile/src/discovery/address.dart';
 import 'package:streborn_mobile/src/discovery/prober.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
 
@@ -8,14 +9,18 @@ import 'discovery_controller_test.dart' show sighting;
 import 'support/fakes.dart';
 
 void main() {
-  Future<FakeMdnsBrowser> pumpApp(WidgetTester tester, FakeLan lan) async {
+  Future<FakeMdnsBrowser> pumpApp(WidgetTester tester, FakeLan lan,
+      {bool onWifi = false}) async {
     final mdns = FakeMdnsBrowser();
     await tester.pumpWidget(StRebornApp(
       services: AppServices(
         mdns: mdns,
         prober: Prober(client: lan.client()),
         store: MemorySpeakerStore(),
-        localAddresses: () async => const [],
+        // On Wi-Fi: a documentation /24, so the sweep runs against FakeLan.
+        localAddresses: () async =>
+            onWifi ? const [LocalAddress('wlan0', '192.0.2.5')] : const [],
+        requirePrivateLan: false,
       ),
     ));
     // Let the list screen load the (empty) memory and start discovery.
@@ -85,6 +90,96 @@ void main() {
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump(const Duration(milliseconds: 50));
     expect(mdns.starts, 2);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  /// Lets the 4 s mDNS grace period pass and the sweep run to its end.
+  Future<void> finishRound(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 5));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('first run with no STR speaker sends the user to the desktop app',
+      (tester) async {
+    final mdns = await pumpApp(tester, FakeLan(), onWifi: true);
+    // Still searching: no guide yet.
+    expect(find.text('Set up your speakers first'), findsNothing);
+    expect(find.text('Looking for speakers…'), findsOneWidget);
+
+    await finishRound(tester);
+    expect(find.text('Set up your speakers first'), findsOneWidget);
+    expect(find.textContaining('free ST Reborn app for Windows, Mac or Linux'),
+        findsOneWidget);
+    expect(find.text('Get the app for Windows, Mac or Linux'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Search again'), findsOneWidget);
+    expect(find.textContaining("doesn't run STR yet"), findsNothing);
+    expect(find.textContaining("don't run STR yet"), findsNothing);
+    // Adding a speaker by hand stays reachable.
+    expect(find.text('Add speaker'), findsOneWidget);
+
+    // Search again runs one new round (the fake network answers at once, so
+    // the round is over before the next frame).
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Search again'));
+    await finishRound(tester);
+    expect(mdns.starts, 2);
+    expect(find.text('Set up your speakers first'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the guide names stock speakers that do not run STR yet',
+      (tester) async {
+    final lan = FakeLan()
+      ..stock('192.0.2.20', name: 'Kitchen')
+      ..stock('192.0.2.21', name: 'Living room', type: 'SoundTouch 30');
+    await pumpApp(tester, lan, onWifi: true);
+    await finishRound(tester);
+
+    expect(find.text('Set up your speakers first'), findsOneWidget);
+    expect(
+        find.text("I found 2 SoundTouch speakers that don't run STR yet: "
+            'Kitchen, Living room'),
+        findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an STR speaker found: no guide, the speaker is listed',
+      (tester) async {
+    final lan = FakeLan()
+      ..agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA))
+      // Its firmware answers /info as well; it must not count as stock.
+      ..stock('192.0.2.10', name: 'Kitchen', deviceId: idA)
+      ..stock('192.0.2.21', name: 'Living room');
+    await pumpApp(tester, lan, onWifi: true);
+    await finishRound(tester);
+
+    expect(find.text('Kitchen'), findsOneWidget);
+    expect(find.text('Set up your speakers first'), findsNothing);
+    expect(find.textContaining('run STR yet'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('German guide', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(tester, FakeLan()..stock('192.0.2.20', name: 'Küche'),
+        onWifi: true);
+    await finishRound(tester);
+    expect(find.text('Richte zuerst deine Lautsprecher ein'), findsOneWidget);
+    expect(
+        find.text('Ich habe einen SoundTouch-Lautsprecher gefunden, auf dem STR '
+            'noch nicht läuft: Küche'),
+        findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Neu suchen'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

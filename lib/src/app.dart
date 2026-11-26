@@ -20,6 +20,7 @@ class AppServices {
     SpeakerStore? store,
     LocalAddressLister? localAddresses,
     Duration mdnsFallbackDelay = const Duration(seconds: 4),
+    bool requirePrivateLan = true,
   }) : controller = DiscoveryController(
           registry: SpeakerRegistry(),
           prober: prober ?? Prober(),
@@ -27,6 +28,7 @@ class AppServices {
           store: store ?? PrefsSpeakerStore(),
           localAddresses: localAddresses,
           mdnsFallbackDelay: mdnsFallbackDelay,
+          requirePrivateLan: requirePrivateLan,
         );
 
   final DiscoveryController controller;

@@ -10,6 +10,7 @@ import 'prober.dart';
 import 'registry.dart';
 import 'speaker.dart';
 import 'speaker_store.dart';
+import 'stock.dart';
 
 /// Lists the phone's IPv4 interface addresses.
 typedef LocalAddressLister = Future<List<LocalAddress>> Function();
@@ -48,7 +49,16 @@ class ManualAddResult {
 ///  5. Manual entry ([addManual]).
 ///
 /// Every candidate counts only after `/api/agent/version` answered as an STR
-/// agent. Nothing here repeats on a timer: a run is started by the list
+/// agent.
+///
+/// Alongside, the same run notes stock SoundTouch speakers that do not run
+/// STR yet ([stockSpeakers]), for the first-run guide: the mDNS browse also
+/// covers the firmware's own `_soundtouch._tcp`, and while nothing is listed
+/// the sweep also asks `:8090/info`. A speaker found that way is checked for
+/// an agent first and goes onto the STR list when it has one; only a speaker
+/// without an agent counts as stock.
+///
+/// Nothing here repeats on a timer: a run is started by the list
 /// screen appearing, by a refresh, or by the app returning to the
 /// foreground, and [stop] ends all of it, including the mDNS browse and its
 /// multicast lock. Speakers must be able to reach deep standby, and an app
@@ -89,6 +99,7 @@ class DiscoveryController extends ChangeNotifier {
 
   int _gen = 0;
   bool _active = false;
+  bool _roundDone = false;
   bool _rememberedLoaded = false;
   bool _scanning = false;
   bool _noLan = false;
@@ -102,6 +113,11 @@ class DiscoveryController extends ChangeNotifier {
   final Map<String, Future<AgentHit?>> _probes = {};
   final Set<String> _expanded = {};
 
+  /// Stock speakers of this run by [StockSpeaker.key], and the hosts already
+  /// checked for being one (at most once per run).
+  final Map<String, StockSpeaker> _stock = {};
+  final Set<String> _stockChecked = {};
+
   /// True while a run is active (between [start] and [stop]).
   bool get active => _active;
 
@@ -114,6 +130,37 @@ class DiscoveryController extends ChangeNotifier {
   /// The last sweep found no Wi-Fi/LAN address on the phone.
   bool get noLanAddress => _noLan;
 
+  /// True once this run's subnet sweep has finished (or found no LAN to
+  /// sweep). Reset by every [start].
+  bool get roundDone => _roundDone;
+
+  /// SoundTouch speakers seen in this run that did not answer as STR. A
+  /// speaker on the STR list, by address or by device id, is never in here.
+  List<StockSpeaker> get stockSpeakers {
+    final strHosts = <String>{};
+    final strIds = <String>{};
+    for (final s in registry.speakers) {
+      strHosts.add(s.host);
+      strIds.addAll(s.ids);
+    }
+    final out = [
+      for (final s in _stock.values)
+        if (!strHosts.contains(s.host) &&
+            (s.deviceId.isEmpty || !strIds.contains(s.deviceId)))
+          s,
+    ];
+    out.sort((a, b) =>
+        a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
+    return out;
+  }
+
+  /// Whether the list screen should send the user to the desktop app: no STR
+  /// speaker found and none remembered, after a full round including the
+  /// sweep, with nothing still being asked. Not while the phone has no Wi-Fi
+  /// address; then the problem is the network, not STR.
+  bool get showFirstRunGuide =>
+      registry.isEmpty && _roundDone && !busy && !_noLan;
+
   /// Starts a discovery run, ending any previous one. [forceScan] sweeps the
   /// subnet right away instead of waiting for mDNS to come up empty (pull to
   /// refresh).
@@ -122,8 +169,11 @@ class DiscoveryController extends ChangeNotifier {
     final gen = ++_gen;
     _active = true;
     _noLan = false;
+    _roundDone = false;
     _probes.clear();
     _expanded.clear();
+    _stock.clear();
+    _stockChecked.clear();
     registry.markAllUnverified();
     _notify();
 
@@ -140,7 +190,8 @@ class DiscoveryController extends ChangeNotifier {
       _track(_verifyKnown(gen, s));
     }
 
-    // 1. mDNS, bounded to [mdnsWindow].
+    // 1. mDNS (the STR types and the firmware's own), bounded to
+    //    [mdnsWindow].
     _mdnsSub = mdns.sightings.listen((sig) => _track(_onSighting(gen, sig)));
     _track(_startMdns());
     _mdnsTimer = Timer(mdnsWindow, () {
@@ -224,7 +275,7 @@ class DiscoveryController extends ChangeNotifier {
 
   Future<void> _startMdns() async {
     try {
-      await mdns.start(strServiceTypes);
+      await mdns.start(const [...strServiceTypes, stockServiceType]);
     } catch (_) {
       // No mDNS (permission refused on iOS, no Wi-Fi): the other mechanisms
       // still run, and the sweep takes over after [mdnsFallbackDelay].
@@ -240,7 +291,10 @@ class DiscoveryController extends ChangeNotifier {
     try {
       await mdns.stop();
     } catch (_) {}
-    await sub?.cancel();
+    // Not awaited: a broadcast subscription is gone the moment cancel is
+    // called, and the future it returns belongs to the root zone, so waiting
+    // on it only delays stop() (and, in widget tests, never completes).
+    unawaited(sub?.cancel());
   }
 
   Future<void> _verifyKnown(int gen, Speaker s) async {
@@ -253,6 +307,12 @@ class DiscoveryController extends ChangeNotifier {
     final hosts = sig.addresses.isNotEmpty
         ? sig.addresses
         : [if (sig.hostName != null) sig.hostName!];
+    if (sig.serviceType == stockServiceType) {
+      if (hosts.isEmpty || registry.isVerifiedHost(hosts.first)) return;
+      await _checkStock(gen, hosts.first, DiscoverySource.mdns,
+          fallbackName: sig.instanceName);
+      return;
+    }
     for (final host in hosts) {
       if (gen != _gen) return;
       final hit = await _probeOnce(host, sig.port, Prober.verifyTimeout);
@@ -294,13 +354,22 @@ class DiscoveryController extends ChangeNotifier {
         _noLan = true;
         return;
       }
+      // Port 8090 is the speaker firmware's own API. It is asked only while
+      // the list is empty, to name stock speakers in the first-run guide.
       final pairs = [
         for (final h in subnetHosts(own, requirePrivate: requirePrivateLan))
-          for (final p in strPorts) (h, p),
+          for (final p in const [...strPorts, stockPort]) (h, p),
       ];
       await runBounded<(String, int)>(pairs, scanConcurrency, (pair) async {
         final (host, port) = pair;
         if (registry.isVerifiedHost(host) || _probes.containsKey(host)) return;
+        if (port == stockPort) {
+          if (!registry.isEmpty || _stockChecked.contains(host)) return;
+          final info = await prober.stockInfo(host);
+          if (info == null || gen != _gen) return;
+          await _checkStock(gen, host, DiscoverySource.scan, info: info);
+          return;
+        }
         final hit = await prober.probePort(host, port);
         if (hit == null || gen != _gen) return;
         _accept(gen, hit, DiscoverySource.scan);
@@ -308,9 +377,35 @@ class DiscoveryController extends ChangeNotifier {
     } finally {
       if (gen == _gen) {
         _scanning = false;
+        _roundDone = true;
         _notify();
       }
     }
+  }
+
+  /// A SoundTouch speaker showed up at [host] (mDNS `_soundtouch._tcp`, or
+  /// `:8090/info` in the sweep). It runs the speaker firmware either way, so
+  /// it is asked for an STR agent first: with one it joins the STR list,
+  /// without one it is noted as stock. Once per host per run.
+  Future<void> _checkStock(int gen, String host, DiscoverySource source,
+      {StockInfo? info, String fallbackName = ''}) async {
+    if (!_stockChecked.add(host)) return;
+    final hit = await _probeOnce(host, null, Prober.verifyTimeout);
+    if (gen != _gen) return;
+    if (hit != null) {
+      _accept(gen, hit, source, fallbackName: fallbackName);
+      return;
+    }
+    info ??= await prober.stockInfo(host, timeout: Prober.verifyTimeout);
+    if (gen != _gen || (info == null && fallbackName.isEmpty)) return;
+    final s = StockSpeaker(
+      host: host,
+      name: info?.name ?? '',
+      type: info?.type ?? '',
+      deviceId: info?.deviceId ?? '',
+    ).withFallbackName(fallbackName);
+    _stock[s.key] = s;
+    _notify();
   }
 
   // ---- plumbing ---------------------------------------------------------

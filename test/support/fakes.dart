@@ -39,6 +39,9 @@ class FakeLan {
   final Map<String, Map<String, String>> agents = {};
   final Map<String, List<Object?>> peers = {};
   final Map<String, String> rawVersionBodies = {};
+
+  /// Bodies of the speaker firmware's own `GET :8090/info`, keyed by host.
+  final Map<String, String> stockInfo = {};
   final List<String> requests = [];
 
   void agent(String hostPort, Map<String, String> version,
@@ -49,6 +52,13 @@ class FakeLan {
 
   /// Something that answers on the port but is not an STR agent.
   void foreign(String hostPort, String body) => rawVersionBodies[hostPort] = body;
+
+  /// A speaker whose firmware answers `:8090/info` (every SoundTouch speaker
+  /// does, with or without STR).
+  void stock(String host, {String name = '', String type = 'SoundTouch 10', String deviceId = ''}) =>
+      stockInfo[host] = '<?xml version="1.0" encoding="UTF-8" ?>'
+          '<info deviceID="$deviceId"><name>$name</name><type>$type</type>'
+          '<margeAccountUUID></margeAccountUUID></info>';
 
   bool asked(String host) => requests.any((r) => r.startsWith('$host:'));
 
@@ -63,6 +73,12 @@ class FakeLan {
           if (rawVersionBodies.containsKey(key)) {
             return http.Response(rawVersionBodies[key]!, 200);
           }
+        }
+        if (req.url.path == '/info' &&
+            req.url.port == 8090 &&
+            stockInfo.containsKey(req.url.host)) {
+          return http.Response(stockInfo[req.url.host]!, 200,
+              headers: {'content-type': 'text/xml; charset=utf-8'});
         }
         if (req.url.path == '/api/peers' && agents.containsKey(key)) {
           return http.Response(jsonEncode(peers[key] ?? const []), 200);
