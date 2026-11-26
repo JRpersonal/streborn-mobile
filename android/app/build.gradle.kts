@@ -29,6 +29,14 @@ val hasUploadKey = listOf(uploadStoreFile, uploadStorePassword, uploadKeyAlias, 
 
 android {
     namespace = "de.streborn.app"
+
+    // The release build's "lint vital" pass also analyses the plugins, and
+    // Android lint crashes inside webview_flutter_android's generated Kotlin
+    // (NoSuchMethodError in JavaDocParser, a lint bug, first CI run
+    // 2026-11-26). flutter analyze and the tests still run in CI.
+    lint {
+        checkReleaseBuilds = false
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
