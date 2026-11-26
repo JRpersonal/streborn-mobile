@@ -29,6 +29,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- The app uses no encryption of its own, only the OS's HTTP stack:
+	     exempt from US export documentation, no question on every upload. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- STR speakers serve plain HTTP on the LAN. Local networking only,
