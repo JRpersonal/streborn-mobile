@@ -1,0 +1,131 @@
+name: CI
+
+# Analyze, test and build the app for Android and iOS on every push and pull
+# request. The builds are not store releases: without the upload-key secrets
+# the Android release build is signed with the runner's debug key, and the
+# iOS build is not signed at all. See docs/RELEASING.md.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in step with the version in README.md ("Building").
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  android:
+    name: Android (analyze, test, APK, AAB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # True only on pushes to this repository when the owner has added the
+      # upload keystore secrets; pull requests always build debug-signed.
+      HAS_UPLOAD_KEY: ${{ github.event_name == 'push' && secrets.STR_UPLOAD_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Show versions
+        run: flutter --version
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Decode upload keystore
+        if: env.HAS_UPLOAD_KEY == 'true'
+        env:
+          STR_UPLOAD_KEYSTORE_BASE64: ${{ secrets.STR_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$STR_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          echo "STR_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        env:
+          STR_UPLOAD_STORE_PASSWORD: ${{ secrets.STR_UPLOAD_STORE_PASSWORD }}
+          STR_UPLOAD_KEY_ALIAS: ${{ secrets.STR_UPLOAD_KEY_ALIAS }}
+          STR_UPLOAD_KEY_PASSWORD: ${{ secrets.STR_UPLOAD_KEY_PASSWORD }}
+        run: flutter build apk --release
+
+      - name: Build app bundle
+        env:
+          STR_UPLOAD_STORE_PASSWORD: ${{ secrets.STR_UPLOAD_STORE_PASSWORD }}
+          STR_UPLOAD_KEY_ALIAS: ${{ secrets.STR_UPLOAD_KEY_ALIAS }}
+          STR_UPLOAD_KEY_PASSWORD: ${{ secrets.STR_UPLOAD_KEY_PASSWORD }}
+        run: flutter build appbundle --release
+
+      - name: Remove decoded keystore
+        if: always() && env.HAS_UPLOAD_KEY == 'true'
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: st-reborn-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: st-reborn-android-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  ios:
+    name: iOS (unsigned build)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Show versions
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build iOS (no code signing)
+        run: flutter build ios --release --no-codesign
+
+      - name: Zip Runner.app
+        run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: st-reborn-ios-runner-app-unsigned
+          path: Runner.app.zip
+          if-no-files-found: error
