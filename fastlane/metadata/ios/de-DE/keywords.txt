@@ -1,0 +1,1 @@
+STR,Lautsprecher,Fernbedienung,Internetradio,Radio,Presets,WLAN,Heimnetz,Multiroom,Musik,Box

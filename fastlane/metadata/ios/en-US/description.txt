@@ -1,0 +1,24 @@
+ST Reborn finds the speakers on your home network that run STR and opens their remote control with one tap.
+
+Set up your speakers first with the free ST Reborn app for Windows, Mac or Linux. You get it at st-reborn.de. It puts STR onto each speaker once. After that, this app is all you need on your phone.
+
+It works with Bose SoundTouch speakers that run the free STR software.
+
+What the app does
+• It looks for your speakers in several ways at once: the announcements speakers make on the network, the list each speaker keeps of the others, and a quick check of every address on your Wi-Fi.
+• It remembers the speakers it has seen and opens the one you used last.
+• It opens the speaker's own remote page: play and pause, volume, the six preset buttons, station search, your own music and groups.
+• If a speaker is not found, you can add it by its address.
+
+What you need
+• Speakers that already run STR. Without STR the app finds nothing it can control. If it sees speakers without STR, it tells you and points you to the desktop app.
+• Your phone on the same home network as the speakers. The app finds them only there, not over the internet or the mobile network.
+• On an iPhone, allow local network access when the app asks.
+
+Privacy
+No account, no ads, no tracking, no analytics. The app talks only to the speakers on your network. Links to websites, like st-reborn.de, open in your browser.
+
+About this project
+I build STR in my spare time so these speakers keep working after their cloud service ended. ST Reborn is free and open source (Apache License 2.0).
+
+"SoundTouch" and "Bose" are registered trademarks of Bose Corporation. ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose. It is provided as-is, and you use it at your own risk.

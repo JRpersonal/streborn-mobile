@@ -1,0 +1,1 @@
+Set up your speakers first with the free ST Reborn app for Windows, Mac or Linux. Then this app finds them on your home network and opens their remote.

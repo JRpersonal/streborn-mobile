@@ -1,0 +1,24 @@
+ST Reborn findet die Lautsprecher in deinem Heimnetz, auf denen STR läuft, und öffnet ihre Fernbedienung mit einem Tipp.
+
+Richte deine Lautsprecher zuerst mit der kostenlosen ST-Reborn-App für Windows, Mac oder Linux ein. Du bekommst sie auf st-reborn.de. Sie bringt STR einmal auf jeden Lautsprecher. Danach brauchst du auf dem Handy nur noch diese App.
+
+Die App funktioniert mit Bose-SoundTouch-Lautsprechern, auf denen die kostenlose STR-Software läuft.
+
+Was die App macht
+• Sie sucht deine Lautsprecher auf mehreren Wegen gleichzeitig: über die Ankündigungen der Lautsprecher im Netzwerk, über die Liste, die jeder Lautsprecher von den anderen führt, und über eine kurze Prüfung jeder Adresse in deinem WLAN.
+• Sie merkt sich die Lautsprecher, die sie schon gesehen hat, und öffnet den zuletzt benutzten.
+• Sie öffnet die eigene Fernbedienungsseite des Lautsprechers: Wiedergabe und Pause, Lautstärke, die sechs Tasten, Sendersuche, deine eigene Musik und Gruppen.
+• Findet sie einen Lautsprecher nicht, fügst du ihn über seine Adresse hinzu.
+
+Was du brauchst
+• Lautsprecher, auf denen STR schon läuft. Ohne STR findet die App nichts, was sie steuern kann. Sieht sie Lautsprecher ohne STR, sagt sie dir das und schickt dich zur Desktop-App.
+• Dein Handy im selben Heimnetz wie die Lautsprecher. Die App findet sie nur dort, nicht übers Internet oder das Mobilfunknetz.
+• Auf dem iPhone erlaubst du den Zugriff aufs lokale Netzwerk, wenn die App danach fragt.
+
+Datenschutz
+Kein Konto, keine Werbung, kein Tracking, keine Analyse. Die App spricht nur mit den Lautsprechern in deinem Netzwerk. Links zu Webseiten wie st-reborn.de öffnen sich in deinem Browser.
+
+Über das Projekt
+Ich baue STR in meiner Freizeit, damit diese Lautsprecher nach dem Ende ihres Cloud-Dienstes weiter funktionieren. ST Reborn ist kostenlos und Open Source (Apache License 2.0).
+
+„SoundTouch“ und „Bose“ sind eingetragene Marken der Bose Corporation. ST Reborn ist ein inoffizielles Community-Projekt. Es steht in keiner Verbindung zu Bose und wird von Bose weder unterstützt noch autorisiert. Die App wird ohne jede Gewähr bereitgestellt, die Nutzung erfolgt auf eigenes Risiko.

@@ -1,0 +1,1 @@
+STR,speaker,remote,internet radio,radio,presets,wifi speaker,home network,multiroom,music

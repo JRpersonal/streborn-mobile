@@ -1,0 +1,1 @@
+Finds your STR speakers on the home network and opens their remote.
