@@ -134,65 +134,83 @@ gh secret set STR_UPLOAD_KEY_PASSWORD -R JRpersonal/streborn-mobile
 lands in the shell history.) Once they exist, the `st-reborn-android-aab`
 artifact of a push build is upload-signed and can go to Play Console by hand.
 
-### Later: uploading from CI
+### Uploading from CI (Play)
 
-A release workflow can push the AAB to a Play track (internal testing first)
-through the Google Play Developer API, for example with fastlane `supply`,
-which also uploads `fastlane/metadata/android/`. It needs a Google Cloud
-service account invited in Play Console (Users and permissions) with release
-rights for this app; its JSON key would be one more secret
-(`PLAY_SERVICE_ACCOUNT_JSON`). Note that the Play API cannot create the app:
-the very first AAB has to be uploaded in Play Console by hand.
+`.github/workflows/release.yml` (Actions > Release > Run workflow, platform
+`android` or `both`) builds the upload-signed AAB with the build number of the
+run, checks that the bundle really carries the ST Reborn upload key, and hands
+it to fastlane `supply` (`fastlane android internal` in `fastlane/Fastfile`),
+which puts it on the **internal testing** track.
+
+It needs one more secret, `PLAY_SERVICE_ACCOUNT_JSON`: the JSON key of a
+Google Cloud service account that is invited in Play Console (Users and
+permissions) with release rights for this app. The service account already
+used for another app of the same developer account works; it only needs this
+app added to its permissions.
+
+- The Play API cannot create the app, and Google takes the very first AAB
+  only through Play Console: upload one by hand first (the CI artifact
+  `st-reborn-android-aab` of a push is upload-signed).
+- While the app was never published, Play accepts only **draft** releases;
+  the workflow's `play_status` input is `draft` by default. Switch it to
+  `completed` once the app is out.
+- Platform `listing` uploads the texts, icon, feature graphic and screenshots
+  from `fastlane/metadata/android/` (`fastlane android listing`).
 
 ## iOS: App Store Connect
 
-The CI build is unsigned. A release workflow on `macos-latest` that uploads
-to TestFlight needs two things: an App Store Connect API key (to upload and,
-optionally, to let Xcode manage signing) and the signing identity.
+Platform `ios` (or `both`) of the same workflow builds the signed IPA on
+`macos-latest` and uploads it to **TestFlight** (`fastlane ios beta`). It
+signs manually with a distribution certificate and an App Store profile kept
+in secrets; the one-time setup makes both through the App Store Connect API,
+so no Mac is needed for it.
 
 ### App Store Connect API key (owner, once)
 
 App Store Connect > Users and Access > Integrations > App Store Connect API >
-Team Keys > "+". Name it e.g. "ST Reborn CI", role **App Manager**. Download
-the `.p8` file right away (Apple offers it exactly once) and note the
-**Key ID** and the **Issuer ID** shown above the key list.
+Team Keys > "+". Name it e.g. "ST Reborn CI", role **Admin** (creating
+certificates and profiles through the API needs it). Download the `.p8` file
+right away (Apple offers it exactly once) and note the **Key ID** and the
+**Issuer ID** shown above the key list. The team id is under Membership
+details.
 
-Repository secrets a release workflow would read:
+### Certificate and profile (once, then yearly)
+
+```sh
+pip install pyjwt cryptography
+python tool/ios_signing_setup.py --key-id <Key ID> --issuer-id <Issuer ID> \
+    --p8 AuthKey_<Key ID>.p8 --team-id <team id> --set-secrets
+```
+
+It registers `de.streborn.app` if needed, creates an **Apple Distribution**
+certificate from a private key made on this machine (not the Developer ID
+certificate the desktop app uses for notarization), creates an **App Store**
+profile with it, writes everything to `%USERPROFILE%\.str-mobile\ios`, puts
+the `.p12` password into the Windows Credential Manager
+(`streborn-mobile-ios-p12`) and, with `--set-secrets`, sets these secrets:
 
 | Secret | Content |
 |---|---|
 | `APP_STORE_CONNECT_API_KEY_ID` | Key ID, e.g. `ABC123DEFG` |
 | `APP_STORE_CONNECT_API_ISSUER_ID` | Issuer ID (a UUID) |
 | `APP_STORE_CONNECT_API_KEY_P8_BASE64` | the `.p8` file, base64 encoded |
-| `APPLE_TEAM_ID` | the 10-character team id (Membership details) |
+| `APPLE_TEAM_ID` | the 10-character team id |
+| `IOS_DIST_CERT_P12_BASE64` | certificate and private key as `.p12`, base64 |
+| `IOS_DIST_CERT_PASSWORD` | the `.p12` password |
+| `IOS_PROVISIONING_PROFILE_BASE64` | the App Store profile, base64 |
 
-With these, fastlane (`app_store_connect_api_key`, then `pilot` for
-TestFlight and `deliver` for the texts in `fastlane/metadata/ios/`) or
-`xcrun altool --upload-app --apiKey <Key ID> --apiIssuer <Issuer ID>` (the
-`.p8` placed as `~/.appstoreconnect/private_keys/AuthKey_<Key ID>.p8`) can
-upload the build.
+Apple allows only a few distribution certificates per team; the script stops
+when two exist already and names them. Never revoke one that another app's
+builds still use. `--self-test` checks the key, CSR and `.p12` code offline.
+Back up `distribution.p12` and its password; the certificate runs for a year,
+then run the script again.
 
-### Signing identity
-
-Two ways; pick one when the release workflow is written.
-
-1. **Manual certificate and profile.** In the Apple Developer portal create
-   an **Apple Distribution** certificate (not the Developer ID certificate
-   the desktop app uses for notarization) and an **App Store** provisioning
-   profile for `de.streborn.app`. Export the certificate with its private key
-   as `.p12` from Keychain Access. Secrets: `IOS_DIST_CERT_P12_BASE64`,
-   `IOS_DIST_CERT_PASSWORD`, `IOS_PROVISIONING_PROFILE_BASE64`. The workflow
-   imports them into a temporary keychain and builds with
-   `flutter build ipa --release --export-options-plist=...`.
-2. **Xcode-managed (cloud) signing** with the API key:
-   `xcodebuild -allowProvisioningUpdates -authenticationKeyPath ...
-   -authenticationKeyID ... -authenticationKeyIssuerID ...`. No certificate
-   secrets, but Apple requires an API key with the **Admin** role for cloud
-   managed distribution certificates (to verify before relying on it).
-
-The project currently has no `DEVELOPMENT_TEAM` set; either path sets it to
-`APPLE_TEAM_ID` at build time, or the owner sets the team once in Xcode
-(Runner target > Signing and Capabilities) and commits that change.
+In the workflow the certificate goes into a throwaway keychain (`setup_ci`),
+the Runner target alone switches to manual signing for the release build (the
+plugin frameworks stay unsigned), `flutter build ipa` exports with the
+profile, and `upload_to_testflight` sends the IPA without waiting for Apple's
+processing (10 to 30 minutes). Platform `listing` also uploads the texts in
+`fastlane/metadata/ios/` (`fastlane ios listing`, no binary, no review).
 
 ## Icons
 
@@ -209,9 +227,12 @@ speaker's phone page changes visibly.
 
 ## Checklist for a release
 
-1. Raise `version:` in `pubspec.yaml` (always the `+N` part).
+1. Raise `version:` in `pubspec.yaml` (the `x.y.z` part users see). The build
+   number comes from the release run (run number + 100, or the
+   `build_number` input) and goes up by itself.
 2. Push; wait for CI to go green.
-3. Android: take the upload-signed AAB from CI (or build it locally with
-   `key.properties`) and upload it in Play Console, internal testing first.
-4. iOS: on a Mac (or a later release workflow), `flutter build ipa`, upload
-   with Xcode Organizer or Transporter, test through TestFlight, then submit.
+3. Actions > Release > Run workflow: platform `both` (Play internal testing
+   and TestFlight). The first Play upload of a new app goes by hand, see
+   above.
+4. Test the internal / TestFlight build on a phone, then promote it in Play
+   Console and submit it for review in App Store Connect.

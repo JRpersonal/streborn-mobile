@@ -54,6 +54,11 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # The store lanes (release.yml) run only by hand; a syntax error in
+      # them must show up here first.
+      - name: Check the Fastfile syntax
+        run: ruby -c fastlane/Fastfile
+
       - name: Test
         run: flutter test
 
