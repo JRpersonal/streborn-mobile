@@ -1,0 +1,118 @@
+# Store uploads for ST Reborn (mobile). Run by .github/workflows/release.yml;
+# docs/RELEASING.md says which secrets each lane needs. Nothing here holds a
+# key: every credential arrives through the environment.
+#
+#   fastlane android internal   AAB -> Play internal testing
+#   fastlane android listing    texts, icon, graphic, screenshots -> Play
+#   fastlane ios beta           signed IPA -> TestFlight
+#   fastlane ios listing        texts -> App Store Connect
+
+PACKAGE = "de.streborn.app"
+
+# The repository root, one level above this file: every path the lanes hand
+# on is absolute, because fastlane runs actions from its own folder.
+ROOT = File.expand_path("..", __dir__)
+
+def need(name)
+  value = ENV[name].to_s
+  UI.user_error!("#{name} is not set (see docs/RELEASING.md)") if value.empty?
+  value
+end
+
+platform :android do
+  desc "Upload the signed app bundle to the internal testing track"
+  lane :internal do
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
+      track: "internal",
+      aab: need("STR_AAB"),
+      # A Play app that was never published accepts only draft releases;
+      # once it is out, the workflow passes "completed".
+      release_status: ENV.fetch("STR_PLAY_RELEASE_STATUS", "draft"),
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Upload the Play store listing from fastlane/metadata/android"
+  lane :listing do
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
+      metadata_path: File.join(ROOT, "fastlane/metadata/android"),
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+    )
+  end
+end
+
+platform :ios do
+  # asc_key is the App Store Connect API key every iOS lane signs in with.
+  def asc_key
+    app_store_connect_api_key(
+      key_id: need("ASC_KEY_ID"),
+      issuer_id: need("ASC_ISSUER_ID"),
+      key_content: need("ASC_KEY_P8_BASE64"),
+      is_key_content_base64: true,
+      in_house: false,
+    )
+  end
+
+  desc "Build the signed IPA and upload it to TestFlight"
+  lane :beta do
+    # A throwaway keychain on the CI runner (no-op on a developer Mac).
+    setup_ci
+    key = asc_key
+    import_certificate(
+      certificate_path: need("IOS_CERT_P12_PATH"),
+      certificate_password: need("IOS_DIST_CERT_PASSWORD"),
+      keychain_name: ENV.fetch("MATCH_KEYCHAIN_NAME", "fastlane_tmp_keychain"),
+      keychain_password: ENV.fetch("MATCH_KEYCHAIN_PASSWORD", ""),
+    )
+    install_provisioning_profile(path: need("IOS_PROFILE_PATH"))
+    # Manual signing for the Runner target only: the plugin frameworks are
+    # not signed with the app's profile, and a project-wide setting breaks
+    # them.
+    update_code_signing_settings(
+      path: File.join(ROOT, "ios/Runner.xcodeproj"),
+      targets: ["Runner"],
+      build_configurations: ["Release"],
+      use_automatic_signing: false,
+      team_id: need("APPLE_TEAM_ID"),
+      code_sign_identity: "Apple Distribution",
+      profile_name: need("IOS_PROFILE_NAME"),
+      bundle_identifier: PACKAGE,
+    )
+    Dir.chdir(ROOT) do
+      sh("flutter", "build", "ipa", "--release",
+         "--build-number=#{need('STR_BUILD_NUMBER')}",
+         "--export-options-plist=#{need('IOS_EXPORT_OPTIONS')}")
+    end
+    ipa = Dir[File.join(ROOT, "build/ios/ipa/*.ipa")].first
+    UI.user_error!("flutter build ipa produced no .ipa") if ipa.nil?
+    upload_to_testflight(
+      api_key: key,
+      ipa: ipa,
+      # Processing at Apple takes 10 to 30 minutes; the run does not wait.
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  desc "Upload the App Store texts from fastlane/metadata/ios (no binary, no review)"
+  lane :listing do
+    upload_to_app_store(
+      api_key: asc_key,
+      app_identifier: PACKAGE,
+      metadata_path: File.join(ROOT, "fastlane/metadata/ios"),
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      force: true,
+      precheck_include_in_app_purchases: false,
+    )
+  end
+end

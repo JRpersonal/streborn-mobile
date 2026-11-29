@@ -56,3 +56,9 @@ key.properties
 *.jks
 *.keystore
 *.p8
+
+# fastlane run output
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/README.md
+fastlane/test_output/
