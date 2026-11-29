@@ -106,7 +106,17 @@ jobs:
           STR_UPLOAD_STORE_PASSWORD: ${{ secrets.STR_UPLOAD_STORE_PASSWORD }}
           STR_UPLOAD_KEY_ALIAS: ${{ secrets.STR_UPLOAD_KEY_ALIAS }}
           STR_UPLOAD_KEY_PASSWORD: ${{ secrets.STR_UPLOAD_KEY_PASSWORD }}
-        run: flutter build appbundle --release --build-number="$STR_BUILD_NUMBER"
+        # The first Gradle run resolves Flutter's plugin loader from the
+        # Gradle plugin portal, which sometimes answers a pull request's run
+        # (started seconds after the push run's) with "Could not find
+        # kotlin-stdlib"; it then resolves on a second try.
+        run: |
+          for try in 1 2; do
+            flutter build appbundle --release --build-number="$STR_BUILD_NUMBER" && break
+            [ "$try" = 2 ] && exit 1
+            echo "::warning::Gradle failed, retrying once"
+            sleep 30
+          done
 
       # Play refuses a bundle not signed with the registered upload key; a
       # debug-signed bundle (a missing password) must stop here, not there.
