@@ -54,13 +54,27 @@ const devices = [
 ];
 
 /// Store locale folder and the app locale it is rendered in.
-const languages = {
-  'en-US': Locale('en', 'US'),
-  'de-DE': Locale('de', 'DE'),
-};
+const languages = {'en-US': Locale('en', 'US'), 'de-DE': Locale('de', 'DE')};
 
 /// Page language code used by tool/shoot_phone_page.mjs.
 const pageLang = {'en-US': 'en', 'de-DE': 'de'};
+
+/// Demo speaker names per store language. tool/shoot_phone_page.mjs renames
+/// the speakers on the captured page the same way.
+const speakerNames = {
+  'en-US': (
+    living: 'Living Room',
+    kitchen: 'Kitchen',
+    bedroom: 'Bedroom',
+    office: 'Office',
+  ),
+  'de-DE': (
+    living: 'Wohnzimmer',
+    kitchen: 'Küche',
+    bedroom: 'Schlafzimmer',
+    office: 'Büro',
+  ),
+};
 
 final root = Directory.current.path;
 String rawDir(Device d, String lang) =>
@@ -101,17 +115,34 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
       v: await tester.runAsync(() => _decode(File(pageShot(d, lang, v)))),
   };
 
+  final n = speakerNames[lang]!;
   try {
     // 1. The speaker list: four STR speakers on the demo network.
     final lan = FakeLan()
-      ..agent('192.0.2.50:8888',
-          agentVersion(name: 'Living Room', model: 'SoundTouch 30', deviceId: idA))
-      ..agent('192.0.2.51:8888',
-          agentVersion(name: 'Kitchen', model: 'SoundTouch 10', deviceId: idB))
-      ..agent('192.0.2.52:17008',
-          agentVersion(name: 'Bedroom', model: 'SoundTouch Portable', deviceId: idC))
-      ..agent('192.0.2.53:8888',
-          agentVersion(name: 'Office', model: 'SoundTouch 20', deviceId: 'AABBCCDDEE04'));
+      ..agent(
+        '192.0.2.50:8888',
+        agentVersion(name: n.living, model: 'SoundTouch 30', deviceId: idA),
+      )
+      ..agent(
+        '192.0.2.51:8888',
+        agentVersion(name: n.kitchen, model: 'SoundTouch 10', deviceId: idB),
+      )
+      ..agent(
+        '192.0.2.52:17008',
+        agentVersion(
+          name: n.bedroom,
+          model: 'SoundTouch Portable',
+          deviceId: idC,
+        ),
+      )
+      ..agent(
+        '192.0.2.53:8888',
+        agentVersion(
+          name: n.office,
+          model: 'SoundTouch 20',
+          deviceId: 'AABBCCDDEE04',
+        ),
+      );
     final store = MemorySpeakerStore()
       ..speakers = [
         for (final (host, port) in [
@@ -124,12 +155,12 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
       ];
     await _pumpApp(tester, lan, store, const ValueKey('list'));
     await _wait(tester, 6);
-    expect(find.text('Living Room'), findsOneWidget);
+    expect(find.text(n.living), findsOneWidget);
     await _shoot(tester, out, '01-speakers');
 
     // 2 to 4. A speaker's page: playing, the keys, finding a station.
     _page.value = pages['play'];
-    await tester.tap(find.text('Living Room'));
+    await tester.tap(find.text(n.living));
     await _wait(tester, 2);
     await _shoot(tester, out, '02-playing');
     _page.value = pages['keys'];
@@ -149,10 +180,25 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
     // 5. First start before any speaker runs STR: the guide, naming the
     // stock speakers the sweep saw.
     final empty = FakeLan()
-      ..stock('192.0.2.51', name: 'Kitchen', type: 'SoundTouch 10', deviceId: 'AABBCCDDEE11')
-      ..stock('192.0.2.53', name: 'Office', type: 'SoundTouch 20', deviceId: 'AABBCCDDEE13');
-    await _pumpApp(tester, empty, MemorySpeakerStore(), const ValueKey('guide'),
-        onWifi: true);
+      ..stock(
+        '192.0.2.51',
+        name: n.kitchen,
+        type: 'SoundTouch 10',
+        deviceId: 'AABBCCDDEE11',
+      )
+      ..stock(
+        '192.0.2.53',
+        name: n.office,
+        type: 'SoundTouch 20',
+        deviceId: 'AABBCCDDEE13',
+      );
+    await _pumpApp(
+      tester,
+      empty,
+      MemorySpeakerStore(),
+      const ValueKey('guide'),
+      onWifi: true,
+    );
     await _wait(tester, 12);
     expect(find.byIcon(Icons.computer_outlined), findsOneWidget);
     await _shoot(tester, out, '05-setup-guide');
@@ -171,22 +217,29 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
 
 final _boundary = GlobalKey();
 
-Future<void> _pumpApp(WidgetTester tester, FakeLan lan, SpeakerStore store,
-    Key key, {bool onWifi = false}) async {
-  await tester.pumpWidget(RepaintBoundary(
-    key: _boundary,
-    child: StRebornApp(
-      key: key,
-      services: AppServices(
-        mdns: FakeMdnsBrowser(),
-        prober: Prober(client: lan.client()),
-        store: store,
-        localAddresses: () async =>
-            onWifi ? const [LocalAddress('wlan0', '192.0.2.5')] : const [],
-        requirePrivateLan: false,
+Future<void> _pumpApp(
+  WidgetTester tester,
+  FakeLan lan,
+  SpeakerStore store,
+  Key key, {
+  bool onWifi = false,
+}) async {
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _boundary,
+      child: StRebornApp(
+        key: key,
+        services: AppServices(
+          mdns: FakeMdnsBrowser(),
+          prober: Prober(client: lan.client()),
+          store: store,
+          localAddresses: () async =>
+              onWifi ? const [LocalAddress('wlan0', '192.0.2.5')] : const [],
+          requirePrivateLan: false,
+        ),
       ),
     ),
-  ));
+  );
 }
 
 /// Lets discovery, timers and page transitions run for [seconds] of fake
@@ -214,8 +267,10 @@ Future<void> _shoot(WidgetTester tester, Directory out, String name) async {
 
 Future<ui.Image> _decode(File f) async {
   if (!f.existsSync()) {
-    throw StateError('${f.path} is missing: run tool/shoot_phone_page.mjs '
-        '(or tool/make_screenshots.py) first');
+    throw StateError(
+      '${f.path} is missing: run tool/shoot_phone_page.mjs '
+      '(or tool/make_screenshots.py) first',
+    );
   }
   final codec = await ui.instantiateImageCodec(f.readAsBytesSync());
   return (await codec.getNextFrame()).image;
@@ -266,7 +321,8 @@ Directory _materialFonts() {
   // flutter_tester lives under <flutter>/bin/cache/artifacts/engine/...
   var d = File(Platform.resolvedExecutable).parent;
   while (d.parent.path != d.path) {
-    if (Directory('${d.path}/$rel').existsSync()) return Directory('${d.path}/$rel');
+    final fonts = Directory('${d.path}/$rel');
+    if (fonts.existsSync()) return fonts;
     d = d.parent;
   }
   throw StateError('Flutter SDK fonts not found; set FLUTTER_ROOT');
@@ -280,18 +336,18 @@ final _page = ValueNotifier<ui.Image?>(null);
 class _ShotWebViewPlatform extends WebViewPlatform {
   @override
   PlatformWebViewController createPlatformWebViewController(
-          PlatformWebViewControllerCreationParams params) =>
-      _ShotController(params);
+    PlatformWebViewControllerCreationParams params,
+  ) => _ShotController(params);
 
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
-          PlatformNavigationDelegateCreationParams params) =>
-      _ShotNavigationDelegate(params);
+    PlatformNavigationDelegateCreationParams params,
+  ) => _ShotNavigationDelegate(params);
 
   @override
   PlatformWebViewWidget createPlatformWebViewWidget(
-          PlatformWebViewWidgetCreationParams params) =>
-      _ShotWebViewWidget(params);
+    PlatformWebViewWidgetCreationParams params,
+  ) => _ShotWebViewWidget(params);
 }
 
 class _ShotController extends PlatformWebViewController {
@@ -305,7 +361,8 @@ class _ShotController extends PlatformWebViewController {
 
   @override
   Future<void> setPlatformNavigationDelegate(
-      PlatformNavigationDelegate handler) async {
+    PlatformNavigationDelegate handler,
+  ) async {
     _nav = handler as _ShotNavigationDelegate;
   }
 
@@ -338,7 +395,8 @@ class _ShotNavigationDelegate extends PlatformNavigationDelegate {
 
   @override
   Future<void> setOnNavigationRequest(
-      NavigationRequestCallback onNavigationRequest) async {}
+    NavigationRequestCallback onNavigationRequest,
+  ) async {}
 
   @override
   Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
@@ -356,14 +414,16 @@ class _ShotNavigationDelegate extends PlatformNavigationDelegate {
 
   @override
   Future<void> setOnWebResourceError(
-      WebResourceErrorCallback onWebResourceError) async {}
+    WebResourceErrorCallback onWebResourceError,
+  ) async {}
 
   @override
   Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async {}
 
   @override
   Future<void> setOnHttpAuthRequest(
-      HttpAuthRequestCallback onHttpAuthRequest) async {}
+    HttpAuthRequestCallback onHttpAuthRequest,
+  ) async {}
 
   @override
   Future<void> setOnSSlAuthError(SslAuthErrorCallback onSslAuthError) async {}
@@ -374,11 +434,11 @@ class _ShotWebViewWidget extends PlatformWebViewWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<ui.Image?>(
-        valueListenable: _page,
-        builder: (context, image, _) => SizedBox.expand(
-          child: image == null
-              ? const ColoredBox(color: Color(0xFFF3F3F4))
-              : RawImage(image: image, fit: BoxFit.fill),
-        ),
-      );
+    valueListenable: _page,
+    builder: (context, image, _) => SizedBox.expand(
+      child: image == null
+          ? const ColoredBox(color: Color(0xFFF3F3F4))
+          : RawImage(image: image, fit: BoxFit.fill),
+    ),
+  );
 }

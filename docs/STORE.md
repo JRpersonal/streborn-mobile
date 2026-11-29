@@ -199,7 +199,8 @@ localisation), all PNG, 24-bit RGB without alpha:
 | `06-about.png` | About, with the trademark and "unofficial" notice |
 
 Demo data only: placeholder speaker names (Living Room, Kitchen, Bedroom,
-Office), addresses from 192.0.2.0/24, placeholder device ids, public radio
+Office; in the German sets Wohnzimmer, Küche, Schlafzimmer, Büro, on the
+native screens and on the captured speaker page alike), addresses from 192.0.2.0/24, placeholder device ids, public radio
 station names with letter tiles instead of logos. No status bar is drawn.
 The text is Roboto everywhere, also on the iOS sets (San Francisco cannot be
 used off a Mac), and the phone page's emoji buttons are drawn by the PC that

@@ -64,6 +64,39 @@ const DEVICES = {
 };
 const LANGS = ['en', 'de'];
 
+// The demo speakers carry English names; the German set shows German ones,
+// the same as screenshots/store_screenshots_test.dart uses for the native
+// screens. Longest first, so "Living Room NAS" is not cut in two.
+const SPEAKER_NAMES = {
+  de: [
+    ['Living Room NAS', 'Wohnzimmer-NAS'],
+    ['Living Room', 'Wohnzimmer'],
+    ['Kitchen', 'Küche'],
+    ['Bedroom', 'Schlafzimmer'],
+    ['Office', 'Büro'],
+  ],
+};
+
+// Hands the mock a route whose fulfill() renames the speakers in every API
+// answer (JSON, XML) and in the page title. The page's own code and text are
+// left alone.
+function renamingRoute(route, names) {
+  const rename = (text) => names.reduce((t, [en, local]) => t.split(en).join(local), text);
+  return {
+    request: () => route.request(),
+    abort: (...a) => route.abort(...a),
+    continue: (...a) => route.continue(...a),
+    fulfill: (opts) => {
+      if (typeof opts.body !== 'string') return route.fulfill(opts);
+      const html = /html/.test(opts.contentType || '');
+      const body = html
+        ? opts.body.replace(/<title>([^<]*)<\/title>/, (_, t) => `<title>${rename(t)}</title>`)
+        : rename(opts.body);
+      return route.fulfill({ ...opts, body });
+    },
+  };
+}
+
 // play: a station playing, with the keys below. keys: the keys scrolled to
 // the top, second row (a key pressed twice) shown. find: the station search.
 const VIEWS = ['play', 'keys', 'find'];
@@ -121,7 +154,8 @@ try {
       await ctx.addInitScript((l) => {
         try { localStorage.setItem('str.remote.lang', l); } catch (e) { /* storage off */ }
       }, lang);
-      await ctx.route('**/*', phone.handle);
+      const names = SPEAKER_NAMES[lang];
+      await ctx.route('**/*', names ? (route) => phone.handle(renamingRoute(route, names)) : phone.handle);
       // Registered last, so it wins over the catch-all above.
       await ctx.route('**/__shotfont/*', async (route) => {
         const f = path.basename(new URL(route.request().url()).pathname);
