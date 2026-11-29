@@ -245,6 +245,7 @@ Kept few and well known.
 | [`webview_flutter`](https://pub.dev/packages/webview_flutter) | the phone page | BSD-3-Clause |
 | [`url_launcher`](https://pub.dev/packages/url_launcher) | opening st-reborn.de and non-LAN links in the browser | BSD-3-Clause |
 | `flutter_test`, [`flutter_lints`](https://pub.dev/packages/flutter_lints) (dev only) | tests, lints | BSD-3-Clause |
+| [`webview_flutter_platform_interface`](https://pub.dev/packages/webview_flutter_platform_interface) (dev only) | a stand-in web view for the store screenshots (`screenshots/`) | BSD-3-Clause |
 
 `nsd` was chosen over a pure-Dart mDNS client (`multicast_dns`) because it
 uses the OS's mDNS stack: on iOS that is the supported path through the local

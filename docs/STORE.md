@@ -162,28 +162,89 @@ App Review Information.
 
 **Google Play** (Main store listing > Graphics):
 
-| Asset | Requirement |
-|---|---|
-| App icon | 512 x 512 PNG, up to 1 MB: `store/play-icon-512.png` |
-| Feature graphic | **1024 x 500**, JPEG or 24-bit PNG without alpha; **to make** |
-| Phone screenshots | 2 to 8; JPEG or 24-bit PNG; each side 320 to 3840 px, the long side at most twice the short one; 1080 x 1920 or larger recommended |
-| Tablet screenshots (7" and 10") | optional, but needed for tablet visibility; same rules |
+| Asset | Requirement | File |
+|---|---|---|
+| App icon | 512 x 512 PNG, up to 1 MB | `store/play-icon-512.png` |
+| Feature graphic | **1024 x 500**, JPEG or 24-bit PNG without alpha | `store/feature-graphic-{en-US,de-DE}.png` |
+| Phone screenshots | 2 to 8; JPEG or 24-bit PNG; each side 320 to 3840 px, the long side at most twice the short one; 1080 x 1920 or larger recommended | `store/screenshots/android/{en-US,de-DE}/` (6 each, 1080 x 1920) |
+| Tablet screenshots (7" and 10") | optional, but needed for tablet visibility; same rules | none yet |
 
 **App Store** (per localisation, 1 to 10 per size):
 
-| Display | Size (portrait) |
+| Display | Size (portrait) | File |
+|---|---|---|
+| iPhone 6.9" | 1320 x 2868 (or 1290 x 2796); required, Apple scales it down for smaller iPhones | `store/screenshots/iphone-6.9/{en-US,de-DE}/` (6 each) |
+| iPad 13" | 2064 x 2752 (or 2048 x 2732); only needed for an app built for iPad | not needed: the first version is iPhone only |
+
+**iPhone only for now** (owner's decision): the Runner project builds for
+iPhone only (`TARGETED_DEVICE_FAMILY = 1` in
+`ios/Runner.xcodeproj/project.pbxproj`), so App Store Connect asks for no
+iPad screenshots, and the app runs on iPads in iPhone compatibility mode.
+iPad support may come later: set the device family back to `1,2`, add an
+`ipad-13` entry (2064 x 2752, pixel ratio 2) to the three device lists below,
+and regenerate.
+
+### What the screenshots show
+
+Every set has the same six screens, in English and German (the app's own
+localisation), all PNG, 24-bit RGB without alpha:
+
+| File | Screen |
 |---|---|
-| iPhone 6.9" | 1320 x 2868 (or 1290 x 2796); required, Apple scales it down for smaller iPhones |
-| iPad 13" | 2064 x 2752 (or 2048 x 2732); required because the app is built for iPad too (`TARGETED_DEVICE_FAMILY = 1,2`) |
+| `01-speakers.png` | the speaker list with four demo speakers |
+| `02-playing.png` | a speaker's page playing a station, keys below |
+| `03-keys.png` | the keys on the second row (a key pressed twice), recently played, sleep timer |
+| `04-find-station.png` | the station search |
+| `05-setup-guide.png` | the first-run guide: no STR speaker found, two stock speakers named |
+| `06-about.png` | About, with the trademark and "unofficial" notice |
 
-**Decision for the owner**: keep iPad support (then iPad screenshots are
-needed) or ship iPhone only for now (set the device family to iPhone in
-Xcode; the app then runs on iPads in iPhone mode).
+Demo data only: placeholder speaker names (Living Room, Kitchen, Bedroom,
+Office), addresses from 192.0.2.0/24, placeholder device ids, public radio
+station names with letter tiles instead of logos. No status bar is drawn.
+The text is Roboto everywhere, also on the iOS sets (San Francisco cannot be
+used off a Mac), and the phone page's emoji buttons are drawn by the PC that
+renders them (Windows emoji on the sets in the repository).
 
-Suggested screens, in both languages: the speaker list with two or three
-speakers; a speaker's page playing a station; the presets; the first-run
-guide; About. Use speaker names without personal details and no real IP
-addresses you would not publish.
+The same files are copied where fastlane looks for them:
+`fastlane/metadata/android/<lang>/images/phoneScreenshots/` and
+`.../images/featureGraphic.png` (supply), and
+`fastlane/screenshots/<lang>/<device>-NN-name.png` (deliver tells the
+device by resolution). Nothing uploads them yet;
+in the consoles they are uploaded by hand from `store/`.
+
+### Regenerating
+
+```sh
+python tool/make_screenshots.py          # all 24 screenshots
+python tool/make_feature_graphic.py      # the two feature graphics
+```
+
+`make_screenshots.py` needs Pillow, Node, Flutter and a checkout of the main
+STR repository next to this one (`--str-repo` for another place) with its
+screenshot harness installed once (`npm install` in
+`desktop-app/frontend/screenshots`). It only reads that checkout. Three
+steps:
+
+1. `node tool/shoot_phone_page.mjs` renders the speaker's phone page (the
+   page the app shows in its web view) in headless Chromium with the main
+   repository's phone-page mock (`desktop-app/frontend/testkit/`), at the
+   exact size and pixel ratio of the web view on each device, into
+   `build/store-shots/page/`. `--skip-page` reuses an earlier capture.
+2. `flutter test screenshots/` pumps the real app (the native screens,
+   theme, localisation and discovery code, fed by the fake network from
+   `test/support/fakes.dart`) at each store size with real fonts loaded, a
+   fake `WebViewPlatform` drawing the step 1 capture where the web view
+   sits, and writes `build/store-shots/raw/`. The iOS sets render with the
+   iOS platform behaviour (centred titles, iOS back arrows). This folder is
+   not part of `flutter test`, which runs `test/` only.
+3. Flattens every PNG to RGB, checks the size, and writes `store/screenshots/`
+   and the fastlane copies.
+
+The device sizes live in three places that must agree: `DEVICES` in
+`tool/shoot_phone_page.mjs`, `devices` in
+`screenshots/store_screenshots_test.dart`, `DEVICES` in
+`tool/make_screenshots.py`. Look at the results before uploading: a change
+in the phone page (in the main repository) changes three of the six screens.
 
 ## Export compliance
 

@@ -25,6 +25,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Only for the store screenshots (screenshots/), which stand in a fake web
+  # view for the phone page.
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   generate: true

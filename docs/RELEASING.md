@@ -200,6 +200,13 @@ The project currently has no `DEVELOPMENT_TEAM` set; either path sets it to
 regenerates every Android and iOS icon and `store/play-icon-512.png` /
 `store/app-store-icon-1024.png` from the desktop app's icon. Needs Pillow.
 
+## Store screenshots and feature graphic
+
+`python tool/make_screenshots.py` and `python tool/make_feature_graphic.py`
+regenerate them; what they need and what they write is in
+[STORE.md](STORE.md#regenerating). Rerun them when a screen or the
+speaker's phone page changes visibly.
+
 ## Checklist for a release
 
 1. Raise `version:` in `pubspec.yaml` (always the `+N` part).
