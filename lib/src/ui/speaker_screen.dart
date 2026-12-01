@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../app_version.dart';
 import '../discovery/speaker.dart';
 import 'navigation_policy.dart';
 
@@ -60,9 +61,26 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
             });
           }
         },
-      ))
-      ..loadRequest(_resumeUrl);
+      ));
+    unawaited(_start());
     _life = AppLifecycleListener(onHide: _pause, onShow: _resume);
+  }
+
+  /// Marks the user agent as the app's, then loads the page. The marker has
+  /// to be in place before the first load: the page reads it once, in its
+  /// `<head>`, and hides its browser-only parts (the "Add to Home screen" tip,
+  /// its logo tile) from it.
+  Future<void> _start() async {
+    try {
+      final ua = await _web.getUserAgent();
+      await _web.setUserAgent(appUserAgent(ua));
+    } catch (_) {
+      // A platform that cannot report or set the user agent still gets the
+      // page, only as a browser would see it.
+    }
+    // Hidden meanwhile: _resume loads the page when the app is shown again.
+    if (!mounted || _blanked) return;
+    await _web.loadRequest(_resumeUrl);
   }
 
   @override

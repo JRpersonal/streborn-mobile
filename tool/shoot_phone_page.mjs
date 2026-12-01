@@ -58,6 +58,10 @@ const FONT_FILES = { 400: 'roboto-regular.ttf', 500: 'roboto-medium.ttf', 600: '
 // Keep in step with DEVICES in screenshots/store_screenshots_test.dart: the
 // logical screen size minus the speaker screen's app bar (48 + 2).
 const APP_BAR = 50;
+// The app's web view appends this to its user agent (lib/src/app_version.dart),
+// and the phone page then hides its browser-only parts (the "Add to Home
+// screen" tip, its logo tile). The capture shows the page as the app shows it.
+const IN_APP = ' STRebornApp/store-shot';
 const DEVICES = {
   android: { w: 432, h: 768, dpr: 2.5, ua: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' },
   'iphone-6.9': { w: 440, h: 956, dpr: 3, ua: PHONE.USER_AGENT },
@@ -149,7 +153,7 @@ try {
       const ctx = await browser.newContext({
         viewport: { width: d.w, height: d.h - APP_BAR }, deviceScaleFactor: d.dpr,
         isMobile: true, hasTouch: true, locale: lang, timezoneId: 'Europe/Berlin',
-        userAgent: d.ua, colorScheme: 'light', reducedMotion: 'reduce',
+        userAgent: d.ua + IN_APP, colorScheme: 'light', reducedMotion: 'reduce',
       });
       await ctx.addInitScript((l) => {
         try { localStorage.setItem('str.remote.lang', l); } catch (e) { /* storage off */ }
