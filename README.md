@@ -33,7 +33,9 @@ name is "ST Reborn".
 - **Speaker screen**: the agent's phone page in a web view, with a back
   button to switch speakers and a reload button. Links to other speakers
   (the phone page has its own speaker switcher) stay in the app; anything on
-  the internet opens in the system browser.
+  the internet opens in the system browser. The web view's user agent ends
+  with `STRebornApp/<version>`, so the phone page knows it runs inside the
+  app and leaves out its "Add to Home screen" tip and its logo tile.
 - **Last speaker**: the app remembers the speaker opened last and, on the
   next start, opens it directly if it answers within a few seconds.
 - **First-run guide**: someone who installs the app before any speaker runs
