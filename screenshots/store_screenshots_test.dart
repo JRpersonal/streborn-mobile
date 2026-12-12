@@ -31,6 +31,7 @@ import 'package:streborn_mobile/src/discovery/address.dart';
 import 'package:streborn_mobile/src/discovery/prober.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+import 'package:streborn_mobile/src/platform/device_platform.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../test/support/fakes.dart';
@@ -153,7 +154,7 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
         ])
           Speaker(host: host, port: port, lastSeen: DateTime.utc(2026, 11, 20)),
       ];
-    await _pumpApp(tester, lan, store, const ValueKey('list'));
+    await _pumpApp(tester, lan, store, const ValueKey('list'), device: d);
     await _wait(tester, 6);
     expect(find.text(n.living), findsOneWidget);
     await _shoot(tester, out, '01-speakers');
@@ -197,6 +198,7 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
       empty,
       MemorySpeakerStore(),
       const ValueKey('guide'),
+      device: d,
       onWifi: true,
     );
     await _wait(tester, 12);
@@ -222,6 +224,7 @@ Future<void> _pumpApp(
   FakeLan lan,
   SpeakerStore store,
   Key key, {
+  required Device device,
   bool onWifi = false,
 }) async {
   await tester.pumpWidget(
@@ -236,6 +239,11 @@ Future<void> _pumpApp(
           localAddresses: () async =>
               onWifi ? const [LocalAddress('wlan0', '192.0.2.5')] : const [],
           requirePrivateLan: false,
+          // The hints are worded for the device (the iOS sets name the
+          // iPhone's settings path).
+          platform: StaticDevicePlatform(device.platform == TargetPlatform.iOS
+              ? DeviceKind.iphone
+              : DeviceKind.android),
         ),
       ),
     ),
