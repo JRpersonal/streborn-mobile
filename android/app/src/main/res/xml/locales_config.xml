@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's languages (lib/l10n/app_*.arb), so Android 13+ offers them under
+     Settings > Apps > ST Reborn > Language. test/l10n_test.dart keeps this
+     list and the ARB files in step. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en"/>
+    <locale android:name="de"/>
+    <locale android:name="nl"/>
+    <locale android:name="fr"/>
+    <locale android:name="es"/>
+    <locale android:name="pl"/>
+    <locale android:name="tr"/>
+    <locale android:name="ar"/>
+    <locale android:name="ja"/>
+    <locale android:name="lt"/>
+    <locale android:name="lv"/>
+    <locale android:name="uk"/>
+</locale-config>

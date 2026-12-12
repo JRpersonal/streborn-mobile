@@ -299,7 +299,8 @@ The full argument is in [README.md, "App Store note (guideline
   yet and names them;
 - lifecycle handling for the speakers' sake: discovery stops and the web view
   is blanked when the app is hidden, so speakers can reach deep standby;
-- localisation (English and German), including the local network prompt;
+- localisation in the twelve languages of the speaker's phone page
+  (Arabic right to left), including the local network prompt;
 - the network state: a hint with the settings path when local network
   access is refused (discovery restarts by itself once it is allowed), a
   neutral note on a network without a home address, a VPN hint, and

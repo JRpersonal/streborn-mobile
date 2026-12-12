@@ -1,0 +1,2 @@
+/* Shown by iOS when the app first asks for local network access. */
+"NSLocalNetworkUsageDescription" = "ST Reborn, yerel ağdaki SoundTouch hoparlörlerini bulur ve uzaktan kumandalarını açar.";
