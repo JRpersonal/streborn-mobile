@@ -78,5 +78,9 @@
     "placeholders": { "device": { "type": "String" } }
   },
   "openSettings": "Open Settings",
-  "vpnHint": "A VPN is on. It can hide the speakers on your home network: pause it, or allow local network access in the VPN app."
+  "vpnHint": "A VPN is on. It can hide the speakers on your home network: pause it, or allow local network access in the VPN app.",
+  "agentTooOld": "The STR software on this speaker is older than this app expects. Update it with the ST Reborn desktop app.",
+  "@agentTooOld": {
+    "description": "Banner above a speaker's page when its STR agent is older than the minimum version (lib/src/discovery/agent_version.dart) or reports a version that cannot be read."
+  }
 }

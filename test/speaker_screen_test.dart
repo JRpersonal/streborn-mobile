@@ -31,10 +31,13 @@ void main() {
       Future<Speaker?> Function(Uri)? onSwitched,
       FileSharer? shareFile,
       ThemeMode themeMode = ThemeMode.light,
+      Speaker? speaker,
+      Locale? locale,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
           themeMode: themeMode,
+          locale: locale,
           theme: ThemeData(brightness: Brightness.light),
           darkTheme: ThemeData(brightness: Brightness.dark),
           localizationsDelegates: const [
@@ -43,7 +46,9 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: SpeakerScreen(
-            speaker: Speaker(host: '192.0.2.10', port: 8888, name: 'Kitchen'),
+            speaker:
+                speaker ??
+                Speaker(host: '192.0.2.10', port: 8888, name: 'Kitchen'),
             onSwitched: onSwitched,
             shareFile: shareFile ?? (_, _) async => true,
           ),
@@ -251,6 +256,113 @@ void main() {
       expect(asked?.host, '10.0.0.11');
       expect(find.text('Bedroom'), findsOneWidget);
       expect(find.text('Kitchen'), findsNothing);
+    });
+
+    group('agent too old', () {
+      // The screen remembers a closed hint for the rest of the app's run, so
+      // every test uses its own speaker id.
+      Speaker answered(String id, String version) => Speaker(
+        host: '192.0.2.10',
+        port: 8888,
+        name: 'Kitchen',
+        ids: {id},
+        version: version,
+        verified: true,
+      );
+      final banner = find.byKey(const ValueKey('agent-outdated'));
+
+      testWidgets('shows above the page for an old agent', (tester) async {
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE01', 'v1.16.1-54-gabc1234'),
+        );
+        expect(banner, findsOneWidget);
+        expect(
+          find.textContaining('older than this app expects'),
+          findsOneWidget,
+        );
+        // Above the page, which stays on screen: not a dialog.
+        expect(find.byType(WebViewWidget), findsOneWidget);
+        expect(
+          tester.getBottomLeft(banner).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.byType(WebViewWidget)).dy),
+        );
+      });
+
+      testWidgets('shows for a version that cannot be read', (tester) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE02', 'dev'));
+        expect(banner, findsOneWidget);
+      });
+
+      testWidgets('stays away for a current agent', (tester) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE03', 'v1.17.0'));
+        expect(banner, findsNothing);
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE03', 'v1.17.1-3-gdef5678-dirty'),
+        );
+        expect(banner, findsNothing);
+      });
+
+      testWidgets('stays away while the version is not known', (tester) async {
+        // Remembered from an earlier run, not answered in this one.
+        await pumpScreen(
+          tester,
+          speaker: Speaker(
+            host: '192.0.2.10',
+            port: 8888,
+            ids: {'AABBCCDDEE04'},
+            version: 'v1.10.0',
+          ),
+        );
+        expect(banner, findsNothing);
+      });
+
+      testWidgets('closing hides it for that speaker', (tester) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE05', 'v1.16.0'));
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pump();
+        expect(banner, findsNothing);
+        // Opened again in the same run: still closed.
+        await tester.pumpWidget(const SizedBox());
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE05', 'v1.16.0'));
+        expect(banner, findsNothing);
+      });
+
+      testWidgets('is German in German', (tester) async {
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE06', 'v1.15.0'),
+          locale: const Locale('de'),
+        );
+        expect(
+          find.textContaining('älter, als diese App erwartet'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('follows a switch to an old speaker on the page', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE07', 'v1.17.0'),
+          onSwitched: (u) async => Speaker(
+            host: u.host,
+            port: u.port,
+            ids: {'AABBCCDDEE08'},
+            version: 'v1.14.1',
+            verified: true,
+          ),
+        );
+        expect(banner, findsNothing);
+        platform.delegate!.urlChange!(
+          const UrlChange(url: 'http://10.0.0.11:8888/'),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(banner, findsOneWidget);
+      });
     });
 
     testWidgets('the web view sits in a SafeArea on the page colour', (

@@ -9,6 +9,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
+import '../discovery/agent_version.dart';
 import '../discovery/speaker.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
@@ -68,6 +69,11 @@ class SpeakerScreen extends StatefulWidget {
 
 class _SpeakerScreenState extends State<SpeakerScreen> {
   static const _blankHtml = '<!doctype html><title></title>';
+
+  /// Speakers whose "update STR" hint was closed in this run of the app
+  /// (key and version), so reopening one does not show it again. A new
+  /// version, or the next app start, brings it back.
+  static final _outdatedClosed = <String>{};
 
   late final WebViewController _web;
   late final AppLifecycleListener _life;
@@ -201,6 +207,18 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       }
     }
   }
+
+  /// The hint is for a speaker that answered `/api/agent/version` (every
+  /// speaker the list opens did, in this discovery run) with a version below
+  /// [minAgentVersion] or one that cannot be read.
+  bool get _showOutdated =>
+      _speaker.verified &&
+      agentNeedsUpdate(_speaker.version) &&
+      !_outdatedClosed.contains(_outdatedKey);
+
+  String get _outdatedKey => '${_speaker.key}@${_speaker.version}';
+
+  void _closeOutdated() => setState(() => _outdatedClosed.add(_outdatedKey));
 
   bool _onOtherSpeaker(Uri uri) =>
       uri.host != _speaker.host || uri.port != _speaker.port;
@@ -452,12 +470,19 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         body: SafeArea(
           key: _bodyKey,
           top: false,
-          child: _failed
-              ? _LoadFailed(
-                  onRetry: _reload,
-                  onSwitch: () => Navigator.of(context).pop(),
-                )
-              : WebViewWidget(controller: _web),
+          child: Column(
+            children: [
+              if (_showOutdated) _OutdatedBanner(onClose: _closeOutdated),
+              Expanded(
+                child: _failed
+                    ? _LoadFailed(
+                        onRetry: _reload,
+                        onSwitch: () => Navigator.of(context).pop(),
+                      )
+                    : WebViewWidget(controller: _web),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -509,6 +534,49 @@ class _PromptDialogState extends State<_PromptDialog> {
           child: Text(ml.okButtonLabel),
         ),
       ],
+    );
+  }
+}
+
+/// "STR on this speaker is too old": a strip above the page, never in its
+/// way. Closing it hides it for this speaker until the app starts again.
+class _OutdatedBanner extends StatelessWidget {
+  const _OutdatedBanner({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      key: const ValueKey('agent-outdated'),
+      color: scheme.secondaryContainer,
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
+          child: Row(
+            children: [
+              Icon(Icons.system_update, color: scheme.onSecondaryContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l.agentTooOld,
+                  style: TextStyle(color: scheme.onSecondaryContainer),
+                ),
+              ),
+              IconButton(
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                icon: const Icon(Icons.close),
+                color: scheme.onSecondaryContainer,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

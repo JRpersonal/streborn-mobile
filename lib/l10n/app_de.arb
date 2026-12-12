@@ -45,5 +45,6 @@
   "fileSaveFailed": "Die Datei ließ sich nicht speichern. Versuch es gleich noch einmal.",
   "localNetworkDenied": "{device, select, mac{ST Reborn darf das lokale Netzwerk nicht nutzen und erreicht deine Lautsprecher deshalb nicht. Erlaube es unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.} other{ST Reborn darf das lokale Netzwerk nicht nutzen und erreicht deine Lautsprecher deshalb nicht. Erlaube es unter Einstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.}}",
   "openSettings": "Einstellungen öffnen",
-  "vpnHint": "Ein VPN ist aktiv. Es kann die Lautsprecher in deinem Heimnetz verstecken: Pausiere es oder erlaube in der VPN-App den Zugriff aufs lokale Netzwerk."
+  "vpnHint": "Ein VPN ist aktiv. Es kann die Lautsprecher in deinem Heimnetz verstecken: Pausiere es oder erlaube in der VPN-App den Zugriff aufs lokale Netzwerk.",
+  "agentTooOld": "Die STR-Software auf diesem Lautsprecher ist älter, als diese App erwartet. Aktualisiere sie mit der ST-Reborn-Desktop-App."
 }
