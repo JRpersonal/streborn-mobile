@@ -1,0 +1,196 @@
+/// What the app adds to the speaker's phone page inside its web view: a
+/// JavaScript channel the page can talk to, and a small script injected after
+/// every page load.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+/// Name of the JavaScript channel. The page (or the injected script) calls
+/// `STRebornApp.postMessage(json)` with one of the messages [parseBridgeMessage]
+/// understands.
+const pageBridgeChannel = 'STRebornApp';
+
+/// Largest file the page may hand over (the diagnostic file is well below
+/// 1 MB; this only keeps a broken page from filling the phone).
+const maxBridgeFileBytes = 16 * 1024 * 1024;
+
+/// Hosts of the donation links on the phone page. Neither store allows them
+/// inside the app (App Store 3.1.1, Play Payments policy), so the injected
+/// CSS hides them and [isDonationUrl] keeps a link that slips through from
+/// opening.
+const donationHosts = ['github.com/sponsors', 'ko-fi.com', 'paypal.me', 'paypal.com'];
+
+/// True for a link to one of the donation pages.
+bool isDonationUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.scheme.startsWith('http')) return false;
+  final host = uri.host.toLowerCase();
+  final hostAndPath = '$host${uri.path.toLowerCase()}';
+  for (final d in donationHosts) {
+    if (d.contains('/')) {
+      if (hostAndPath == d || hostAndPath.startsWith('$d/') ||
+          hostAndPath.startsWith('www.$d')) {
+        return true;
+      }
+    } else if (host == d || host.endsWith('.$d')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// CSS that hides the donation card and links. STR's page puts them in a
+/// `.card` holding `#lblSupport` and a `.sponsors` row; newer agents hide it
+/// themselves in the app (`html.inapp`), this covers the older ones.
+const donationHidingCss =
+    '.sponsors,#lblSupport,'
+    'a[href*="github.com/sponsors"],a[href*="ko-fi.com"],'
+    'a[href*="paypal.me"],a[href*="paypal.com"]{display:none!important}'
+    '.card:has(> .sponsors),.card:has(> #lblSupport){display:none!important}';
+
+/// The script run after every page load (`onPageFinished`). Idempotent: a
+/// second run on the same document does nothing.
+///
+///  * Hides the donation card (CSS above, plus a script pass for web views
+///    without `:has()`).
+///  * Turns file downloads into a message to the app. The phone page saves
+///    its diagnostic file by clicking a temporary `<a download href="blob:…">`,
+///    which a web view silently ignores. The script catches that click (also
+///    a programmatic `a.click()` on a detached link), reads the blob and posts
+///    it as `{"type":"save","name":…,"mime":…,"data":<base64>}`; the app then
+///    offers the system share sheet.
+String pageScript() => '''
+(function(){
+  if (window.__strAppInjected) return;
+  window.__strAppInjected = true;
+  try { document.documentElement.classList.add('inapp'); } catch (e) {}
+  try {
+    var st = document.createElement('style');
+    st.id = 'str-app-style';
+    st.textContent = ${jsonEncode(donationHidingCss)};
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+  try {
+    var sp = document.querySelectorAll('.sponsors, #lblSupport');
+    for (var i = 0; i < sp.length; i++) {
+      var c = sp[i].closest ? sp[i].closest('.card') : null;
+      (c || sp[i]).style.display = 'none';
+    }
+  } catch (e) {}
+  function post(m) {
+    try { $pageBridgeChannel.postMessage(JSON.stringify(m)); } catch (e) {}
+  }
+  function save(a) {
+    var href = String(a.href || '');
+    if (!/^(blob|data):/i.test(href)) return false;
+    var name = a.getAttribute('download') || '';
+    fetch(href).then(function(r){ return r.blob(); }).then(function(b){
+      var fr = new FileReader();
+      fr.onload = function(){
+        var s = String(fr.result || '');
+        post({type: 'save', name: name, mime: b.type || '', data: s.slice(s.indexOf(',') + 1)});
+      };
+      fr.onerror = function(){ post({type: 'saveFailed', name: name}); };
+      fr.readAsDataURL(b);
+    }).catch(function(){ post({type: 'saveFailed', name: name}); });
+    return true;
+  }
+  try {
+    var click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function(){
+      if (this.hasAttribute('download') && save(this)) return;
+      return click.apply(this, arguments);
+    };
+  } catch (e) {}
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var a = t && t.closest ? t.closest('a[download]') : null;
+    if (a && save(a)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+})();
+''';
+
+/// A message from the page.
+sealed class BridgeMessage {
+  const BridgeMessage();
+}
+
+/// The page wants to save a file: offer it to the user.
+class SaveFileRequest extends BridgeMessage {
+  const SaveFileRequest(this.name, this.mime, this.bytes);
+  final String name;
+  final String mime;
+  final Uint8List bytes;
+}
+
+/// The page tried to save a file and could not read it.
+class SaveFileFailed extends BridgeMessage {
+  const SaveFileFailed();
+}
+
+/// Parses one channel message. Accepts the file either as base64 (`data`,
+/// what the injected script sends) or as plain text (`text`, the simplest
+/// thing for the page to send itself). Returns null for anything else.
+BridgeMessage? parseBridgeMessage(String raw) {
+  if (raw.length > maxBridgeFileBytes * 2) return null;
+  Object? m;
+  try {
+    m = jsonDecode(raw);
+  } on FormatException {
+    return null;
+  }
+  if (m is! Map) return null;
+  final type = m['type'];
+  if (type == 'saveFailed') return const SaveFileFailed();
+  if (type != 'save') return null;
+  final mime = m['mime'] is String && (m['mime'] as String).isNotEmpty
+      ? m['mime'] as String
+      : 'application/octet-stream';
+  Uint8List bytes;
+  if (m['data'] is String) {
+    try {
+      bytes = base64Decode(m['data'] as String);
+    } on FormatException {
+      return null;
+    }
+  } else if (m['text'] is String) {
+    bytes = Uint8List.fromList(utf8.encode(m['text'] as String));
+  } else {
+    return null;
+  }
+  if (bytes.length > maxBridgeFileBytes) return null;
+  final name = safeFileName(m['name'] is String ? m['name'] as String : '', mime);
+  return SaveFileRequest(name, mime, bytes);
+}
+
+/// A file name safe on every platform: no path, only letters, digits, dot,
+/// dash and underscore, at most 100 characters, and an extension.
+String safeFileName(String name, [String mime = '']) {
+  var n = name.split(RegExp(r'[/\\]')).last;
+  n = n.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+  n = n.replaceAll(RegExp(r'^[._]+'), '');
+  if (n.length > 100) n = n.substring(n.length - 100);
+  if (n.isEmpty) n = 'str-file';
+  if (!n.contains('.')) {
+    final m = mime.toLowerCase();
+    n += m.contains('json')
+        ? '.json'
+        : (m.startsWith('text/') ? '.txt' : '.bin');
+  }
+  return n;
+}
+
+/// Text to fall back to when sharing fails (copied to the clipboard), or
+/// null when the file is not text.
+String? textOf(SaveFileRequest r) {
+  final m = r.mime.toLowerCase();
+  if (!(m.startsWith('text/') || m.contains('json') || m.contains('xml'))) {
+    return null;
+  }
+  try {
+    return utf8.decode(r.bytes);
+  } on FormatException {
+    return null;
+  }
+}

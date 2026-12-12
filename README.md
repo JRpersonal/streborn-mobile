@@ -35,7 +35,15 @@ name is "ST Reborn".
   (the phone page has its own speaker switcher) stay in the app; anything on
   the internet opens in the system browser. The web view's user agent ends
   with `STRebornApp/<version>`, so the phone page knows it runs inside the
-  app and leaves out its "Add to Home screen" tip and its logo tile.
+  app and leaves out its "Add to Home screen" tip and its logo tile. The
+  page's `confirm()`, `alert()` and `prompt()` show as native dialogs (restart,
+  updates and the Deezer disconnect ask first), its diagnostic file goes to
+  the system share sheet (`page_bridge.dart`: an injected script turns the
+  page's blob download into a message on the `STRebornApp` JavaScript
+  channel), and the donation card is hidden, since neither store allows
+  donation links inside an app (newer agents hide it themselves; the
+  injected CSS covers older ones, and donation links never open). Switching
+  speaker on the page moves the title and the remembered last speaker along.
 - **Last speaker**: the app remembers the speaker opened last and, on the
   next start, opens it directly if it answers within a few seconds.
 - **First-run guide**: someone who installs the app before any speaker runs
@@ -106,9 +114,10 @@ this bug (fixed in PR #2087 of the main repo). So this app:
   periodic timers;
 - **stops discovery** (mDNS browse, multicast lock, probes) as soon as the
   app is hidden, and also while a speaker's page is open;
-- **blanks the web view** (loads an empty page, which stops the phone page's
-  own scripts and polling) when the app is hidden, and reloads the page when
-  it comes back;
+- **blanks the web view** (replaces the page by `about:blank` with
+  `location.replace`, which stops the phone page's own scripts and polling
+  without adding a history entry, so Back never lands on the blank page)
+  when the app is hidden, and loads the page again when it comes back;
 - never polls speakers from the native side: discovery runs on start, on
   return to the foreground, on refresh, and the sweep only when nothing
   answered otherwise. The stock check on `:8090/info` is part of that one
@@ -221,7 +230,8 @@ lib/
     discovery_controller.dart     runs the five mechanisms
   src/ui/
     speaker_list_screen.dart      native list, refresh, manual add, auto-open
-    speaker_screen.dart           web view, lifecycle blank-out
+    speaker_screen.dart           web view, lifecycle blank-out, JS dialogs
+    page_bridge.dart              injected script, file channel, donations
     navigation_policy.dart        what stays in the web view
     add_speaker_dialog.dart
     about_screen.dart             legal notice, licences
@@ -229,8 +239,9 @@ test/                             unit and widget tests (no network)
 ```
 
 Tests use only documentation addresses (192.0.2.x) and placeholder ids; the
-one exception is the RFC 1918 range-boundary test, which needs private-range
-values by definition.
+exceptions are the RFC 1918 range-boundary test, which needs private-range
+values by definition, and the speaker-switch test, which needs a private
+address (10.0.0.x) because only LAN hosts stay in the web view.
 
 ## Dependencies
 
@@ -246,6 +257,7 @@ Kept few and well known.
 | [`shared_preferences`](https://pub.dev/packages/shared_preferences) | remembered speakers, last chosen speaker | BSD-3-Clause |
 | [`webview_flutter`](https://pub.dev/packages/webview_flutter) | the phone page | BSD-3-Clause |
 | [`url_launcher`](https://pub.dev/packages/url_launcher) | opening st-reborn.de and non-LAN links in the browser | BSD-3-Clause |
+| [`share_plus`](https://pub.dev/packages/share_plus) | the system share sheet for the page's diagnostic file | BSD-3-Clause |
 | `flutter_test`, [`flutter_lints`](https://pub.dev/packages/flutter_lints) (dev only) | tests, lints | BSD-3-Clause |
 | [`webview_flutter_platform_interface`](https://pub.dev/packages/webview_flutter_platform_interface) (dev only) | a stand-in web view for the store screenshots (`screenshots/`) | BSD-3-Clause |
 

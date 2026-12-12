@@ -1,0 +1,91 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:streborn_mobile/src/ui/navigation_policy.dart';
+import 'package:streborn_mobile/src/ui/page_bridge.dart';
+
+void main() {
+  group('parseBridgeMessage', () {
+    test('reads a base64 file as the injected script sends it', () {
+      final m = parseBridgeMessage(jsonEncode({
+        'type': 'save',
+        'name': 'str-diagnostic-20261212120000.json',
+        'mime': 'application/json',
+        'data': base64Encode(utf8.encode('{"ok":true}')),
+      }));
+      expect(m, isA<SaveFileRequest>());
+      final r = m as SaveFileRequest;
+      expect(r.name, 'str-diagnostic-20261212120000.json');
+      expect(r.mime, 'application/json');
+      expect(utf8.decode(r.bytes), '{"ok":true}');
+      expect(textOf(r), '{"ok":true}');
+    });
+
+    test('reads plain text, the simplest form for the page itself', () {
+      final m = parseBridgeMessage(jsonEncode(
+          {'type': 'save', 'name': 'a.json', 'mime': 'application/json', 'text': 'x'}));
+      expect(utf8.decode((m as SaveFileRequest).bytes), 'x');
+    });
+
+    test('knows the failure message', () {
+      expect(parseBridgeMessage('{"type":"saveFailed","name":""}'),
+          isA<SaveFileFailed>());
+    });
+
+    test('drops anything else', () {
+      expect(parseBridgeMessage('not json'), isNull);
+      expect(parseBridgeMessage('[]'), isNull);
+      expect(parseBridgeMessage('{"type":"other"}'), isNull);
+      expect(parseBridgeMessage('{"type":"save","name":"a"}'), isNull);
+      expect(parseBridgeMessage('{"type":"save","data":"%%%"}'), isNull);
+    });
+  });
+
+  group('safeFileName', () {
+    test('keeps a normal name', () {
+      expect(safeFileName('str-diagnostic-1.json'), 'str-diagnostic-1.json');
+    });
+    test('strips paths and odd characters', () {
+      expect(safeFileName('../../etc/passwd'), 'passwd.bin');
+      expect(safeFileName(r'C:\x\Küche diag.json'), 'K_che_diag.json');
+      expect(safeFileName('.hidden.json'), 'hidden.json');
+    });
+    test('names an empty one and adds an extension from the type', () {
+      expect(safeFileName('', 'application/json'), 'str-file.json');
+      expect(safeFileName('log', 'text/plain'), 'log.txt');
+    });
+    test('caps the length', () {
+      expect(safeFileName('${'a' * 300}.json').length, 100);
+    });
+  });
+
+  group('donation links', () {
+    test('are recognised', () {
+      expect(isDonationUrl('https://github.com/sponsors/JRpersonal'), isTrue);
+      expect(isDonationUrl('https://ko-fi.com/streborn'), isTrue);
+      expect(isDonationUrl('https://paypal.me/someone'), isTrue);
+      expect(isDonationUrl('https://www.paypal.com/donate'), isTrue);
+    });
+    test('leave other links alone', () {
+      expect(isDonationUrl('https://github.com/JRpersonal/streborn/issues'), isFalse);
+      expect(isDonationUrl('https://st-reborn.de/'), isFalse);
+      expect(isDonationUrl('https://notpaypal.me.example/'), isFalse);
+    });
+    test('never open from the app', () {
+      expect(decideNavigation('https://ko-fi.com/streborn'), NavDecision.block);
+      expect(decideNavigation('https://github.com/sponsors/JRpersonal'),
+          NavDecision.block);
+      expect(decideNavigation('https://github.com/JRpersonal/streborn'),
+          NavDecision.external);
+    });
+  });
+
+  test('the page script hides the donation card and posts to the channel', () {
+    final js = pageScript();
+    expect(js, contains('$pageBridgeChannel.postMessage'));
+    expect(js, contains('.sponsors'));
+    expect(js, contains('#lblSupport'));
+    expect(js, contains('HTMLAnchorElement.prototype.click'));
+    expect(js, contains('__strAppInjected'));
+  });
+}
