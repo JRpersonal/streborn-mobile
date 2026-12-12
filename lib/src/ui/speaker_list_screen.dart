@@ -105,10 +105,18 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     unawaited(_c.rememberChosen(s));
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => SpeakerScreen(speaker: s),
+      builder: (_) => SpeakerScreen(speaker: s, onSwitched: _switchedTo),
     ));
     _onSpeaker = false;
     if (mounted) unawaited(_c.start());
+  }
+
+  /// The user moved to another speaker on the phone page itself: that one
+  /// is now the last chosen, so the next start opens it.
+  Future<Speaker?> _switchedTo(Uri page) async {
+    final s = await _c.speakerAt(page.host, page.port);
+    if (s != null) unawaited(_c.rememberChosen(s));
+    return s;
   }
 
   Future<void> _tap(Speaker s) async {

@@ -273,4 +273,33 @@ void main() {
     final hall = Speaker(host: '192.0.2.40', port: 8888, ids: {idB});
     expect((await r.controller.verifyOne(hall))!.verified, isTrue);
   });
+
+  group('speakerAt (page switcher)', () {
+    test('asks an unknown agent once and lists it', () async {
+      final r = Rig();
+      r.lan.agent('192.0.2.11:8888', agentVersion(name: 'Bedroom', deviceId: idB));
+      final s = await r.controller.speakerAt('192.0.2.11', 8888);
+      expect(s, isNotNull);
+      expect(s!.name, 'Bedroom');
+      expect(s.verified, isTrue);
+      expect(r.speakers.map((x) => x.host), contains('192.0.2.11'));
+      expect(r.lan.requests.where((q) => q.endsWith('/api/agent/version')),
+          hasLength(1));
+    });
+
+    test('answers a verified speaker without asking it', () async {
+      final r = Rig();
+      r.lan.agent('192.0.2.11:8888', agentVersion(name: 'Bedroom', deviceId: idB));
+      await r.controller.speakerAt('192.0.2.11', 8888);
+      r.lan.requests.clear();
+      final s = await r.controller.speakerAt('192.0.2.11', 8888);
+      expect(s!.name, 'Bedroom');
+      expect(r.lan.requests, isEmpty);
+    });
+
+    test('is null for a silent address nobody knows', () async {
+      final r = Rig();
+      expect(await r.controller.speakerAt('192.0.2.99', 8888), isNull);
+    });
+  });
 }

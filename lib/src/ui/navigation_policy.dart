@@ -1,4 +1,5 @@
 import '../discovery/address.dart';
+import 'page_bridge.dart';
 
 enum NavDecision {
   /// Load it in the app's web view.
@@ -18,7 +19,8 @@ enum NavDecision {
 /// page's own links to the other speakers in the house work. Any other web
 /// address, and mail/tel links, go to the system. This is also what keeps
 /// the app-wide cleartext permission (Android) from being used for anything
-/// but the local network.
+/// but the local network. Donation links are dropped: neither store allows
+/// them inside the app ([isDonationUrl]).
 NavDecision decideNavigation(String url, {bool isMainFrame = true}) {
   final uri = Uri.tryParse(url);
   if (uri == null) return NavDecision.block;
@@ -28,6 +30,7 @@ NavDecision decideNavigation(String url, {bool isMainFrame = true}) {
   }
   if (scheme == 'http' || scheme == 'https') {
     if (isLanHost(uri.host)) return NavDecision.inApp;
+    if (isDonationUrl(url)) return NavDecision.block;
     // A sub-frame cannot be "opened in the browser"; leave it to the page.
     return isMainFrame ? NavDecision.external : NavDecision.inApp;
   }

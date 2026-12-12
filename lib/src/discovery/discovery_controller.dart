@@ -267,6 +267,37 @@ class DiscoveryController extends ChangeNotifier {
     return v;
   }
 
+  /// The speaker whose phone page is at [host]:[port]: the user moved there
+  /// through the page's own speaker switcher. A verified entry on the list
+  /// answers at once; otherwise the agent is asked once (one request, no
+  /// repeat) and recorded. Falls back to a remembered entry with that
+  /// address, or null when nothing is known and the agent does not answer.
+  Future<Speaker?> speakerAt(String host, int port) async {
+    for (final s in registry.speakers) {
+      if (s.verified && s.host == host && s.port == port) return s;
+    }
+    AgentHit? hit;
+    try {
+      hit = await prober.probe(host,
+          preferredPort: port, timeout: Prober.verifyTimeout);
+    } catch (_) {
+      hit = null;
+    }
+    if (hit != null) {
+      final s = registry.recordVerified(
+          host: hit.host,
+          port: hit.port,
+          info: hit.info,
+          source: DiscoverySource.peer);
+      _schedulePersist();
+      return s;
+    }
+    for (final s in registry.speakers) {
+      if (s.host == host) return s;
+    }
+    return null;
+  }
+
   Future<Speaker?> loadLastChosen() => store.loadLastChosen();
 
   Future<void> rememberChosen(Speaker s) => store.saveLastChosen(s);

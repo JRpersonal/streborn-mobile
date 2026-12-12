@@ -61,5 +61,7 @@
   "aboutPrivacy": "The app talks only to speakers on your local network. No analytics, no tracking, no ads.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
   "aboutWebsite": "st-reborn.de",
-  "aboutLicenses": "Open-source licenses"
+  "aboutLicenses": "Open-source licenses",
+  "fileCopied": "The share menu did not open, so the file's content was copied to the clipboard. Paste it into your message.",
+  "fileSaveFailed": "The file could not be saved. Try again in a moment."
 }

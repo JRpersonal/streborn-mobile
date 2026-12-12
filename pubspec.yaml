@@ -17,6 +17,7 @@ dependencies:
   intl: any
   material_ui: ^1.1.0
   nsd: ^5.0.1
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   webview_flutter: ^4.14.1

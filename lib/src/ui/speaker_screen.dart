@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -8,32 +11,85 @@ import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
 import '../discovery/speaker.dart';
 import 'navigation_policy.dart';
+import 'page_bridge.dart';
+
+/// Hands a file from the page to the user (the system share sheet). Returns
+/// false when that did not work. [origin] is where an iPad or Mac anchors
+/// the share popover.
+typedef FileSharer = Future<bool> Function(SaveFileRequest file, Rect? origin);
+
+/// The real [FileSharer]: share_plus (UIActivityViewController on iOS and
+/// on a Mac, the Android share sheet). The file goes through the app's
+/// temporary directory; nothing else keeps it.
+Future<bool> shareWithSystem(SaveFileRequest file, Rect? origin) async {
+  final result = await SharePlus.instance.share(ShareParams(
+    files: [XFile.fromData(file.bytes, mimeType: file.mime, name: file.name)],
+    fileNameOverrides: [file.name],
+    sharePositionOrigin: origin,
+  ));
+  return result.status != ShareResultStatus.unavailable;
+}
+
+/// Background of the phone page in its light and dark theme (its
+/// `theme-color`). The web view and the strips around it use it, so neither
+/// a blank page nor a slow first paint flashes white in dark mode.
+const pageBackgroundLight = Color(0xFFF4F4F5);
+const pageBackgroundDark = Color(0xFF1A1A1A);
+
+Color pageBackground(Brightness b) =>
+    b == Brightness.dark ? pageBackgroundDark : pageBackgroundLight;
 
 /// Shows the speaker's own phone page (served by the agent at `/`).
 ///
 /// Power rule: the phone page polls its speaker while it is open. A page
 /// left running in a backgrounded app would keep the speaker out of deep
-/// standby all night, so when the app is hidden the web view is blanked, and
-/// the page is loaded again when the app comes back.
+/// standby all night, so when the app is hidden the page is replaced by a
+/// blank one, and loaded again when the app comes back.
 class SpeakerScreen extends StatefulWidget {
-  const SpeakerScreen({super.key, required this.speaker});
+  const SpeakerScreen({
+    super.key,
+    required this.speaker,
+    this.onSwitched,
+    this.shareFile = shareWithSystem,
+  });
 
   final Speaker speaker;
+
+  /// Called when the page moved to another speaker through its own speaker
+  /// switcher, with that speaker's page address. Returns the speaker (the
+  /// list screen remembers it as the last one), or null when unknown.
+  final Future<Speaker?> Function(Uri page)? onSwitched;
+
+  final FileSharer shareFile;
 
   @override
   State<SpeakerScreen> createState() => _SpeakerScreenState();
 }
 
 class _SpeakerScreenState extends State<SpeakerScreen> {
+  static const _blankHtml = '<!doctype html><title></title>';
+
   late final WebViewController _web;
   late final AppLifecycleListener _life;
+
+  /// The speaker the page shows now; changes when the user switches speaker
+  /// on the page itself.
+  late Speaker _speaker = widget.speaker;
+
+  /// The page's own title while the switched-to speaker is being looked up.
+  String? _pageTitle;
 
   /// Where to go back to after a blank-out (the page may have followed a
   /// link to another speaker).
   late Uri _resumeUrl = widget.speaker.pageUrl;
   bool _blanked = false;
+  bool _requested = false;
+  bool _backPending = false;
   bool _loading = true;
   bool _failed = false;
+  Color? _bg;
+  String _switchingTo = '';
+  final _bodyKey = GlobalKey();
 
   @override
   void initState() {
@@ -50,9 +106,8 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
             });
           }
         },
-        onPageFinished: (_) {
-          if (mounted) setState(() => _loading = false);
-        },
+        onPageFinished: (url) => unawaited(_onPageFinished(url)),
+        onUrlChange: (c) => _onUrl(c.url),
         onWebResourceError: (e) {
           if ((e.isForMainFrame ?? true) && !_blanked && mounted) {
             setState(() {
@@ -66,10 +121,21 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     _life = AppLifecycleListener(onHide: _pause, onShow: _resume);
   }
 
-  /// Marks the user agent as the app's, then loads the page. The marker has
-  /// to be in place before the first load: the page reads it once, in its
-  /// `<head>`, and hides its browser-only parts (the "Add to Home screen" tip,
-  /// its logo tile) from it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bg = pageBackground(Theme.of(context).brightness);
+    if (bg != _bg) {
+      _bg = bg;
+      unawaited(_quietly(() => _web.setBackgroundColor(bg)));
+    }
+  }
+
+  /// Marks the user agent as the app's, wires the page's JavaScript dialogs
+  /// and the app channel, then loads the page. The marker has to be in place
+  /// before the first load: the page reads it once, in its `<head>`, and
+  /// hides its browser-only parts (the "Add to Home screen" tip, its logo
+  /// tile) from it.
   Future<void> _start() async {
     try {
       final ua = await _web.getUserAgent();
@@ -78,9 +144,23 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       // A platform that cannot report or set the user agent still gets the
       // page, only as a browser would see it.
     }
+    await _quietly(() => _web.setOnJavaScriptAlertDialog(_onAlert));
+    await _quietly(() => _web.setOnJavaScriptConfirmDialog(_onConfirm));
+    await _quietly(() => _web.setOnJavaScriptTextInputDialog(_onPrompt));
+    await _quietly(() => _web.addJavaScriptChannel(pageBridgeChannel,
+        onMessageReceived: (m) => unawaited(_onBridgeMessage(m.message))));
     // Hidden meanwhile: _resume loads the page when the app is shown again.
     if (!mounted || _blanked) return;
+    _requested = true;
     await _web.loadRequest(_resumeUrl);
+  }
+
+  /// Runs [f], ignoring a platform that does not offer it (tests, an old
+  /// web view).
+  static Future<void> _quietly(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (_) {}
   }
 
   @override
@@ -102,6 +182,168 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     }
   }
 
+  /// After every load: the app's script (donation card, file downloads),
+  /// and on another speaker's page its title until that speaker is known.
+  Future<void> _onPageFinished(String url) async {
+    if (!mounted) return;
+    setState(() => _loading = false);
+    _onUrl(url, finished: true);
+    final uri = Uri.tryParse(url);
+    if (_blanked || uri == null || !uri.scheme.startsWith('http')) return;
+    await _quietly(() => _web.runJavaScript(pageScript()));
+    if (_onOtherSpeaker(uri)) {
+      String? t;
+      try {
+        t = (await _web.getTitle())?.trim();
+      } catch (_) {}
+      if (mounted && t != null && t.isNotEmpty && t != 'ST Reborn') {
+        setState(() => _pageTitle = t);
+      }
+    }
+  }
+
+  bool _onOtherSpeaker(Uri uri) =>
+      uri.host != _speaker.host || uri.port != _speaker.port;
+
+  /// Follows the page's address: skips a blank page on the way back, keeps
+  /// the address to resume at, and notices a switch to another speaker.
+  /// The blank page is skipped on the address change only, not again when
+  /// its load finishes.
+  void _onUrl(String? url, {bool finished = false}) {
+    if (url == null || _blanked) return;
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    if (uri.scheme == 'about') {
+      if (_backPending && !finished) unawaited(_skipBlank());
+      return;
+    }
+    _backPending = false;
+    if (!uri.scheme.startsWith('http') ||
+        decideNavigation(url) != NavDecision.inApp) {
+      return;
+    }
+    _resumeUrl = uri;
+    if (_onOtherSpeaker(uri)) unawaited(_switchedTo(uri));
+  }
+
+  Future<void> _switchedTo(Uri uri) async {
+    final key = '${uri.host}:${uri.port}';
+    if (_switchingTo == key) return;
+    _switchingTo = key;
+    Speaker? s;
+    try {
+      s = await widget.onSwitched?.call(uri);
+    } catch (_) {
+      s = null;
+    }
+    if (!mounted || _switchingTo != key) return;
+    _switchingTo = '';
+    final next =
+        s ?? Speaker(host: uri.host, port: uri.port, name: _pageTitle ?? '');
+    setState(() {
+      _speaker = next;
+      _pageTitle = null;
+    });
+  }
+
+  // ---- JavaScript dialogs -------------------------------------------------
+  // Without handlers a web view answers confirm() with false and drops
+  // alert(), so restart, self-update, fleet update and Deezer disconnect on
+  // the page did nothing in the app.
+
+  Future<void> _onAlert(JavaScriptAlertDialogRequest r) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(r.message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool> _onConfirm(JavaScriptConfirmDialogRequest r) async {
+    if (!mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final ml = MaterialLocalizations.of(ctx);
+        return AlertDialog(
+          content: Text(r.message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(ml.cancelButtonLabel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(ml.okButtonLabel),
+            ),
+          ],
+        );
+      },
+    );
+    return ok ?? false;
+  }
+
+  /// prompt(): the platform interface has no "cancelled", so cancel answers
+  /// with an empty string.
+  Future<String> _onPrompt(JavaScriptTextInputDialogRequest r) async {
+    if (!mounted) return '';
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) =>
+          _PromptDialog(message: r.message, initial: r.defaultText ?? ''),
+    );
+    return text ?? '';
+  }
+
+  // ---- files from the page ----------------------------------------------
+
+  Future<void> _onBridgeMessage(String raw) async {
+    final msg = parseBridgeMessage(raw);
+    if (msg == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    switch (msg) {
+      case SaveFileFailed():
+        messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
+      case SaveFileRequest():
+        var ok = false;
+        try {
+          ok = await widget.shareFile(msg, _shareOrigin());
+        } catch (_) {
+          ok = false;
+        }
+        if (ok || !mounted) return;
+        // No share sheet: a text file (the diagnostic is JSON) still reaches
+        // the user through the clipboard.
+        final text = textOf(msg);
+        if (text != null) {
+          await Clipboard.setData(ClipboardData(text: text));
+          messenger.showSnackBar(SnackBar(content: Text(l.fileCopied)));
+        } else {
+          messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
+        }
+    }
+  }
+
+  /// The upper half of the web view's area, for the share popover on iPad
+  /// and Mac (they need an anchor; phones ignore it).
+  Rect? _shareOrigin() {
+    final box = _bodyKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || box.size.isEmpty) return null;
+    final o = box.localToGlobal(Offset.zero);
+    return Rect.fromLTWH(o.dx, o.dy, box.size.width, box.size.height / 2);
+  }
+
+  // ---- lifecycle -----------------------------------------------------------
+
   Future<void> _pause() async {
     if (_blanked) return;
     _blanked = true;
@@ -117,13 +359,30 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     if (!_blanked) return; // shown again while we asked for the URL
     // Unloading the page stops its scripts, timers and requests for good,
     // on both platforms, which a mere pause does not guarantee.
-    await _web.loadHtmlString('<!doctype html><title></title>');
+    // location.replace swaps the page's history entry for the blank page
+    // instead of adding one, so Back never lands on the blank page later.
+    try {
+      await _web.runJavaScript("location.replace('about:blank')");
+    } catch (_) {
+      await _quietly(() => _web.loadHtmlString(_blankHtml));
+    }
   }
 
   Future<void> _resume() async {
     if (!_blanked) return;
     _blanked = false;
-    await _web.loadRequest(_resumeUrl);
+    if (!_requested) {
+      _requested = true;
+      await _web.loadRequest(_resumeUrl);
+      return;
+    }
+    // Swaps the blank page's entry back for the page (see _pause).
+    try {
+      await _web.runJavaScript(
+          'location.replace(${jsonEncode(_resumeUrl.toString())})');
+    } catch (_) {
+      await _web.loadRequest(_resumeUrl);
+    }
   }
 
   Future<void> _reload() async {
@@ -131,14 +390,27 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       _failed = false;
       _loading = true;
     });
+    _requested = true;
     await _web.loadRequest(_resumeUrl);
   }
 
   Future<void> _back() async {
     if (await _web.canGoBack()) {
+      _backPending = true;
       await _web.goBack();
     } else if (mounted) {
       Navigator.of(context).pop();
+    }
+  }
+
+  /// Back landed on a blank page (left by a blank-out on a web view without
+  /// JavaScript): keep going, or leave the screen when nothing is before it.
+  Future<void> _skipBlank() async {
+    if (await _web.canGoBack()) {
+      await _web.goBack();
+    } else {
+      _backPending = false;
+      if (mounted) Navigator.of(context).pop();
     }
   }
 
@@ -151,6 +423,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         if (!didPop) unawaited(_back());
       },
       child: Scaffold(
+        backgroundColor: pageBackground(Theme.of(context).brightness),
         appBar: AppBar(
           toolbarHeight: 48,
           leading: IconButton(
@@ -158,7 +431,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
             icon: const Icon(Icons.arrow_back),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: Text(widget.speaker.displayName),
+          title: Text(_pageTitle ?? _speaker.displayName),
           actions: [
             IconButton(
               tooltip: l.reload,
@@ -173,13 +446,69 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
                 : const SizedBox(height: 2),
           ),
         ),
-        body: _failed
-            ? _LoadFailed(
-                onRetry: _reload,
-                onSwitch: () => Navigator.of(context).pop(),
-              )
-            : WebViewWidget(controller: _web),
+        // The app bar covers the top inset; this keeps the page clear of the
+        // gesture bar, the home indicator and side cut-outs (Android 15+
+        // draws edge to edge at target 35 and up).
+        body: SafeArea(
+          key: _bodyKey,
+          top: false,
+          child: _failed
+              ? _LoadFailed(
+                  onRetry: _reload,
+                  onSwitch: () => Navigator.of(context).pop(),
+                )
+              : WebViewWidget(controller: _web),
+        ),
       ),
+    );
+  }
+}
+
+class _PromptDialog extends StatefulWidget {
+  const _PromptDialog({required this.message, required this.initial});
+
+  final String message;
+  final String initial;
+
+  @override
+  State<_PromptDialog> createState() => _PromptDialogState();
+}
+
+class _PromptDialogState extends State<_PromptDialog> {
+  late final _text = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ml = MaterialLocalizations.of(context);
+    return AlertDialog(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.message),
+          TextField(
+            controller: _text,
+            autofocus: true,
+            onSubmitted: (v) => Navigator.of(context).pop(v),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(ml.cancelButtonLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_text.text),
+          child: Text(ml.okButtonLabel),
+        ),
+      ],
     );
   }
 }
