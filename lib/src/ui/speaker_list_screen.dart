@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../discovery/discovery_controller.dart';
 import '../discovery/speaker.dart';
+import '../platform/device_platform.dart';
 import 'about_screen.dart';
 import 'add_speaker_dialog.dart';
 import 'speaker_screen.dart';
@@ -200,6 +201,8 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 96),
                     children: [
+                      if (_c.localNetworkDenied)
+                        _LocalNetworkDenied(controller: _c),
                       if (_c.scanning) _StatusLine(text: l.scanning),
                       for (final s in speakers)
                         _SpeakerTile(speaker: s, onTap: () => _tap(s)),
@@ -258,6 +261,14 @@ class _StatusLine extends StatelessWidget {
       );
 }
 
+/// The value of the `device` select in the strings that word a hint for
+/// the device the app runs on.
+String deviceArg(DeviceKind k) => switch (k) {
+      DeviceKind.android => 'android',
+      DeviceKind.iphone => 'iphone',
+      DeviceKind.mac => 'mac',
+    };
+
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.controller});
   final DiscoveryController controller;
@@ -266,13 +277,14 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
+    final device = deviceArg(controller.platform.kind);
     final String status;
     if (controller.noLanAddress) {
-      status = l.noLanAddress;
+      status = l.noLanAddress(device);
     } else if (controller.scanning) {
       status = l.scanning;
     } else {
-      status = l.emptyHint;
+      status = l.emptyHint(device);
     }
     // A ListView, not a Column, so pull to refresh works on an empty list.
     return ListView(
@@ -287,8 +299,71 @@ class _EmptyState extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        Text(status, style: t.bodyMedium, textAlign: TextAlign.center),
+        if (controller.localNetworkDenied)
+          _LocalNetworkDenied(controller: controller)
+        else
+          Text(status, style: t.bodyMedium, textAlign: TextAlign.center),
+        if (controller.vpnActive) ...[
+          const SizedBox(height: 16),
+          _HintCard(icon: Icons.vpn_lock_outlined, text: l.vpnHint),
+        ],
       ],
+    );
+  }
+}
+
+/// iOS or macOS refused local network access: say where to allow it, and on
+/// an iPhone offer to open the app's settings page (it has the switch).
+class _LocalNetworkDenied extends StatelessWidget {
+  const _LocalNetworkDenied({required this.controller});
+  final DiscoveryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final kind = controller.platform.kind;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Column(
+        children: [
+          _HintCard(
+            icon: Icons.lock_outline,
+            text: l.localNetworkDenied(deviceArg(kind)),
+          ),
+          if (kind == DeviceKind.iphone) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.settings_outlined),
+              label: Text(l.openSettings),
+              onPressed: () => controller.platform.openSettings(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HintCard extends StatelessWidget {
+  const _HintCard({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -310,6 +385,7 @@ class _FirstRunGuide extends StatelessWidget {
     final theme = Theme.of(context);
     final t = theme.textTheme;
     final stock = controller.stockSpeakers;
+    final device = deviceArg(controller.platform.kind);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
       children: [
@@ -319,6 +395,16 @@ class _FirstRunGuide extends StatelessWidget {
         Text(l.guideTitle, style: t.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 12),
         Text(l.guideBody, style: t.bodyLarge, textAlign: TextAlign.center),
+        // No home network (mobile data, an IPv6-only network): the guide
+        // still explains the app, and this says why nothing could be found.
+        if (controller.noLanAddress) ...[
+          const SizedBox(height: 16),
+          _HintCard(icon: Icons.lan_outlined, text: l.noLanAddress(device)),
+        ],
+        if (controller.vpnActive) ...[
+          const SizedBox(height: 16),
+          _HintCard(icon: Icons.vpn_lock_outlined, text: l.vpnHint),
+        ],
         if (stock.isNotEmpty) ...[
           const SizedBox(height: 16),
           Card(
@@ -355,7 +441,7 @@ class _FirstRunGuide extends StatelessWidget {
           onPressed: onSearchAgain,
         ),
         const SizedBox(height: 24),
-        Text(l.guideAlreadySetUp,
+        Text(l.guideAlreadySetUp(device),
             style: t.bodySmall, textAlign: TextAlign.center),
       ],
     );

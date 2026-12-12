@@ -4,13 +4,16 @@ import 'package:streborn_mobile/src/app.dart';
 import 'package:streborn_mobile/src/discovery/address.dart';
 import 'package:streborn_mobile/src/discovery/prober.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+import 'package:streborn_mobile/src/platform/device_platform.dart';
 
 import 'discovery_controller_test.dart' show sighting;
 import 'support/fakes.dart';
 
 void main() {
   Future<FakeMdnsBrowser> pumpApp(WidgetTester tester, FakeLan lan,
-      {bool onWifi = false}) async {
+      {bool onWifi = false,
+      List<LocalAddress> extra = const [],
+      DevicePlatform? platform}) async {
     final mdns = FakeMdnsBrowser();
     await tester.pumpWidget(StRebornApp(
       services: AppServices(
@@ -18,9 +21,12 @@ void main() {
         prober: Prober(client: lan.client()),
         store: MemorySpeakerStore(),
         // On Wi-Fi: a documentation /24, so the sweep runs against FakeLan.
-        localAddresses: () async =>
-            onWifi ? const [LocalAddress('wlan0', '192.0.2.5')] : const [],
+        localAddresses: () async => [
+          if (onWifi) const LocalAddress('wlan0', '192.0.2.5'),
+          ...extra,
+        ],
         requirePrivateLan: false,
+        platform: platform,
       ),
     ));
     // Let the list screen load the (empty) memory and start discovery.
@@ -51,9 +57,10 @@ void main() {
 
   testWidgets('empty list explains, About carries the legal notice',
       (tester) async {
-    await pumpApp(tester, FakeLan());
-    await tester.pump(const Duration(seconds: 5));
-    expect(find.text('No speakers found yet'), findsOneWidget);
+    await pumpApp(tester, FakeLan(), onWifi: true);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Looking for speakers…'), findsOneWidget);
+    expect(find.textContaining('same Wi-Fi as your speakers'), findsOneWidget);
     expect(find.byIcon(Icons.add), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.info_outline));
@@ -191,6 +198,87 @@ void main() {
     await pumpApp(tester, FakeLan());
     expect(find.text('Lautsprecher'), findsOneWidget);
     expect(find.text('Lautsprecher hinzufügen'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('no home network: the guide with a neutral network hint',
+      (tester) async {
+    await pumpApp(tester, FakeLan(),
+        extra: const [LocalAddress('pdp_ip0', '198.51.100.7')]);
+    await finishRound(tester);
+    expect(find.text('Set up your speakers first'), findsOneWidget);
+    expect(find.textContaining('This phone is not on a home network'),
+        findsOneWidget);
+    expect(find.textContaining('Wi-Fi address'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('on a Mac the hints say Mac and System Settings, never Wi-Fi',
+      (tester) async {
+    await pumpApp(tester, FakeLan(),
+        platform: StaticDevicePlatform(DeviceKind.mac));
+    await finishRound(tester);
+    expect(find.textContaining('This Mac is not on a home network'),
+        findsOneWidget);
+    final setUp = find.textContaining(
+        'System Settings > Privacy & Security > Local Network');
+    await tester.scrollUntilVisible(setUp, 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(setUp, findsOneWidget);
+    expect(find.textContaining('Wi-Fi'), findsNothing);
+    expect(find.textContaining('this phone'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('refused local network access on an iPhone: where to allow it',
+      (tester) async {
+    final p = StaticDevicePlatform(DeviceKind.iphone);
+    await pumpApp(tester, FakeLan(), onWifi: true, platform: p);
+    p.report(LocalNetworkAccess.denied);
+    await finishRound(tester);
+    expect(find.text('Set up your speakers first'), findsNothing);
+    expect(
+        find.textContaining(
+            'Allow it in Settings > Privacy & Security > Local Network'),
+        findsOneWidget);
+    await tester.tap(find.text('Open Settings'));
+    await tester.pump();
+    expect(p.settingsOpened, 1);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a VPN gets a hint', (tester) async {
+    await pumpApp(tester, FakeLan(),
+        onWifi: true, extra: const [LocalAddress('tun0', '10.8.0.2')]);
+    await finishRound(tester);
+    expect(find.textContaining('A VPN is on'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('German Mac hint', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(tester, FakeLan(),
+        platform: StaticDevicePlatform(DeviceKind.mac));
+    await finishRound(tester);
+    expect(find.textContaining('Dieser Mac ist gerade in keinem Heimnetz'),
+        findsOneWidget);
+    final setUp =
+        find.textContaining('Systemeinstellungen > Datenschutz & Sicherheit');
+    await tester.scrollUntilVisible(setUp, 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(setUp, findsOneWidget);
+    expect(find.textContaining('WLAN'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

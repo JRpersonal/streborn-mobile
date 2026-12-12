@@ -72,7 +72,8 @@ listed once.
 | 5 | **Manual entry** | `host` or `host:port`, also a pasted `http://...` phone page URL. Checked with the same probe as everything else. |
 
 **Stock speakers (first-run guide only).** The speaker firmware itself
-announces `_soundtouch._tcp` and answers `GET :8090/info` with XML
+announces `_soundtouch._tcp` (some builds `_bose-soundtouch._tcp`, browsed
+as well) and answers `GET :8090/info` with XML
 (`<info deviceID=...><name>...</name><type>...</type>`). The same mDNS browse
 also covers that type, and while the list is still empty the sweep also asks
 `:8090/info` on each host. STR speakers run the same firmware underneath, so
@@ -149,10 +150,25 @@ could trust.
   stops discovery, so the lock is held only while browsing.
 - iOS: `NSLocalNetworkUsageDescription` (English in `Info.plist`, German in
   `ios/Runner/de.lproj/InfoPlist.strings`) and `NSBonjourServices` listing
-  `_streborn._tcp`, `_soundtouchstick._tcp` and `_soundtouch._tcp` (the
-  last one only to name stock speakers in the first-run guide). iOS asks for local network
-  access on first use. Without it iOS blocks every LAN connection, so the app
-  finds nothing; the empty list then says where to turn it on.
+  `_streborn._tcp`, `_soundtouchstick._tcp`, `_soundtouch._tcp` and
+  `_bose-soundtouch._tcp` (the last two only to name stock speakers in the
+  first-run guide; `test/platform_config_test.dart` checks the list against
+  the code). iOS asks for local network access on first use. Without it iOS
+  blocks every LAN connection, so the app finds nothing. iOS has no API to
+  read that permission, so `StrPlatform` in `ios/Runner/AppDelegate.swift`
+  runs a short Bonjour browse (`NWBrowser`, at most 60 s, stopped with the
+  discovery run): a browser waiting with `kDNSServiceErr_PolicyDenied`
+  means refused, and the list then names the settings path (with an "Open
+  Settings" button on an iPhone); a later "ready" or a result means the user
+  just allowed it, and discovery starts again by itself.
+- Empty states: on a device without a private IPv4 address on Wi-Fi or
+  Ethernet (mobile data only, Apple's IPv6-only review network) the
+  first-run guide still shows, with a neutral "not on a home network" note.
+  A VPN interface with an IPv4 address adds a VPN hint.
+- iPhone app on a Mac: the same channel reports
+  `ProcessInfo.isiOSAppOnMac`, and the hints then say "this Mac", "network"
+  instead of "Wi-Fi", and System Settings > Privacy & Security > Local
+  Network.
 
 ## Privacy
 
@@ -227,6 +243,9 @@ lib/
     stock.dart                    stock SoundTouch speakers (:8090/info)
     speaker.dart                  speaker model
     speaker_store.dart            shared_preferences persistence
+  src/platform/
+    device_platform.dart          iPhone / Mac / Android, local network
+                                  permission, the app's own channel
     discovery_controller.dart     runs the five mechanisms
   src/ui/
     speaker_list_screen.dart      native list, refresh, manual add, auto-open

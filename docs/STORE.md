@@ -284,7 +284,7 @@ The full argument is in [README.md, "App Store note (guideline
 
 - discovery of the user's own hardware on the device: Bonjour browsing
   (`NetServiceBrowser` through the `nsd` plugin) of the STR service types
-  and the speakers' own `_soundtouch._tcp`, the agents' peer lists, and a
+  and the speakers' own `_soundtouch._tcp` / `_bose-soundtouch._tcp`, the agents' peer lists, and a
   bounded scan of the local /24 on two ports;
 - verification of every candidate against the agent's API, so routers and
   other devices never appear;
@@ -296,7 +296,11 @@ The full argument is in [README.md, "App Store note (guideline
   yet and names them;
 - lifecycle handling for the speakers' sake: discovery stops and the web view
   is blanked when the app is hidden, so speakers can reach deep standby;
-- localisation (English and German), including the local network prompt.
+- localisation (English and German), including the local network prompt;
+- the network state: a hint with the settings path when local network
+  access is refused (discovery restarts by itself once it is allowed), a
+  neutral note on a network without a home address, a VPN hint, and
+  Mac-correct wording when the iPhone app runs on a Mac.
 
 What the web view shows is not a website: it is the page served by the
 speaker on the user's own network. A reviewer may still ask for more native
