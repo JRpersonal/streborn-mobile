@@ -177,3 +177,16 @@ String? pickLanAddress(Iterable<LocalAddress> addresses,
   }
   return fallback;
 }
+
+/// True when an interface that looks like a VPN tunnel (`tun*`, `utun*`,
+/// `ppp*`, `ipsec*`, `wg*`) carries an IPv4 address. iOS keeps a few `utun`
+/// interfaces for its own services, but those carry no IPv4 address.
+bool hasVpnInterface(Iterable<LocalAddress> addresses) {
+  const vpn = ['tun', 'utun', 'ppp', 'ipsec', 'wg'];
+  for (final a in addresses) {
+    if (parseIPv4(a.address) == null) continue;
+    final name = a.interfaceName.toLowerCase();
+    if (vpn.any(name.startsWith)) return true;
+  }
+  return false;
+}

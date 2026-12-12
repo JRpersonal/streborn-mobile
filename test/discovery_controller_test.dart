@@ -8,24 +8,30 @@ import 'package:streborn_mobile/src/discovery/registry.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
 import 'package:streborn_mobile/src/discovery/stock.dart';
+import 'package:streborn_mobile/src/platform/device_platform.dart';
 
 import 'support/fakes.dart';
 
 const ownAddress = '192.0.2.5';
 
 class Rig {
-  Rig({List<Speaker> remembered = const []}) {
+  Rig({
+    List<Speaker> remembered = const [],
+    List<LocalAddress> locals = const [LocalAddress('wlan0', ownAddress)],
+    DevicePlatform? platform,
+  }) {
     store.speakers = remembered;
     controller = DiscoveryController(
       registry: SpeakerRegistry(),
       prober: Prober(client: lan.client()),
       mdns: mdns,
       store: store,
-      localAddresses: () async => const [LocalAddress('wlan0', ownAddress)],
+      localAddresses: () async => locals,
       mdnsFallbackDelay: const Duration(milliseconds: 100),
       mdnsWindow: const Duration(seconds: 5),
       persistDelay: const Duration(milliseconds: 10),
       requirePrivateLan: false,
+      platform: platform,
     );
   }
 
@@ -56,11 +62,15 @@ MdnsSighting sighting(String ip,
         txt: txt);
 
 void main() {
-  test('browses both STR service types and the stock one', () async {
+  test('browses both STR service types and the two stock ones', () async {
     final r = Rig();
     await r.controller.start();
-    expect(r.mdns.lastTypes,
-        ['_streborn._tcp', '_soundtouchstick._tcp', '_soundtouch._tcp']);
+    expect(r.mdns.lastTypes, [
+      '_streborn._tcp',
+      '_soundtouchstick._tcp',
+      '_soundtouch._tcp',
+      '_bose-soundtouch._tcp',
+    ]);
     await r.controller.stop();
   });
 
@@ -300,6 +310,74 @@ void main() {
     test('is null for a silent address nobody knows', () async {
       final r = Rig();
       expect(await r.controller.speakerAt('192.0.2.99', 8888), isNull);
+    });
+  });
+
+  group('network state', () {
+    test('no home network still ends with the guide, flagged', () async {
+      final r = Rig(locals: const [LocalAddress('pdp_ip0', '198.51.100.7')]);
+      await r.controller.start();
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await r.settle();
+      expect(r.controller.noLanAddress, isTrue);
+      expect(r.controller.showFirstRunGuide, isTrue);
+      await r.controller.stop();
+    });
+
+    test('a VPN interface is noticed', () async {
+      final r = Rig(locals: const [
+        LocalAddress('wlan0', ownAddress),
+        LocalAddress('tun0', '10.8.0.2'),
+      ]);
+      await r.controller.start();
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await r.settle(max: const Duration(seconds: 30));
+      expect(r.controller.vpnActive, isTrue);
+      await r.controller.stop();
+    });
+
+    test('refused local network access: hint instead of the guide', () async {
+      final p = StaticDevicePlatform(DeviceKind.iphone);
+      final r = Rig(platform: p);
+      await r.controller.start();
+      expect(p.checksStarted, 1);
+      p.report(LocalNetworkAccess.denied);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await r.settle(max: const Duration(seconds: 30));
+      expect(r.controller.localNetworkDenied, isTrue);
+      expect(r.controller.showFirstRunGuide, isFalse);
+      await r.controller.stop();
+      expect(p.checksStopped, 1);
+    });
+
+    test('allowing local network access restarts discovery once', () async {
+      final p = StaticDevicePlatform(DeviceKind.iphone);
+      final r = Rig(platform: p);
+      await r.controller.start();
+      expect(r.mdns.starts, 1);
+      p.report(LocalNetworkAccess.denied);
+      await Future<void>.delayed(Duration.zero);
+      p.report(LocalNetworkAccess.granted);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(r.controller.localNetworkDenied, isFalse);
+      expect(r.mdns.starts, 2);
+      // A second "granted" (results arriving) does not start a third run.
+      p.report(LocalNetworkAccess.granted);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(r.mdns.starts, 2);
+      await r.controller.stop();
+    });
+
+    test('the alternative stock service type is browsed and handled',
+        () async {
+      final r = Rig();
+      r.lan.stock('192.0.2.30', name: 'Office');
+      await r.controller.start();
+      expect(r.mdns.lastTypes, contains('_bose-soundtouch._tcp'));
+      r.mdns.emit(sighting('192.0.2.30', type: altStockServiceType));
+      await r.settle();
+      expect(r.controller.stockSpeakers.map((s) => s.displayName), ['Office']);
+      await r.controller.stop();
     });
   });
 }

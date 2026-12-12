@@ -1,0 +1,145 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+/// What the app runs on, as far as the wording of hints goes.
+enum DeviceKind {
+  /// An Android phone or tablet (or anything else that is not Apple).
+  android,
+
+  /// An iPhone (or an iPad running the iPhone app).
+  iphone,
+
+  /// The iPhone app on an Apple-silicon Mac ("Designed for iPhone"). The
+  /// settings live in System Settings, and the Mac may be wired, so hints
+  /// say "this Mac" and "network", never "Wi-Fi".
+  mac,
+}
+
+/// Whether the OS lets the app use the local network (iOS 14+ and macOS
+/// local network privacy).
+enum LocalNetworkAccess { denied, granted }
+
+/// The few things the app needs from the platform beyond the plugins: what
+/// it runs on, the local network permission state, and opening its settings.
+abstract class DevicePlatform {
+  DeviceKind get kind;
+
+  /// Changes of the local network permission while a check runs. Only Apple
+  /// platforms report anything.
+  Stream<LocalNetworkAccess> get localNetwork;
+
+  /// Starts watching the local network permission (bounded on the native
+  /// side; also stopped by [stopLocalNetworkCheck]).
+  Future<void> startLocalNetworkCheck();
+
+  Future<void> stopLocalNetworkCheck();
+
+  /// Opens the app's page in the system settings. False when not possible.
+  Future<bool> openSettings();
+}
+
+/// [DevicePlatform] over the app's own method channel
+/// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`). Android has no
+/// counterpart: there is no local network permission before Android 17.
+class ChannelDevicePlatform implements DevicePlatform {
+  ChannelDevicePlatform._(this.kind) {
+    if (kind != DeviceKind.android) {
+      _channel.setMethodCallHandler(_onCall);
+    }
+  }
+
+  static const _channel = MethodChannel('de.streborn.app/platform');
+
+  /// Asks the platform once, at start-up. Never throws; an answer that does
+  /// not come within a second counts as an iPhone.
+  static Future<ChannelDevicePlatform> detect() async {
+    if (!Platform.isIOS) return ChannelDevicePlatform._(DeviceKind.android);
+    var mac = false;
+    try {
+      mac = await _channel
+              .invokeMethod<bool>('isiOSAppOnMac')
+              .timeout(const Duration(seconds: 1)) ??
+          false;
+    } catch (_) {}
+    return ChannelDevicePlatform._(mac ? DeviceKind.mac : DeviceKind.iphone);
+  }
+
+  @override
+  final DeviceKind kind;
+
+  final _access = StreamController<LocalNetworkAccess>.broadcast();
+
+  @override
+  Stream<LocalNetworkAccess> get localNetwork => _access.stream;
+
+  Future<Object?> _onCall(MethodCall call) async {
+    if (call.method == 'localNetwork') {
+      final a = parseLocalNetworkAccess(call.arguments);
+      if (a != null) _access.add(a);
+    }
+    return null;
+  }
+
+  @override
+  Future<void> startLocalNetworkCheck() => _invoke('startLocalNetworkCheck');
+
+  @override
+  Future<void> stopLocalNetworkCheck() => _invoke('stopLocalNetworkCheck');
+
+  @override
+  Future<bool> openSettings() async {
+    if (kind == DeviceKind.android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('openSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _invoke(String method) async {
+    if (kind == DeviceKind.android) return;
+    try {
+      await _channel.invokeMethod<void>(method);
+    } catch (_) {}
+  }
+}
+
+/// The native side reports "denied" or "granted".
+LocalNetworkAccess? parseLocalNetworkAccess(Object? raw) => switch (raw) {
+      'denied' => LocalNetworkAccess.denied,
+      'granted' => LocalNetworkAccess.granted,
+      _ => null,
+    };
+
+/// A [DevicePlatform] for tests and for platforms without the channel.
+class StaticDevicePlatform implements DevicePlatform {
+  StaticDevicePlatform([this.kind = DeviceKind.android]);
+
+  @override
+  final DeviceKind kind;
+
+  final _access = StreamController<LocalNetworkAccess>.broadcast();
+  int checksStarted = 0;
+  int checksStopped = 0;
+  int settingsOpened = 0;
+
+  /// Pretends the OS reported [a].
+  void report(LocalNetworkAccess a) => _access.add(a);
+
+  @override
+  Stream<LocalNetworkAccess> get localNetwork => _access.stream;
+
+  @override
+  Future<void> startLocalNetworkCheck() async => checksStarted++;
+
+  @override
+  Future<void> stopLocalNetworkCheck() async => checksStopped++;
+
+  @override
+  Future<bool> openSettings() async {
+    settingsOpened++;
+    return kind != DeviceKind.android;
+  }
+}

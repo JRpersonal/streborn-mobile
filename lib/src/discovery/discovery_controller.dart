@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../platform/device_platform.dart';
 import 'address.dart';
 import 'agent_info.dart';
 import 'mdns.dart';
@@ -75,13 +76,20 @@ class DiscoveryController extends ChangeNotifier {
     this.scanConcurrency = 24,
     this.persistDelay = const Duration(seconds: 1),
     this.requirePrivateLan = true,
-  }) : _localAddresses = localAddresses ?? listLocalIPv4;
+    DevicePlatform? platform,
+  })  : _localAddresses = localAddresses ?? listLocalIPv4,
+        platform = platform ?? StaticDevicePlatform() {
+    _accessSub = this.platform.localNetwork.listen(_onAccess);
+  }
 
   final SpeakerRegistry registry;
   final Prober prober;
   final MdnsBrowser mdns;
   final SpeakerStore store;
   final LocalAddressLister _localAddresses;
+
+  /// What the app runs on, and the local network permission (Apple only).
+  final DevicePlatform platform;
 
   /// How long mDNS gets before the subnet sweep starts when nothing answered.
   final Duration mdnsFallbackDelay;
@@ -103,6 +111,9 @@ class DiscoveryController extends ChangeNotifier {
   bool _rememberedLoaded = false;
   bool _scanning = false;
   bool _noLan = false;
+  bool _vpn = false;
+  bool _lanDenied = false;
+  late final StreamSubscription<LocalNetworkAccess> _accessSub;
   int _inflight = 0;
   Timer? _fallbackTimer;
   Timer? _mdnsTimer;
@@ -127,8 +138,18 @@ class DiscoveryController extends ChangeNotifier {
 
   bool get scanning => _scanning;
 
-  /// The last sweep found no Wi-Fi/LAN address on the phone.
+  /// The last sweep found no private IPv4 address on a Wi-Fi or Ethernet
+  /// interface: the device is on no home network (mobile data only, or an
+  /// IPv6-only network such as Apple's review network).
   bool get noLanAddress => _noLan;
+
+  /// The last sweep saw a VPN interface with an IPv4 address. A VPN often
+  /// routes the home network away, so the speakers stay invisible.
+  bool get vpnActive => _vpn;
+
+  /// The OS refused local network access (iOS / macOS local network
+  /// privacy). Nothing on the LAN can be reached until the user allows it.
+  bool get localNetworkDenied => _lanDenied;
 
   /// True once this run's subnet sweep has finished (or found no LAN to
   /// sweep). Reset by every [start].
@@ -156,10 +177,12 @@ class DiscoveryController extends ChangeNotifier {
 
   /// Whether the list screen should send the user to the desktop app: no STR
   /// speaker found and none remembered, after a full round including the
-  /// sweep, with nothing still being asked. Not while the phone has no Wi-Fi
-  /// address; then the problem is the network, not STR.
+  /// sweep, with nothing still being asked. Also on a device without a home
+  /// network address (the guide then adds a network hint): a store reviewer
+  /// on an IPv6-only network must see what the app is for. Not while local
+  /// network access is refused; then the problem is the permission.
   bool get showFirstRunGuide =>
-      registry.isEmpty && _roundDone && !busy && !_noLan;
+      registry.isEmpty && _roundDone && !busy && !_lanDenied;
 
   /// Starts a discovery run, ending any previous one. [forceScan] sweeps the
   /// subnet right away instead of waiting for mDNS to come up empty (pull to
@@ -169,6 +192,7 @@ class DiscoveryController extends ChangeNotifier {
     final gen = ++_gen;
     _active = true;
     _noLan = false;
+    _lanDenied = false;
     _roundDone = false;
     _probes.clear();
     _expanded.clear();
@@ -176,6 +200,7 @@ class DiscoveryController extends ChangeNotifier {
     _stockChecked.clear();
     registry.markAllUnverified();
     _notify();
+    unawaited(_quietly(platform.startLocalNetworkCheck));
 
     if (!_rememberedLoaded) {
       _rememberedLoaded = true;
@@ -224,6 +249,7 @@ class DiscoveryController extends ChangeNotifier {
     _mdnsTimer?.cancel();
     _mdnsTimer = null;
     await _stopMdns();
+    if (wasActive) unawaited(_quietly(platform.stopLocalNetworkCheck));
     if (_persistTimer?.isActive ?? false) {
       _persistTimer!.cancel();
       await _persist();
@@ -306,7 +332,7 @@ class DiscoveryController extends ChangeNotifier {
 
   Future<void> _startMdns() async {
     try {
-      await mdns.start(const [...strServiceTypes, stockServiceType]);
+      await mdns.start(const [...strServiceTypes, ...stockServiceTypes]);
     } catch (_) {
       // No mDNS (permission refused on iOS, no Wi-Fi): the other mechanisms
       // still run, and the sweep takes over after [mdnsFallbackDelay].
@@ -338,7 +364,7 @@ class DiscoveryController extends ChangeNotifier {
     final hosts = sig.addresses.isNotEmpty
         ? sig.addresses
         : [if (sig.hostName != null) sig.hostName!];
-    if (sig.serviceType == stockServiceType) {
+    if (stockServiceTypes.contains(sig.serviceType)) {
       if (hosts.isEmpty || registry.isVerifiedHost(hosts.first)) return;
       await _checkStock(gen, hosts.first, DiscoverySource.mdns,
           fallbackName: sig.instanceName);
@@ -380,6 +406,7 @@ class DiscoveryController extends ChangeNotifier {
         locals = const [];
       }
       if (gen != _gen) return;
+      _vpn = hasVpnInterface(locals);
       final own = pickLanAddress(locals, requirePrivate: requirePrivateLan);
       if (own == null) {
         _noLan = true;
@@ -441,6 +468,23 @@ class DiscoveryController extends ChangeNotifier {
 
   // ---- plumbing ---------------------------------------------------------
 
+  /// The OS answered about local network access. A "granted" after a
+  /// "denied" in the same run means the user just allowed it (the iOS prompt,
+  /// or the switch in Settings): the run so far saw nothing, so start again.
+  void _onAccess(LocalNetworkAccess a) {
+    if (_disposed) return;
+    final wasDenied = _lanDenied;
+    _lanDenied = a == LocalNetworkAccess.denied;
+    if (wasDenied != _lanDenied) _notify();
+    if (wasDenied && !_lanDenied && _active) unawaited(refresh());
+  }
+
+  static Future<void> _quietly(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (_) {}
+  }
+
   bool _disposed = false;
 
   /// In-flight requests outlive [stop] and [dispose] by up to their timeout;
@@ -493,6 +537,7 @@ class DiscoveryController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _gen++;
+    unawaited(_accessSub.cancel());
     _fallbackTimer?.cancel();
     _mdnsTimer?.cancel();
     _persistTimer?.cancel();

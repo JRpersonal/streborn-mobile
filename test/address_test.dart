@@ -175,4 +175,17 @@ void main() {
       expect(decideNavigation('javascript:alert(1)'), NavDecision.block);
     });
   });
+
+  test('hasVpnInterface sees tunnels with an IPv4 address only', () {
+    expect(hasVpnInterface(const [LocalAddress('wlan0', '192.0.2.5')]), isFalse);
+    expect(
+        hasVpnInterface(const [
+          LocalAddress('wlan0', '192.0.2.5'),
+          LocalAddress('tun0', '10.8.0.2'),
+        ]),
+        isTrue);
+    expect(hasVpnInterface(const [LocalAddress('utun3', '100.64.0.2')]), isTrue);
+    expect(hasVpnInterface(const [LocalAddress('wg0', '10.2.0.2')]), isTrue);
+    expect(hasVpnInterface(const [LocalAddress('utun0', 'fe80::1')]), isFalse);
+  });
 }

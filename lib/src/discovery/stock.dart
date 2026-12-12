@@ -11,6 +11,15 @@ import 'agent_info.dart';
 /// running underneath the agent, so a sighting alone proves nothing.
 const stockServiceType = '_soundtouch._tcp';
 
+/// The variant some SoundTouch firmware builds announce instead. Browsed as
+/// well; a sighting is treated exactly like one of [stockServiceType].
+const altStockServiceType = '_bose-soundtouch._tcp';
+
+/// Every service type that marks a SoundTouch speaker's own firmware. Keep
+/// in step with `NSBonjourServices` in ios/Runner/Info.plist: iOS browses
+/// only the types listed there.
+const stockServiceTypes = [stockServiceType, altStockServiceType];
+
 /// The port of the speaker firmware's own web API (`GET /info`).
 const stockPort = 8090;
 

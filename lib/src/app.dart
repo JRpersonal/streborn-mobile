@@ -6,6 +6,7 @@ import 'discovery/mdns.dart';
 import 'discovery/prober.dart';
 import 'discovery/registry.dart';
 import 'discovery/speaker_store.dart';
+import 'platform/device_platform.dart';
 import 'ui/speaker_list_screen.dart';
 
 /// Brand accent of the phone page (its light-theme coral), as the seed for
@@ -21,6 +22,7 @@ class AppServices {
     LocalAddressLister? localAddresses,
     Duration mdnsFallbackDelay = const Duration(seconds: 4),
     bool requirePrivateLan = true,
+    DevicePlatform? platform,
   }) : controller = DiscoveryController(
           registry: SpeakerRegistry(),
           prober: prober ?? Prober(),
@@ -29,6 +31,7 @@ class AppServices {
           localAddresses: localAddresses,
           mdnsFallbackDelay: mdnsFallbackDelay,
           requirePrivateLan: requirePrivateLan,
+          platform: platform,
         );
 
   final DiscoveryController controller;

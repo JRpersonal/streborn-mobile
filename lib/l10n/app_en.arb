@@ -8,8 +8,14 @@
   "searching": "Looking for speakers…",
   "scanning": "Checking every address on this network…",
   "emptyTitle": "No speakers found yet",
-  "emptyHint": "Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them. On an iPhone, ST Reborn also needs local network access (Settings > ST Reborn).",
-  "noLanAddress": "This phone has no Wi-Fi address right now, so the network cannot be searched.",
+  "emptyHint": "{device, select, mac{Make sure this Mac is on the same network as your speakers and that STR runs on them. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Make sure this iPhone is on the same Wi-Fi as your speakers and that STR runs on them. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them.}}",
+  "@emptyHint": {
+    "placeholders": { "device": { "type": "String" } }
+  },
+  "noLanAddress": "{device, select, mac{This Mac is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this Mac is connected to.} other{This phone is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this phone is connected to.}}",
+  "@noLanAddress": {
+    "placeholders": { "device": { "type": "String" } }
+  },
   "guideTitle": "Set up your speakers first",
   "guideBody": "ST Reborn controls speakers that already run STR. You put STR onto your speakers once, with the free ST Reborn app for Windows, Mac or Linux.",
   "guideStockFound": "{count, plural, =1{I found one SoundTouch speaker that doesn't run STR yet: {names}} other{I found {count} SoundTouch speakers that don't run STR yet: {names}}}",
@@ -24,7 +30,10 @@
   "@guideDownloadUrl": {
     "description": "The website's download section in the app's language. Not shown, opened in the browser."
   },
-  "guideAlreadySetUp": "Already set up? Make sure this phone is on the same Wi-Fi as your speakers. On an iPhone, ST Reborn also needs local network access (Settings > ST Reborn).",
+  "guideAlreadySetUp": "{device, select, mac{Already set up? Make sure this Mac is on the same network as your speakers. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Already set up? Make sure this iPhone is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Already set up? Make sure this phone is on the same Wi-Fi as your speakers.}}",
+  "@guideAlreadySetUp": {
+    "placeholders": { "device": { "type": "String" } }
+  },
   "lastSeen": "Last seen {when}",
   "@lastSeen": {
     "placeholders": { "when": { "type": "String" } }
@@ -63,5 +72,11 @@
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Open-source licenses",
   "fileCopied": "The share menu did not open, so the file's content was copied to the clipboard. Paste it into your message.",
-  "fileSaveFailed": "The file could not be saved. Try again in a moment."
+  "fileSaveFailed": "The file could not be saved. Try again in a moment.",
+  "localNetworkDenied": "{device, select, mac{ST Reborn may not use the local network, so it cannot reach your speakers. Allow it in System Settings > Privacy & Security > Local Network.} other{ST Reborn may not use the local network, so it cannot reach your speakers. Allow it in Settings > Privacy & Security > Local Network.}}",
+  "@localNetworkDenied": {
+    "placeholders": { "device": { "type": "String" } }
+  },
+  "openSettings": "Open Settings",
+  "vpnHint": "A VPN is on. It can hide the speakers on your home network: pause it, or allow local network access in the VPN app."
 }
