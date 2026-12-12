@@ -58,11 +58,29 @@ name is "ST Reborn".
   the subnet sweep) found no STR speaker and none is remembered, the list
   says that the app controls speakers that already run STR, that STR is put
   on them once with the free app for Windows, Mac or Linux, and offers a
-  button to the website's download section (English or German page by app
-  language), "Search again", and the usual "Add speaker". It is never shown
+  button to the website's download section (the German page in German, the
+  English page in every other language), "Search again", and the usual "Add speaker". It is never shown
   while discovery is still running, and not when the phone has no Wi-Fi
   address (then the no-Wi-Fi hint shows instead). If the round saw stock
   SoundTouch speakers that do not run STR yet, the guide names them.
+
+## Languages
+
+The app speaks the twelve languages of the speaker's phone page, so the user
+meets one language from the speaker list to the remote control: English,
+German, Dutch, French, Spanish, Polish, Turkish, Arabic (right to left),
+Japanese, Lithuanian, Latvian and Ukrainian. Each has
+`lib/l10n/app_<lang>.arb` (the words follow the phone page's own
+translations: speaker, update, desktop app), an `InfoPlist.strings` with the
+local network prompt, an entry in `CFBundleLocalizations` (so WKWebView
+reports the phone's real language to the page) and one in Android's
+`res/xml/locales_config.xml` (the per-app language setting on Android 13+).
+The app name "ST Reborn" is never translated. iOS and macOS have no
+Lithuanian or Latvian system language, so the settings paths in those two
+stay in English, as the Settings app shows them there.
+`test/l10n_test.dart` checks that every file has every key with the same
+placeholders, that the platform lists match, and that Arabic lays out right
+to left. A new language needs all four places.
 
 ## Discovery design
 
@@ -155,8 +173,8 @@ could trust.
   `CHANGE_WIFI_MULTICAST_STATE`. The `nsd` plugin acquires a Wi-Fi multicast
   lock in `startDiscovery` and releases it in `stopDiscovery`; the app always
   stops discovery, so the lock is held only while browsing.
-- iOS: `NSLocalNetworkUsageDescription` (English in `Info.plist`, German in
-  `ios/Runner/de.lproj/InfoPlist.strings`) and `NSBonjourServices` listing
+- iOS: `NSLocalNetworkUsageDescription` (English in `Info.plist`, every
+  language in `ios/Runner/<lang>.lproj/InfoPlist.strings`) and `NSBonjourServices` listing
   `_streborn._tcp`, `_soundtouchstick._tcp`, `_soundtouch._tcp` and
   `_bose-soundtouch._tcp` (the last two only to name stock speakers in the
   first-run guide; `test/platform_config_test.dart` checks the list against
@@ -230,7 +248,7 @@ flutter run                    # with a phone connected via USB debugging
 
 On a Mac: `flutter build ios`, or open `ios/Runner.xcworkspace` in Xcode,
 set the signing team and run on a device. The project already carries the
-bundle id, display name, local network strings (EN/DE), Bonjour service
+bundle id, display name, local network strings (all twelve languages), Bonjour service
 types and the ATS exception.
 
 ## Project layout
@@ -238,7 +256,7 @@ types and the ATS exception.
 ```
 lib/
   main.dart                       entry point
-  l10n/app_en.arb, app_de.arb     UI strings (English, German); the Dart
+  l10n/app_<lang>.arb             UI strings (twelve languages); the Dart
                                   files next to them are generated
   src/app.dart                    MaterialApp, theme (M3, light/dark), wiring
   src/discovery/

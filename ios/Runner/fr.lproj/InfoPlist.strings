@@ -1,0 +1,2 @@
+/* Shown by iOS when the app first asks for local network access. */
+"NSLocalNetworkUsageDescription" = "ST Reborn recherche vos enceintes SoundTouch sur le réseau local et ouvre leur télécommande.";
