@@ -44,6 +44,13 @@ name is "ST Reborn".
   donation links inside an app (newer agents hide it themselves; the
   injected CSS covers older ones, and donation links never open). Switching
   speaker on the page moves the title and the remembered last speaker along.
+- **"STR is too old" hint**: when the speaker's agent reported a version
+  below `minAgentVersion` (`lib/src/discovery/agent_version.dart`, today
+  v1.17.0, the release that hides the donation card in the app and hardens
+  the local API), or one that cannot be read, a strip above the page says to
+  update STR with the desktop app. It never blocks the page and can be
+  closed. Versions compare by number only, so `v1.16.1-54-gabc1234` counts as
+  1.16.1 and `v1.17.0-dirty` as 1.17.0.
 - **Last speaker**: the app remembers the speaker opened last and, on the
   next start, opens it directly if it answers within a few seconds.
 - **First-run guide**: someone who installs the app before any speaker runs
@@ -236,6 +243,7 @@ lib/
   src/app.dart                    MaterialApp, theme (M3, light/dark), wiring
   src/discovery/
     agent_info.dart               /api/agent/version + TXT parsing, STR check
+    agent_version.dart            minimum agent version, version compare
     address.dart                  ports, manual address parsing, /24 list
     prober.dart                   HTTP probes, /api/peers, bounded concurrency
     mdns.dart                     DNS-SD browse via nsd
