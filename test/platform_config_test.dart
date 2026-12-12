@@ -24,4 +24,13 @@ void main() {
     expect(parseLocalNetworkAccess('other'), isNull);
     expect(parseLocalNetworkAccess(null), isNull);
   });
+
+  test('the app privacy manifest is bundled and declares UserDefaults', () {
+    final m = File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    expect(m, contains('NSPrivacyAccessedAPICategoryUserDefaults'));
+    expect(m, contains('<string>CA92.1</string>'));
+    expect(m, matches(RegExp(r'<key>NSPrivacyTracking</key>\s*<false/>')));
+    final proj = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    expect(proj, contains('PrivacyInfo.xcprivacy in Resources */,'));
+  });
 }

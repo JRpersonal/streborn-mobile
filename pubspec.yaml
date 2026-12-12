@@ -1,7 +1,10 @@
 name: streborn_mobile
 description: "ST Reborn: finds STR speakers on the local network and opens their phone page."
 publish_to: 'none'
-version: 0.1.0+1
+# Store version. The release workflow (.github/workflows/release.yml) replaces
+# the build number after "+" with its own (run number + 100), so only the
+# x.y.z part matters for a store upload; lib/src/app_version.dart repeats it.
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0

@@ -64,13 +64,14 @@ App Store Connect > the app > App Privacy.
   https://st-reborn.de/de/datenschutz/; also in
   `fastlane/metadata/ios/*/privacy_url.txt`).
 
-**To verify on the first upload: privacy manifest.** The app's own code uses
-no "required reason" API, and the plugins that do (shared_preferences uses
-`UserDefaults`) ship their own `PrivacyInfo.xcprivacy`. If App Store Connect
-still mails an "ITMS-91053: Missing API declaration" warning, add a
-`ios/Runner/PrivacyInfo.xcprivacy` declaring
-`NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1`, tracking
-false, no collected data types.
+**Privacy manifest.** `ios/Runner/PrivacyInfo.xcprivacy` is bundled with
+the app (Runner target, Copy Bundle Resources): tracking false, no tracking
+domains, no collected data types, and `NSPrivacyAccessedAPICategoryUserDefaults`
+with reason `CA92.1` (shared_preferences keeps the remembered speakers in
+`UserDefaults`, read only by the app itself). The plugins ship their own
+manifests. `test/platform_config_test.dart` checks that the file stays in
+the build. If App Store Connect still mails an "ITMS-91053: Missing API
+declaration" warning, add the API category it names to that file.
 
 ## Content rating
 
@@ -200,8 +201,10 @@ localisation), all PNG, 24-bit RGB without alpha:
 
 Demo data only: placeholder speaker names (Living Room, Kitchen, Bedroom,
 Office; in the German sets Wohnzimmer, Küche, Schlafzimmer, Büro, on the
-native screens and on the captured speaker page alike), addresses from 192.0.2.0/24, placeholder device ids, public radio
-station names with letter tiles instead of logos. No status bar is drawn.
+native screens and on the captured speaker page alike), addresses from 192.0.2.0/24, placeholder device ids, invented
+station names (Rockline FM, Bluebird Radio, Kestrel Indie, ...;
+`STATION_NAMES` in `tool/shoot_phone_page.mjs` replaces the real station
+names of the main repository's demo data) with letter tiles instead of logos. No status bar is drawn.
 The text is Roboto everywhere, also on the iOS sets (San Francisco cannot be
 used off a Mac), and the phone page's emoji buttons are drawn by the PC that
 renders them (Windows emoji on the sets in the repository).

@@ -81,8 +81,26 @@ const SPEAKER_NAMES = {
   ],
 };
 
-// Hands the mock a route whose fulfill() renames the speakers in every API
-// answer (JSON, XML) and in the page title. The page's own code and text are
+// The testkit's demo stations carry real station names (BBC Radio 1, NPR,
+// KEXP, ...). Store screenshots must not show third-party brands, so every
+// set shows invented names instead, each starting with the letter of the
+// demo tile it sits on. Longest first.
+const STATION_NAMES = [
+  ['Rock Antenne Demo', 'Riverside Rock'],
+  ['Radio Swiss Jazz', 'Swing Street Radio'],
+  ['Best Of Rock.FM', 'Rockline FM'],
+  ['Radio Paradise', 'Paradise Waves'],
+  ['BBC Radio 1', 'Bluebird Radio'],
+  ['Classic FM', 'Classic Hall'],
+  ['NPR Music', 'Night Music'],
+  ['NPR News', 'Newsroom 24'],
+  ['Jazz24', 'Jazz Corner'],
+  ['KEXP', 'Kestrel Indie'],
+  ['FIP', 'Fieldnotes FM'],
+];
+
+// Hands the mock a route whose fulfill() renames the speakers and stations in
+// every API answer (JSON, XML) and the speakers in the page title. The page's own code and text are
 // left alone.
 function renamingRoute(route, names) {
   const rename = (text) => names.reduce((t, [en, local]) => t.split(en).join(local), text);
@@ -158,8 +176,8 @@ try {
       await ctx.addInitScript((l) => {
         try { localStorage.setItem('str.remote.lang', l); } catch (e) { /* storage off */ }
       }, lang);
-      const names = SPEAKER_NAMES[lang];
-      await ctx.route('**/*', names ? (route) => phone.handle(renamingRoute(route, names)) : phone.handle);
+      const names = [...STATION_NAMES, ...(SPEAKER_NAMES[lang] || [])];
+      await ctx.route('**/*', (route) => phone.handle(renamingRoute(route, names)));
       // Registered last, so it wins over the catch-all above.
       await ctx.route('**/__shotfont/*', async (route) => {
         const f = path.basename(new URL(route.request().url()).pathname);

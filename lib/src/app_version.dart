@@ -1,7 +1,7 @@
 /// The app's version: the `version:` line of pubspec.yaml without the build
 /// number. A constant, so no plugin is needed to read it at run time;
 /// test/app_version_test.dart fails when the two drift apart.
-const appVersion = '0.1.0';
+const appVersion = '1.0.0';
 
 /// What the app appends to its web view's user agent. The speaker's phone
 /// page tests for `/\bSTRebornApp\//` and then leaves out what only makes
