@@ -80,10 +80,12 @@ name is "ST Reborn".
 
 ## Languages
 
-The app speaks the twelve languages of the speaker's phone page, so the user
+The app speaks the twenty languages of the speaker's phone page, so the user
 meets one language from the speaker list to the remote control: English,
 German, Dutch, French, Spanish, Polish, Turkish, Arabic (right to left),
-Japanese, Lithuanian, Latvian and Ukrainian. Each has
+Japanese, Lithuanian, Latvian, Ukrainian, Chinese (Simplified and
+Traditional), Portuguese (Brazil), Swedish, Danish, Norwegian, Finnish and
+Italian. Each has
 `lib/l10n/app_<lang>.arb` (the words follow the phone page's own
 translations: speaker, update, desktop app), an `InfoPlist.strings` with the
 local network prompt, an entry in `CFBundleLocalizations` (so WKWebView
@@ -262,7 +264,7 @@ flutter run                    # with a phone connected via USB debugging
 
 On a Mac: `flutter build ios`, or open `ios/Runner.xcworkspace` in Xcode,
 set the signing team and run on a device. The project already carries the
-bundle id, display name, local network strings (all twelve languages), Bonjour service
+bundle id, display name, local network strings (all twenty languages), Bonjour service
 types and the ATS exception.
 
 ## Project layout
@@ -270,7 +272,7 @@ types and the ATS exception.
 ```
 lib/
   main.dart                       entry point
-  l10n/app_<lang>.arb             UI strings (twelve languages); the Dart
+  l10n/app_<lang>.arb             UI strings (twenty languages); the Dart
                                   files next to them are generated
   src/app.dart                    MaterialApp, theme (M3, light/dark), wiring
   src/discovery/

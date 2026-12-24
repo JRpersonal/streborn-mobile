@@ -1,0 +1,2 @@
+/* Shown by iOS when the app first asks for local network access. */
+"NSLocalNetworkUsageDescription" = "ST Reborn etsii SoundTouch-kaiuttimesi paikallisverkosta ja avaa niiden kaukosäätimen.";

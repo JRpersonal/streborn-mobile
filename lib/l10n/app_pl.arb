@@ -15,7 +15,7 @@
   "guideBody": "ST Reborn steruje głośnikami, na których działa już STR. STR instalujesz na głośnikach jeden raz, darmową aplikacją ST Reborn na Windows, Maca lub Linuksa.",
   "guideStockFound": "{count, plural, =1{Znaleziono jeden głośnik SoundTouch, na którym nie działa jeszcze STR: {names}} few{Znaleziono {count} głośniki SoundTouch, na których nie działa jeszcze STR: {names}} many{Znaleziono {count} głośników SoundTouch, na których nie działa jeszcze STR: {names}} other{Znaleziono {count} głośnika SoundTouch, na których nie działa jeszcze STR: {names}}}",
   "guideDownload": "Pobierz aplikację na Windows, Maca lub Linuksa",
-  "guideDownloadUrl": "https://st-reborn.de/#download",
+  "guideDownloadUrl": "https://st-reborn.de/pl/#download",
   "guideAlreadySetUp": "{device, select, tv{Już skonfigurowane? Sprawdź, czy ten telewizor jest w tej samej sieci co głośniki.} mac{Już skonfigurowane? Sprawdź, czy ten Mac jest w tej samej sieci co Twoje głośniki. ST Reborn potrzebuje też dostępu do sieci lokalnej (Ustawienia systemowe > Prywatność i ochrona > Sieć lokalna).} iphone{Już skonfigurowane? Sprawdź, czy ten iPhone jest w tej samej sieci Wi-Fi co Twoje głośniki. ST Reborn potrzebuje też dostępu do sieci lokalnej (Ustawienia > Prywatność i ochrona > Sieć lokalna).} other{Już skonfigurowane? Sprawdź, czy ten telefon jest w tej samej sieci Wi-Fi co Twoje głośniki.}}",
   "lastSeen": "Ostatnio widziany {when}",
   "notAnswering": "Teraz nie odpowiada",

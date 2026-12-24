@@ -15,7 +15,21 @@ import 'support/fakes.dart';
 /// from the speaker list to the remote control.
 const phonePageLanguages = [
   'en', 'de', 'nl', 'fr', 'es', 'pl', 'tr', 'ar', 'ja', 'lt', 'lv', 'uk', //
+  'zh', 'zh_Hant', 'pt', 'sv', 'da', 'nb', 'fi', 'it', //
 ];
+
+/// The tag Android and iOS know a language by: `zh` is Simplified Chinese,
+/// `zh_Hant` Traditional; every other code is the same.
+String _osTag(String lang) =>
+    const {'zh': 'zh-Hans', 'zh_Hant': 'zh-Hant'}[lang] ?? lang;
+
+final _osTags = phonePageLanguages.map(_osTag).toSet();
+
+Locale _locale(String lang) => switch (lang.split('_')) {
+      [final l, final script] =>
+        Locale.fromSubtags(languageCode: l, scriptCode: script),
+      _ => Locale(lang),
+    };
 
 Map<String, Map<String, Object?>> _arbs() {
   final out = <String, Map<String, Object?>>{};
@@ -49,7 +63,7 @@ void main() {
       expect(e.value['@@locale'], e.key, reason: 'app_${e.key}.arb');
     }
     expect(
-      AppLocalizations.supportedLocales.map((l) => l.languageCode).toSet(),
+      AppLocalizations.supportedLocales.map((l) => l.toString()).toSet(),
       phonePageLanguages.toSet(),
     );
   });
@@ -100,18 +114,18 @@ void main() {
         .allMatches(block)
         .map((m) => m[1]!)
         .toSet();
-    expect(listed, phonePageLanguages.toSet());
+    expect(listed, _osTags);
 
     final proj = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
-    for (final l in phonePageLanguages) {
+    for (final l in _osTags) {
       final strings = File('ios/Runner/$l.lproj/InfoPlist.strings');
       expect(strings.existsSync(), isTrue, reason: '$l.lproj');
       expect(strings.readAsStringSync(),
           matches(RegExp(r'"NSLocalNetworkUsageDescription" = ".+";')),
           reason: '$l.lproj');
-      expect(proj, contains('path = $l.lproj/InfoPlist.strings;'),
+      expect(proj, matches(RegExp('path = "?$l\\.lproj/InfoPlist\\.strings"?;')),
           reason: '$l in the Xcode project');
-      expect(proj, matches(RegExp('knownRegions = \\([^)]*\\b$l,', dotAll: true)),
+      expect(proj, matches(RegExp('knownRegions = \\([^)]*\\b$l"?,', dotAll: true)),
           reason: '$l in knownRegions');
     }
   });
@@ -123,10 +137,32 @@ void main() {
         .allMatches(xml)
         .map((m) => m[1]!)
         .toSet();
-    expect(listed, phonePageLanguages.toSet());
+    expect(listed, _osTags);
     final manifest =
         File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     expect(manifest, contains('android:localeConfig="@xml/locales_config"'));
+  });
+
+  test('a phone set to Chinese gets the script it reads', () {
+    Locale pick(Locale phone) => basicLocaleListResolution(
+        [phone], AppLocalizations.supportedLocales);
+    Locale zh(String script, String country) => Locale.fromSubtags(
+        languageCode: 'zh', scriptCode: script, countryCode: country);
+    expect(pick(zh('Hans', 'CN')).toString(), 'zh');
+    expect(pick(zh('Hant', 'TW')).toString(), 'zh_Hant');
+    expect(pick(zh('Hant', 'HK')).toString(), 'zh_Hant');
+    expect(pick(const Locale('pt', 'PT')).toString(), 'pt');
+  });
+
+  test('the download link opens the website in the app language', () {
+    const sitePath = {
+      'zh': 'zh-cn', 'zh_Hant': 'zh-tw', 'pt': 'pt-br', 'nb': 'no', //
+    };
+    for (final e in arbs.entries) {
+      final path = e.key == 'en' ? '' : '${sitePath[e.key] ?? e.key}/';
+      expect(e.value['guideDownloadUrl'], 'https://st-reborn.de/$path#download',
+          reason: e.key);
+    }
   });
 
   testWidgets('Arabic lays the app out right to left', (tester) async {
@@ -159,7 +195,7 @@ void main() {
   testWidgets('every language renders the speaker list', (tester) async {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     for (final lang in phonePageLanguages) {
-      tester.platformDispatcher.localesTestValue = [Locale(lang)];
+      tester.platformDispatcher.localesTestValue = [_locale(lang)];
       await tester.pumpWidget(StRebornApp(
         key: ValueKey(lang),
         services: AppServices(
