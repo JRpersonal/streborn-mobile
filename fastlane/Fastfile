@@ -147,6 +147,12 @@ platform :ios do
       notify_external_testers: true,
       changelog: "Bug fixes and small improvements.",
     )
+  rescue StandardError => e
+    # Apple reviews one build of a version at a time.
+    raise unless e.message.include?("Another build is in review")
+    puts("::warning::Apple is still reviewing an earlier build. Run this " \
+         "workflow again with platform testers and build_number " \
+         "#{ENV['STR_BUILD_NUMBER']} once that review is done.")
   end
 
   desc "Upload the App Store texts and screenshots (no binary, no review)"
