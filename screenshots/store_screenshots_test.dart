@@ -122,15 +122,15 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
     final lan = FakeLan()
       ..agent(
         '192.0.2.50:8888',
-        agentVersion(name: n.living, model: 'SoundTouch 30', deviceId: idA),
+        agentVersion(version: 'v1.22.3', name: n.living, model: 'SoundTouch 30', deviceId: idA),
       )
       ..agent(
         '192.0.2.51:8888',
-        agentVersion(name: n.kitchen, model: 'SoundTouch 10', deviceId: idB),
+        agentVersion(version: 'v1.22.3', name: n.kitchen, model: 'SoundTouch 10', deviceId: idB),
       )
       ..agent(
         '192.0.2.52:17008',
-        agentVersion(
+        agentVersion(version: 'v1.22.3',
           name: n.bedroom,
           model: 'SoundTouch Portable',
           deviceId: idC,
@@ -138,7 +138,7 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
       )
       ..agent(
         '192.0.2.53:8888',
-        agentVersion(
+        agentVersion(version: 'v1.22.3',
           name: n.office,
           model: 'SoundTouch 20',
           deviceId: 'AABBCCDDEE04',
