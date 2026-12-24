@@ -1,0 +1,1 @@
+STR,głośnik,pilot,radio internetowe,radio,wifi,sieć domowa,multiroom,muzyka,stacje

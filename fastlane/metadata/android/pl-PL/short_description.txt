@@ -1,0 +1,1 @@
+Znajduje głośniki ze STR w sieci domowej i otwiera ich pilota.

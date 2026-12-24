@@ -1,0 +1,24 @@
+O ST Reborn encontra as caixas de som da sua rede doméstica em que o STR está instalado e abre o controle remoto delas com um toque.
+
+Primeiro configure suas caixas de som com o app gratuito ST Reborn para Windows, Mac ou Linux. Você o encontra em st-reborn.de. Ele instala o STR uma única vez em cada caixa. Depois disso, este app é tudo de que você precisa no celular ou tablet.
+
+Funciona com caixas de som Bose SoundTouch que tenham o software gratuito STR.
+
+O que o app faz
+• Procura suas caixas de som de várias formas ao mesmo tempo: os avisos que elas enviam na rede, a lista que cada caixa guarda das outras e uma verificação rápida de cada endereço do seu Wi-Fi.
+• Lembra das caixas que já viu e abre a última que você usou.
+• Abre a página de controle da própria caixa: reproduzir e pausar, volume, teclas de memória, busca de estações, sua própria música e grupos.
+• Se uma caixa não for encontrada, você pode adicioná-la pelo endereço.
+
+Do que você precisa
+• Caixas de som em que o STR já esteja instalado. Sem o STR, o app não encontra nada que possa controlar. Se vir caixas sem o STR, ele avisa e indica o app para computador.
+• Seu celular ou tablet na mesma rede doméstica das caixas de som. O app só as encontra ali, não pela internet nem pela rede móvel.
+• Acesso à rede local. Permita quando o app pedir.
+
+Privacidade
+Sem conta, sem anúncios, sem rastreamento, sem análise. O app se comunica com as caixas de som da sua rede. Quando você busca uma estação, as palavras da busca vão para o diretório público radio-browser.info, e alguns logotipos e capas são carregados da internet. Links para sites, como st-reborn.de, abrem no seu navegador.
+
+Sobre o projeto
+Desenvolvo o STR no meu tempo livre para que essas caixas de som continuem funcionando após o fim do serviço de nuvem delas. O ST Reborn é gratuito e de código aberto (Apache License 2.0).
+
+"SoundTouch" e "Bose" são marcas registradas da Bose Corporation. O ST Reborn é um projeto não oficial criado pela comunidade, sem vínculo com a Bose e sem apoio ou autorização dela. O app é fornecido como está, e o uso é por sua conta e risco.

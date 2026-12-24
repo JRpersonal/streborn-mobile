@@ -64,22 +64,27 @@ const APP_BAR = 50;
 const IN_APP = ' STRebornApp/store-shot';
 const DEVICES = {
   android: { w: 432, h: 768, dpr: 2.5, ua: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' },
+  'android-7in': { w: 600, h: 960, dpr: 2, ua: 'Mozilla/5.0 (Linux; Android 15; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' },
+  'android-10in': { w: 800, h: 1280, dpr: 2, ua: 'Mozilla/5.0 (Linux; Android 15; Tablet) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' },
   'iphone-6.9': { w: 440, h: 956, dpr: 3, ua: PHONE.USER_AGENT },
+  'ipad-13': { w: 1032, h: 1376, dpr: 2, ua: PHONE.USER_AGENT.replace('iPhone;', 'iPad;') },
 };
-const LANGS = ['en', 'de'];
+// The languages and the demo speakers' names in each, shared with the Flutter
+// side and the store texts. STR_SHOT_LANGS=de,fr limits a run.
+const ONLY = (process.env.STR_SHOT_LANGS || '').split(',').filter(Boolean);
+const LANGUAGES = JSON.parse(await readFile(path.join(ROOT, 'store', 'languages.json'), 'utf8'))
+  .filter((l) => !ONLY.length || ONLY.includes(l.app));
 
-// The demo speakers carry English names; the German set shows German ones,
-// the same as screenshots/store_screenshots_test.dart uses for the native
-// screens. Longest first, so "Living Room NAS" is not cut in two.
-const SPEAKER_NAMES = {
-  de: [
-    ['Living Room NAS', 'Wohnzimmer-NAS'],
-    ['Living Room', 'Wohnzimmer'],
-    ['Kitchen', 'Küche'],
-    ['Bedroom', 'Schlafzimmer'],
-    ['Office', 'Büro'],
-  ],
-};
+// The demo speakers carry English names; every other set shows its own, on
+// the page as on the native screens. Longest first, so "Living Room NAS" is
+// not cut in two.
+const speakerNames = ({ rooms: [living, kitchen, bedroom, office] }) => [
+  ['Living Room NAS', `${living} NAS`],
+  ['Living Room', living],
+  ['Kitchen', kitchen],
+  ['Bedroom', bedroom],
+  ['Office', office],
+];
 
 // The testkit's demo stations carry real station names (BBC Radio 1, NPR,
 // KEXP, ...). Store screenshots must not show third-party brands, so every
@@ -165,7 +170,10 @@ let ok = 0;
 let fail = 0;
 try {
   for (const [device, d] of Object.entries(DEVICES)) {
-    for (const lang of LANGS) {
+    for (const language of LANGUAGES) {
+      const apple = /^i/.test(device);
+      if (apple && !language.appstore) continue;
+      const lang = language.page;
       const dir = path.join(OUT, device, lang);
       await mkdir(dir, { recursive: true });
       const ctx = await browser.newContext({
@@ -176,7 +184,7 @@ try {
       await ctx.addInitScript((l) => {
         try { localStorage.setItem('str.remote.lang', l); } catch (e) { /* storage off */ }
       }, lang);
-      const names = [...STATION_NAMES, ...(SPEAKER_NAMES[lang] || [])];
+      const names = [...STATION_NAMES, ...speakerNames(language)];
       await ctx.route('**/*', (route) => phone.handle(renamingRoute(route, names)));
       // Registered last, so it wins over the catch-all above.
       await ctx.route('**/__shotfont/*', async (route) => {

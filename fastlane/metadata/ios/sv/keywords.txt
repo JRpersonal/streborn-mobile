@@ -1,0 +1,1 @@
+STR,högtalare,fjärrkontroll,internetradio,radio,snabbval,wifi,hemnätverk,multiroom,musik

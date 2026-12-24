@@ -269,6 +269,30 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  for (final (kind, name) in [
+    (DeviceKind.ipad, 'iPad'),
+    (DeviceKind.tablet, 'tablet'),
+  ]) {
+    testWidgets('on a wide $name the hints name it and keep a readable width',
+        (tester) async {
+      tester.view.physicalSize = const Size(1032, 1376);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final p = StaticDevicePlatform(kind);
+      await pumpApp(tester, FakeLan(), platform: p);
+      await finishRound(tester);
+      final hint = find.textContaining('This $name is not on a home network');
+      expect(hint, findsOneWidget);
+      expect(find.textContaining('phone'), findsNothing);
+      expect(tester.getSize(find.byType(FilledButton)).width,
+          lessThanOrEqualTo(680));
+      expect(tester.getCenter(find.byType(FilledButton)).dx, closeTo(516, 1));
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
   testWidgets('a VPN gets a hint', (tester) async {
     await pumpApp(tester, FakeLan(),
         onWifi: true, extra: const [LocalAddress('tun0', '10.8.0.2')]);

@@ -50,6 +50,8 @@ final class StrPlatform: NSObject, FlutterPlugin {
     switch call.method {
     case "isiOSAppOnMac":
       result(ProcessInfo.processInfo.isiOSAppOnMac)
+    case "isTablet":
+      result(UIDevice.current.userInterfaceIdiom == .pad)
     case "openSettings":
       guard let url = URL(string: UIApplication.openSettingsURLString) else {
         result(false)

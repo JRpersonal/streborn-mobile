@@ -312,10 +312,10 @@ jobs:
           fastlane ios testers
 
   listing:
-    name: Store listings (texts, Play graphics)
+    name: Store listings (texts, pictures)
     if: inputs.platform == 'listing'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     env:
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
       HAS_ASC: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID != '' }}
@@ -330,6 +330,21 @@ jobs:
 
       - name: Install fastlane
         run: gem install fastlane -v "$FASTLANE_VERSION" --no-document
+
+      # The pictures (some 550) are not in the main history: they are the one
+      # commit of the branch store-media, put there by
+      # tool/make_screenshots.py --publish.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: store-media
+          path: store-media
+          persist-credentials: false
+
+      - name: Put the pictures where fastlane looks
+        run: |
+          cp -r store-media/android/. fastlane/metadata/android/
+          mkdir -p fastlane/screenshots
+          cp -r store-media/ios/. fastlane/screenshots/
 
       - name: Play listing
         if: env.HAS_PLAY == 'true'

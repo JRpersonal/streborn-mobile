@@ -54,6 +54,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      - name: Check the store texts
+        run: python3 tool/store_texts.py --check
+
       # The store lanes (release.yml) run only by hand; a syntax error in
       # them must show up here first.
       - name: Check the Fastfile syntax

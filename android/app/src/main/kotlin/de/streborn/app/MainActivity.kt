@@ -31,6 +31,8 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isTv" -> result.success(isTv())
+                    // 600 dp on the short side is Android's own line for a tablet.
+                    "isTablet" -> result.success(resources.configuration.smallestScreenWidthDp >= 600)
                     else -> result.notImplemented()
                 }
             }

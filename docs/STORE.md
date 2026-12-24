@@ -8,8 +8,8 @@ owner can make. Signing and uploads are in [RELEASING.md](RELEASING.md).
 |---|---|
 | App name | ST Reborn |
 | Package name / bundle id | `de.streborn.app` |
-| Listing texts | `fastlane/metadata/android/{en-US,de-DE}/`, `fastlane/metadata/ios/{en-US,de-DE}/` |
-| Default language | English (United States), plus German (Germany) |
+| Listing texts | `store/texts/<language>.txt`, one source for both stores; `python tool/store_texts.py` writes them into `fastlane/metadata/` |
+| Languages | the app's 20 (`store/languages.json`); the App Store has no Lithuanian and Latvian. Default: English (United States) |
 | Icons | `store/play-icon-512.png` (Play), `store/app-store-icon-1024.png` (App Store; also inside the build) |
 | Website / marketing URL | https://st-reborn.de (German: https://st-reborn.de/de/) |
 | Support URL | https://st-reborn.de |
@@ -165,61 +165,56 @@ App Review Information.
 | Asset | Requirement | File |
 |---|---|---|
 | App icon | 512 x 512 PNG, up to 1 MB | `store/play-icon-512.png` |
-| Feature graphic | **1024 x 500**, JPEG or 24-bit PNG without alpha | `store/feature-graphic-{en-US,de-DE}.png` |
-| Phone screenshots | 2 to 8; JPEG or 24-bit PNG; each side 320 to 3840 px, the long side at most twice the short one; 1080 x 1920 or larger recommended | `store/screenshots/android/{en-US,de-DE}/` (6 each, 1080 x 1920) |
-| Tablet screenshots (7" and 10") | optional, but needed for tablet visibility; same rules | none yet |
+| Feature graphic | **1024 x 500**, JPEG or 24-bit PNG without alpha | `android/<lang>/images/featureGraphic.png` |
+| Phone screenshots | 2 to 8; JPEG or 24-bit PNG; each side 320 to 3840 px, the long side at most twice the short one; 1080 x 1920 or larger recommended | `android/<lang>/images/phoneScreenshots/` (6 each, 1080 x 1920) |
+| Tablet screenshots (7" and 10") | optional, but needed for tablet visibility; same rules | `sevenInchScreenshots/` (1200 x 1920), `tenInchScreenshots/` (1600 x 2560) |
 
 **App Store** (per localisation, 1 to 10 per size):
 
 | Display | Size (portrait) | File |
 |---|---|---|
-| iPhone 6.9" | 1320 x 2868 (or 1290 x 2796); required, Apple scales it down for smaller iPhones | `store/screenshots/iphone-6.9/{en-US,de-DE}/` (6 each) |
-| iPad 13" | 2064 x 2752 (or 2048 x 2732); only needed for an app built for iPad | not needed: the first version is iPhone only |
+| iPhone 6.9" | 1320 x 2868 (or 1290 x 2796); required, Apple scales it down for smaller iPhones | `ios/<lang>/iphone-6.9-*.jpg` (6 each) |
+| iPad 13" | 2064 x 2752 (or 2048 x 2732); required for an app built for iPad | `ios/<lang>/ipad-13-*.jpg` (6 each) |
 
-**iPhone only for now** (owner's decision): the Runner project builds for
-iPhone only (`TARGETED_DEVICE_FAMILY = 1` in
-`ios/Runner.xcodeproj/project.pbxproj`), so App Store Connect asks for no
-iPad screenshots, and the app runs on iPads in iPhone compatibility mode.
-iPad support may come later: set the device family back to `1,2`, add an
-`ipad-13` entry (2064 x 2752, pixel ratio 2) to the three device lists below,
-and regenerate.
+The file column is relative to the branch `store-media`, which holds nothing
+but the pictures, as one commit; some 550 pictures do not belong into the
+history of `main`.
+
+**iPhone and iPad** (owner's decision, December 2026): the Runner project
+builds for both (`TARGETED_DEVICE_FAMILY = "1,2"`). Apple does not let a
+published app drop the iPad again.
 
 ### What the screenshots show
 
-Every set has the same six screens, in English and German (the app's own
-localisation), all PNG, 24-bit RGB without alpha:
+Every set has the same six screens, in each store language (the app's own
+localisation), all JPEG without alpha:
 
 | File | Screen |
 |---|---|
-| `01-speakers.png` | the speaker list with four demo speakers |
-| `02-playing.png` | a speaker's page playing a station, keys below |
-| `03-keys.png` | the keys on the second row (a key pressed twice), recently played, sleep timer |
-| `04-find-station.png` | the station search |
-| `05-setup-guide.png` | the first-run guide: no STR speaker found, two stock speakers named |
-| `06-about.png` | About, with the trademark and "unofficial" notice |
+| `01-speakers.jpg` | the speaker list with four demo speakers |
+| `02-playing.jpg` | a speaker's page playing a station, keys below |
+| `03-keys.jpg` | the keys on the second row (a key pressed twice), recently played, sleep timer |
+| `04-find-station.jpg` | the station search |
+| `05-setup-guide.jpg` | the first-run guide: no STR speaker found, two stock speakers named |
+| `06-about.jpg` | About, with the trademark and "unofficial" notice |
 
 Demo data only: placeholder speaker names (Living Room, Kitchen, Bedroom,
-Office; in the German sets Wohnzimmer, Küche, Schlafzimmer, Büro, on the
+Office; in the language of each set, from `store/languages.json`, on the
 native screens and on the captured speaker page alike), addresses from 192.0.2.0/24, placeholder device ids, invented
 station names (Rockline FM, Bluebird Radio, Kestrel Indie, ...;
 `STATION_NAMES` in `tool/shoot_phone_page.mjs` replaces the real station
 names of the main repository's demo data) with letter tiles instead of logos. No status bar is drawn.
 The text is Roboto everywhere, also on the iOS sets (San Francisco cannot be
-used off a Mac), and the phone page's emoji buttons are drawn by the PC that
+used off a Mac), and a Windows font for Arabic, Japanese and Chinese. The phone page's emoji buttons are drawn by the PC that
 renders them (Windows emoji on the sets in the repository).
 
-The same files are copied where fastlane looks for them:
-`fastlane/metadata/android/<lang>/images/phoneScreenshots/` and
-`.../images/featureGraphic.png` (supply), and
-`fastlane/screenshots/<lang>/<device>-NN-name.png` (deliver tells the
-device by resolution). Nothing uploads them yet;
-in the consoles they are uploaded by hand from `store/`.
+Platform `listing` of `release.yml` uploads texts and pictures to both stores.
 
 ### Regenerating
 
 ```sh
-python tool/make_screenshots.py          # all 24 screenshots
-python tool/make_feature_graphic.py      # the two feature graphics
+python tool/make_screenshots.py            # every picture, into build/store-media/
+python tool/make_screenshots.py --publish  # onto the branch store-media
 ```
 
 `make_screenshots.py` needs Pillow, Node, Flutter and a checkout of the main
@@ -240,8 +235,8 @@ steps:
    sits, and writes `build/store-shots/raw/`. The iOS sets render with the
    iOS platform behaviour (centred titles, iOS back arrows). This folder is
    not part of `flutter test`, which runs `test/` only.
-3. Flattens every PNG to RGB, checks the size, and writes `store/screenshots/`
-   and the fastlane copies.
+3. Turns every picture into a JPEG, checks the size, draws the feature graphics
+   and lays everything out in `build/store-media/`. Look at it, then publish.
 
 The device sizes live in three places that must agree: `DEVICES` in
 `tool/shoot_phone_page.mjs`, `devices` in
@@ -303,7 +298,7 @@ The full argument is in [README.md, "App Store note (guideline
 - the network state: a hint with the settings path when local network
   access is refused (discovery restarts by itself once it is allowed), a
   neutral note on a network without a home address, a VPN hint, and
-  Mac-correct wording when the iPhone app runs on a Mac.
+  Mac-correct wording when the iPad app runs on a Mac.
 
 What the web view shows is not a website: it is the page served by the
 speaker on the user's own network. A reviewer may still ask for more native

@@ -4,18 +4,19 @@ Usage (from the repository root, with Pillow installed and Flutter on PATH):
 
     python tool/make_feature_graphic.py
 
-Draws the app icon (store/app-store-icon-1024.png), "ST Reborn" and a short
-tagline per language on a calm background in the icon's colours. Writes
-
-  * store/feature-graphic-<lang>.png for en-US and de-DE,
-  * fastlane/metadata/android/<lang>/images/featureGraphic.png (where
-    fastlane supply looks for it).
+Draws the app icon (store/app-store-icon-1024.png), "ST Reborn" and the
+store subtitle of each language (store/texts/) on a calm background in the
+icon's colours, into build/store-media/android/<lang>/images/, where
+make_screenshots.py lays out the other store pictures.
 
 The text is set in Roboto from the Flutter SDK (bin/cache/artifacts/
-material_fonts), the font the app's own screenshots use. No trademark of
+material_fonts), the font the app's own screenshots use, or in the PC's font
+for Japanese and Chinese. Pillow cannot join Arabic letters, so the Arabic
+graphic has no tagline. No trademark of
 Bose goes onto the graphic.
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -25,8 +26,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICON = os.path.join(ROOT, "store", "app-store-icon-1024.png")
-STORE = os.path.join(ROOT, "store")
-FASTLANE = os.path.join(ROOT, "fastlane", "metadata", "android")
+OUT = os.path.join(ROOT, "build", "store-media")
 
 W, H = 1024, 500
 
@@ -38,10 +38,10 @@ WHITE = (238, 242, 247)
 MUTED = (184, 196, 214)
 RED_TEXT = (236, 72, 60)
 
-# Short, no trademarks; the stores' subtitle texts say the same.
-TAGLINES = {
-    "en-US": "Remote for your STR speakers",
-    "de-DE": "Deine STR-Lautsprecher steuern",
+SCRIPT_FONTS = {
+    "japanese": "C:/Windows/Fonts/YuGothM.ttc",
+    "simplified": "C:/Windows/Fonts/msyh.ttc",
+    "traditional": "C:/Windows/Fonts/msjh.ttc",
 }
 
 
@@ -79,16 +79,17 @@ def rounded_icon(edge):
     return icon, mask
 
 
-def make(lang, fonts):
+def make(lang, tagline, font, fonts, dest):
     img = background()
     edge = 280
     gap = 56
     icon, mask = rounded_icon(edge)
     bold = ImageFont.truetype(os.path.join(fonts, "roboto-bold.ttf"), 100)
-    regular = ImageFont.truetype(os.path.join(fonts, "roboto-regular.ttf"), 34)
+    regular = ImageFont.truetype(
+        SCRIPT_FONTS.get(font) or os.path.join(fonts, "roboto-regular.ttf"), 34)
     measure = ImageDraw.Draw(img)
     text_w = max(measure.textlength("ST Reborn", font=bold),
-                 4 + measure.textlength(TAGLINES[lang], font=regular))
+                 4 + measure.textlength(tagline, font=regular))
     # Icon and text as one group, centred; Play crops nothing of a feature
     # graphic, but some surfaces lay a play button or gradient over the edges.
     group = edge + gap + text_w
@@ -106,24 +107,29 @@ def make(lang, fonts):
 
     d = ImageDraw.Draw(img)
     tx = ix + edge + gap
-    title_y = 160
+    title_y = 160 if tagline else 190
     d.text((tx, title_y), "ST ", font=bold, fill=WHITE)
     d.text((tx + d.textlength("ST ", font=bold), title_y), "Reborn",
            font=bold, fill=RED_TEXT)
-    d.text((tx + 4, title_y + 128), TAGLINES[lang], font=regular, fill=MUTED)
+    d.text((tx + 4, title_y + 128), tagline, font=regular, fill=MUTED)
 
-    out = os.path.join(STORE, "feature-graphic-%s.png" % lang)
-    img.save(out, optimize=True)
-    dest = os.path.join(FASTLANE, lang, "images")
     os.makedirs(dest, exist_ok=True)
-    shutil.copyfile(out, os.path.join(dest, "featureGraphic.png"))
-    print("wrote", os.path.relpath(out, ROOT))
+    img.save(os.path.join(dest, "featureGraphic.png"), optimize=True)
 
 
-def main():
+def main(out=OUT):
     fonts = flutter_fonts()
-    for lang in TAGLINES:
-        make(lang, fonts)
+    with open(os.path.join(ROOT, "store", "languages.json"), encoding="utf-8") as f:
+        languages = json.load(f)
+    for lang in languages:
+        with open(os.path.join(ROOT, "store", "texts", lang["app"] + ".txt"),
+                  encoding="utf-8") as f:
+            tagline = f.read().split("[subtitle]\n")[1].split("\n")[0]
+        if lang["font"] == "arabic":
+            tagline = ""
+        make(lang["play"], tagline, lang["font"], fonts,
+             os.path.join(out, "android", lang["play"], "images"))
+    print("wrote %d feature graphics" % len(languages))
 
 
 if __name__ == "__main__":

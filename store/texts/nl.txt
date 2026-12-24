@@ -1,0 +1,33 @@
+[short]
+Vindt je STR-speakers in je thuisnetwerk en opent hun afstandsbediening.
+[subtitle]
+Bedien je STR-speakers
+[keywords]
+STR,speaker,afstandsbediening,internetradio,radio,presets,wifi,thuisnetwerk,multiroom,muziek
+[promo]
+Stel je speakers eerst in met de gratis ST Reborn-app voor Windows, Mac of Linux. Daarna vindt deze app ze in je thuisnetwerk en opent hun afstandsbediening.
+[description]
+ST Reborn vindt de speakers in je thuisnetwerk waarop STR draait en opent hun afstandsbediening met één tik.
+
+Stel je speakers eerst in met de gratis ST Reborn-app voor Windows, Mac of Linux. Je vindt die op st-reborn.de. De app zet STR één keer op elke speaker. Daarna heb je op je telefoon of tablet alleen nog deze app nodig.
+
+De app werkt met Bose SoundTouch-speakers waarop de gratis STR-software draait.
+
+Wat de app doet
+• Hij zoekt je speakers op meerdere manieren tegelijk: via de aankondigingen van speakers in het netwerk, via de lijst die elke speaker van de andere bijhoudt en via een korte controle van elk adres in je wifi.
+• Hij onthoudt de speakers die hij heeft gezien en opent de laatst gebruikte.
+• Hij opent de eigen bedieningspagina van de speaker: afspelen en pauzeren, volume, de presettoetsen, zenders zoeken, je eigen muziek en groepen.
+• Wordt een speaker niet gevonden, dan voeg je hem toe met zijn adres.
+
+Wat je nodig hebt
+• Speakers waarop STR al draait. Zonder STR vindt de app niets dat hij kan bedienen. Ziet hij speakers zonder STR, dan meldt hij dat en verwijst hij je naar de desktop-app.
+• Je telefoon of tablet in hetzelfde thuisnetwerk als de speakers. De app vindt ze alleen daar, niet via internet of het mobiele netwerk.
+[apple]• Toegang tot het lokale netwerk. Sta die toe wanneer de app erom vraagt.
+
+Privacy
+Geen account, geen reclame, geen tracking, geen analyse. De app praat met de speakers in je netwerk. Zoek je een zender, dan gaan de zoekwoorden naar de openbare lijst radio-browser.info, en sommige logo's en hoezen worden van internet geladen. Links naar websites, zoals st-reborn.de, openen in je browser.
+
+Over dit project
+Ik bouw STR in mijn vrije tijd, zodat deze speakers blijven werken nu hun clouddienst is gestopt. ST Reborn is gratis en open source (Apache License 2.0).
+
+"SoundTouch" en "Bose" zijn geregistreerde handelsmerken van Bose Corporation. ST Reborn is een onofficieel communityproject. Het is niet verbonden met Bose en wordt niet door Bose ondersteund of goedgekeurd. De app wordt geleverd zoals hij is, gebruik is op eigen risico.
