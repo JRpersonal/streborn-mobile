@@ -284,8 +284,10 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: fastlane android listing
 
+      # Also when the Play step failed: the two stores do not depend on each
+      # other, and the run still ends red.
       - name: App Store listing
-        if: env.HAS_ASC == 'true'
+        if: ${{ !cancelled() && env.HAS_ASC == 'true' }}
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}

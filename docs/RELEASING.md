@@ -209,8 +209,10 @@ In the workflow the certificate goes into a throwaway keychain (`setup_ci`),
 the Runner target alone switches to manual signing for the release build (the
 plugin frameworks stay unsigned), `flutter build ipa` exports with the
 profile, and `upload_to_testflight` sends the IPA without waiting for Apple's
-processing (10 to 30 minutes). Platform `listing` also uploads the texts in
-`fastlane/metadata/ios/` (`fastlane ios listing`, no binary, no review).
+processing (10 to 30 minutes). Platform `listing` also uploads the texts and
+screenshots in
+`fastlane/metadata/ios/` and `fastlane/screenshots/` (`fastlane ios listing`,
+no binary, no review).
 
 ## Icons
 

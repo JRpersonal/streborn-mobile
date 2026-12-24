@@ -5,7 +5,7 @@
 #   fastlane android internal   AAB -> Play internal testing
 #   fastlane android listing    texts, icon, graphic, screenshots -> Play
 #   fastlane ios beta           signed IPA -> TestFlight
-#   fastlane ios listing        texts -> App Store Connect
+#   fastlane ios listing        texts, screenshots -> App Store Connect
 
 PACKAGE = "de.streborn.app"
 
@@ -108,14 +108,16 @@ platform :ios do
     )
   end
 
-  desc "Upload the App Store texts from fastlane/metadata/ios (no binary, no review)"
+  desc "Upload the App Store texts and screenshots (no binary, no review)"
   lane :listing do
     upload_to_app_store(
       api_key: asc_key,
       app_identifier: PACKAGE,
       metadata_path: File.join(ROOT, "fastlane/metadata/ios"),
       skip_binary_upload: true,
-      skip_screenshots: true,
+      screenshots_path: File.join(ROOT, "fastlane/screenshots"),
+      # Replace, so a second run does not add every picture again.
+      overwrite_screenshots: true,
       submit_for_review: false,
       force: true,
       precheck_include_in_app_purchases: false,
