@@ -51,6 +51,12 @@ name is "ST Reborn".
   update STR with the desktop app. It never blocks the page and can be
   closed. Versions compare by number only, so `v1.16.1-54-gabc1234` counts as
   1.16.1 and `v1.17.0-dirty` as 1.17.0.
+- **Volume keys**: while a speaker's page is open, the phone's volume keys
+  move the speaker's volume through the page's own stepper (a group or stereo
+  pair moves together) and the new level shows for a moment. Android catches
+  the keys in `MainActivity`; iOS has no event for them, so `VolumeKeys` in
+  `AppDelegate.swift` watches the output volume and puts it back. Anywhere
+  else, and in the background, the keys belong to the phone.
 - **Last speaker**: the app remembers the speaker opened last and, on the
   next start, opens it directly if it answers within a few seconds.
 - **First-run guide**: someone who installs the app before any speaker runs

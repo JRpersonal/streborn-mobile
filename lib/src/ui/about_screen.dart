@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../app_version.dart';
 
 /// The legal notice. Its trademark and "unofficial" lines are required in
 /// every STR client (README, website footer, app About); do not remove them.
@@ -9,6 +10,10 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   static final websiteUrl = Uri.parse('https://st-reborn.de');
+
+  /// The bug form for this app (.github/ISSUE_TEMPLATE in the STR repo).
+  static final feedbackUrl = Uri.parse(
+      'https://github.com/JRpersonal/streborn/issues/new?template=mobile-beta-bug.yml&appversion=$appVersion');
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +28,22 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          para(l.appTitle, t.headlineSmall),
+          para('${l.appTitle} $appVersion', t.headlineSmall),
           para(l.aboutWhat),
           para(l.aboutTrademark),
           para(l.aboutUnofficial),
           para(l.aboutAsIs),
           para(l.aboutPrivacy),
           para(l.aboutCopyright, t.bodySmall),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.feedback_outlined),
+              label: Text(l.aboutFeedback),
+              onPressed: () =>
+                  launchUrl(feedbackUrl, mode: LaunchMode.externalApplication),
+            ),
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:streborn_mobile/l10n/app_localizations.dart';
 import 'package:streborn_mobile/src/app_version.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
+import 'package:streborn_mobile/src/platform/device_platform.dart';
 import 'package:streborn_mobile/src/ui/page_bridge.dart';
 import 'package:streborn_mobile/src/ui/speaker_screen.dart';
 import 'package:webview_flutter/webview_flutter.dart' show WebViewWidget;
@@ -33,6 +34,7 @@ void main() {
       ThemeMode themeMode = ThemeMode.light,
       Speaker? speaker,
       Locale? locale,
+      DevicePlatform? device,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -51,6 +53,7 @@ void main() {
                 Speaker(host: '192.0.2.10', port: 8888, name: 'Kitchen'),
             onSwitched: onSwitched,
             shareFile: shareFile ?? (_, _) async => true,
+            platform: device,
           ),
         ),
       );
@@ -79,6 +82,49 @@ void main() {
         lessThan(c.calls.indexOf('loadRequest')),
       );
       expect(c.loaded, 'http://192.0.2.10:8888/');
+    });
+
+    testWidgets('the volume keys step the speaker and show the level', (
+      tester,
+    ) async {
+      final device = StaticDevicePlatform();
+      await pumpScreen(tester, device: device);
+      expect(device.volumeKeysCaptured, isTrue);
+      final c = platform.controller!;
+      device.pressVolumeKey(1);
+      await settle(tester);
+      expect(c.scripts.last, contains('stepVol(1)'));
+      expect(find.byKey(const ValueKey('volume-level')), findsOneWidget);
+      expect(find.text('23'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byKey(const ValueKey('volume-level')), findsNothing);
+
+      // The page does not know the level yet: nothing to show.
+      c.scriptResult = -1;
+      device.pressVolumeKey(-1);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('volume-level')), findsNothing);
+
+      // Hidden, the keys belong to the phone again.
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await settle(tester);
+      expect(device.volumeKeysCaptured, isFalse);
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await settle(tester);
+      expect(device.volumeKeysCaptured, isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(device.volumeKeysCaptured, isFalse);
     });
 
     testWidgets('still loads the page when the platform cannot set it', (
@@ -450,6 +496,14 @@ class _FakeController extends PlatformWebViewController {
   @override
   Future<void> loadHtmlString(String html, {String? baseUrl}) async {
     calls.add('loadHtmlString');
+  }
+
+  Object scriptResult = 23;
+
+  @override
+  Future<Object> runJavaScriptReturningResult(String javaScript) async {
+    scripts.add(javaScript);
+    return scriptResult;
   }
 
   @override

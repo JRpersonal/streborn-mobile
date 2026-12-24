@@ -106,7 +106,8 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     unawaited(_c.rememberChosen(s));
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => SpeakerScreen(speaker: s, onSwitched: _switchedTo),
+      builder: (_) => SpeakerScreen(
+          speaker: s, onSwitched: _switchedTo, platform: _c.platform),
     ));
     _onSpeaker = false;
     if (mounted) unawaited(_c.start());
@@ -284,7 +285,7 @@ class _EmptyState extends StatelessWidget {
     } else if (controller.scanning) {
       status = l.scanning;
     } else {
-      status = l.emptyHint(device);
+      status = '${l.emptyHint(device)}\n\n${l.guestNetworkHint}';
     }
     // A ListView, not a Column, so pull to refresh works on an empty list.
     return ListView(
@@ -386,9 +387,20 @@ class _FirstRunGuide extends StatelessWidget {
     final t = theme.textTheme;
     final stock = controller.stockSpeakers;
     final device = deviceArg(controller.platform.kind);
+    // The wrong Wi-Fi (or a guest network) looks exactly like a home without
+    // STR, so that check comes first. Not when a stock speaker answered (the
+    // network is right then), nor without any home network (said below).
+    final wifiHintOnTop = stock.isEmpty && !controller.noLanAddress;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
+      padding: EdgeInsets.fromLTRB(24, wifiHintOnTop ? 16 : 48, 24, 96),
       children: [
+        if (wifiHintOnTop) ...[
+          _HintCard(
+            icon: Icons.wifi_find_outlined,
+            text: '${l.guideAlreadySetUp(device)}\n\n${l.guestNetworkHint}',
+          ),
+          const SizedBox(height: 24),
+        ],
         Icon(Icons.computer_outlined,
             size: 64, color: theme.colorScheme.primary),
         const SizedBox(height: 16),
@@ -440,9 +452,11 @@ class _FirstRunGuide extends StatelessWidget {
           label: Text(l.refresh),
           onPressed: onSearchAgain,
         ),
-        const SizedBox(height: 24),
-        Text(l.guideAlreadySetUp(device),
-            style: t.bodySmall, textAlign: TextAlign.center),
+        if (!wifiHintOnTop) ...[
+          const SizedBox(height: 24),
+          Text(l.guideAlreadySetUp(device),
+              style: t.bodySmall, textAlign: TextAlign.center),
+        ],
       ],
     );
   }

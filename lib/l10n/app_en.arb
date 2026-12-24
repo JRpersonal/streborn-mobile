@@ -12,6 +12,7 @@
   "@emptyHint": {
     "placeholders": { "device": { "type": "String" } }
   },
+  "guestNetworkHint": "A guest network does not work: it is usually kept apart from your home network.",
   "noLanAddress": "{device, select, mac{This Mac is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this Mac is connected to.} other{This phone is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this phone is connected to.}}",
   "@noLanAddress": {
     "placeholders": { "device": { "type": "String" } }
@@ -69,6 +70,7 @@
   "aboutAsIs": "Provided as-is, without warranty of any kind. You use it at your own risk.",
   "aboutPrivacy": "The app talks only to speakers on your local network. No analytics, no tracking, no ads.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
+  "aboutFeedback": "Report a problem",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Open-source licenses",
   "fileCopied": "The share menu did not open, so the file's content was copied to the clipboard. Paste it into your message.",

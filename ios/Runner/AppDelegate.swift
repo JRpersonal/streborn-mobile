@@ -1,4 +1,6 @@
+import AVFoundation
 import Flutter
+import MediaPlayer
 import Network
 import UIKit
 
@@ -27,9 +29,14 @@ final class StrPlatform: NSObject, FlutterPlugin {
   private var browser: NWBrowser?
   private var stopTimer: Timer?
   private var lastState: String?
+  private let volumeKeys = VolumeKeys()
 
   init(channel: FlutterMethodChannel) {
     self.channel = channel
+    super.init()
+    volumeKeys.onStep = { [weak self] delta in
+      self?.channel.invokeMethod("volumeKey", arguments: delta)
+    }
   }
 
   static func register(with registrar: FlutterPluginRegistrar) {
@@ -54,6 +61,13 @@ final class StrPlatform: NSObject, FlutterPlugin {
       result(nil)
     case "stopLocalNetworkCheck":
       stopCheck()
+      result(nil)
+    case "captureVolumeKeys":
+      if call.arguments as? Bool == true {
+        volumeKeys.start()
+      } else {
+        volumeKeys.stop()
+      }
       result(nil)
     default:
       result(FlutterMethodNotImplemented)
@@ -110,5 +124,84 @@ final class StrPlatform: NSObject, FlutterPlugin {
     stopTimer = nil
     browser?.cancel()
     browser = nil
+  }
+}
+
+/// The iPhone's volume buttons as speaker volume steps, while a speaker's
+/// page is on screen. iOS has no event for these buttons, so this watches
+/// the output volume, reports each change as one step and puts the volume
+/// back. An MPVolumeView in the window keeps the system's volume overlay
+/// away and is the only way to set the volume. [stop] leaves the iPhone at
+/// the volume it had before.
+final class VolumeKeys {
+  var onStep: ((Int) -> Void)?
+
+  private var observation: NSKeyValueObservation?
+  private var volumeView: MPVolumeView?
+  private var original: Float = 0
+  private var baseline: Float = 0
+
+  func start() {
+    // On a Mac the volume keys belong to the Mac.
+    guard observation == nil, !ProcessInfo.processInfo.isiOSAppOnMac,
+      let window = Self.keyWindow()
+    else { return }
+    let session = AVAudioSession.sharedInstance()
+    do {
+      // Ambient and mixing: music playing on the iPhone goes on.
+      try session.setCategory(.ambient, options: [.mixWithOthers])
+      try session.setActive(true)
+    } catch {
+      return
+    }
+    let view = MPVolumeView(frame: CGRect(x: -2000, y: -2000, width: 100, height: 40))
+    view.alpha = 0.01
+    view.isAccessibilityElement = false
+    view.accessibilityElementsHidden = true
+    window.addSubview(view)
+    volumeView = view
+    original = session.outputVolume
+    // At the very ends a press changes nothing and so could not be seen.
+    baseline = min(max(original, 0.1), 0.9)
+    observation = session.observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+      guard let value = change.newValue else { return }
+      DispatchQueue.main.async { self?.changed(to: value) }
+    }
+    if baseline != original { set(baseline) }
+  }
+
+  func stop() {
+    guard observation != nil else { return }
+    observation?.invalidate()
+    observation = nil
+    if baseline != original { set(original) }
+    let view = volumeView
+    volumeView = nil
+    // The view must outlive the last volume change, or its overlay shows.
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+      view?.removeFromSuperview()
+    }
+    try? AVAudioSession.sharedInstance().setActive(
+      false, options: [.notifyOthersOnDeactivation])
+  }
+
+  private func changed(to value: Float) {
+    guard observation != nil, abs(value - baseline) > 0.01 else { return }
+    // The way from the original volume to the baseline is not a press.
+    onStep?(value > baseline ? 1 : -1)
+    set(baseline)
+  }
+
+  private func set(_ value: Float) {
+    let slider = volumeView?.subviews.compactMap { $0 as? UISlider }.first
+    // The slider follows only once the view is laid out.
+    DispatchQueue.main.async { slider?.value = value }
+  }
+
+  private static func keyWindow() -> UIWindow? {
+    UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap { $0.windows }
+      .first { $0.isKeyWindow }
   }
 }
