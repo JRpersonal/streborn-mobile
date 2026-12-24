@@ -3,8 +3,10 @@
 # key: every credential arrives through the environment.
 #
 #   fastlane android internal   AAB -> Play internal testing
+#   fastlane android testers    a build on internal testing -> closed test
 #   fastlane android listing    texts, icon, graphic, screenshots -> Play
 #   fastlane ios beta           signed IPA -> TestFlight
+#   fastlane ios testers        a TestFlight build -> public beta group
 #   fastlane ios listing        texts, screenshots -> App Store Connect
 
 PACKAGE = "de.streborn.app"
@@ -30,6 +32,25 @@ platform :android do
       # A Play app that was never published accepts only draft releases;
       # once it is out, the workflow passes "completed".
       release_status: ENV.fetch("STR_PLAY_RELEASE_STATUS", "draft"),
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Hand a build from internal testing to everybody in the closed test"
+  lane :testers do
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
+      version_code: need("STR_BUILD_NUMBER").to_i,
+      track: "internal",
+      # "alpha" is the API's name of the default closed test.
+      track_promote_to: "alpha",
+      track_promote_release_status: "completed",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
       skip_upload_metadata: true,
       skip_upload_changelogs: true,
       skip_upload_images: true,
@@ -105,6 +126,26 @@ platform :ios do
       ipa: ipa,
       # Processing at Apple takes 10 to 30 minutes; the run does not wait.
       skip_waiting_for_build_processing: true,
+    )
+  end
+
+  desc "Hand a TestFlight build to the public beta group"
+  lane :testers do
+    # Waits until Apple has processed the build. The first build of a version
+    # goes through Apple's beta review, later ones mostly pass at once.
+    upload_to_testflight(
+      api_key: asc_key,
+      app_identifier: PACKAGE,
+      app_platform: "ios",
+      distribute_only: true,
+      app_version: need("STR_APP_VERSION"),
+      build_number: need("STR_BUILD_NUMBER"),
+      distribute_external: true,
+      groups: ["Public Beta"],
+      # Taking back a build Apple is looking at would start the wait again.
+      reject_build_waiting_for_review: false,
+      notify_external_testers: true,
+      changelog: "Bug fixes and small improvements.",
     )
   end
 

@@ -3,7 +3,10 @@ name: Release
 # Store uploads, started by hand (Actions > Release > Run workflow):
 #   android   signed AAB to the Play internal testing track
 #   ios       signed IPA to TestFlight
+#   testers   hand an uploaded build (build_number) to the beta testers
 #   listing   store texts (both stores), Play graphics and screenshots
+# Every uploaded build goes on to all beta testers by itself (Play closed
+# test, TestFlight group "Public Beta"); the public stores stay by hand.
 # One build number serves both stores; it has to grow with every upload.
 # Secrets and the one-time setup: docs/RELEASING.md. A job whose secrets are
 # missing stops with a message naming them instead of failing half-way.
@@ -14,15 +17,15 @@ on:
       platform:
         description: What to upload
         type: choice
-        options: [both, android, ios, listing]
+        options: [both, android, ios, testers, listing]
         default: both
       play_status:
         description: Play release status (draft until the app was published once)
         type: choice
         options: [draft, completed]
-        default: draft
+        default: completed
       build_number:
-        description: Build number (empty = run number + 100)
+        description: Build number (empty = run number + 100; required for testers)
         type: string
         required: false
 
@@ -257,6 +260,56 @@ jobs:
           name: st-reborn-${{ env.STR_BUILD_NUMBER }}.ipa
           path: build/ios/ipa/*.ipa
           if-no-files-found: error
+
+  testers:
+    name: Hand the build to the beta testers
+    needs: [android, ios]
+    # Each store on its own: a failed upload to one must not hold back the
+    # other, and "testers" uploads nothing.
+    if: >-
+      !cancelled() && inputs.platform != 'listing' &&
+      (needs.android.result == 'success' || needs.ios.result == 'success' || inputs.platform == 'testers') &&
+      (inputs.play_status == 'completed' || inputs.platform == 'testers')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Build number
+        run: |
+          if [ -z "$BUILD_NUMBER_INPUT" ] && [ "$PLATFORM" = testers ]; then
+            echo "::error::Platform testers needs the build number of an uploaded build"
+            exit 1
+          fi
+          echo "STR_BUILD_NUMBER=${BUILD_NUMBER_INPUT:-$((GITHUB_RUN_NUMBER + 100))}" >> "$GITHUB_ENV"
+        env:
+          PLATFORM: ${{ inputs.platform }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: '3.3'
+
+      - name: Install fastlane
+        run: gem install fastlane -v "$FASTLANE_VERSION" --no-document
+
+      - name: Android to the closed test
+        if: inputs.platform == 'testers' || needs.android.result == 'success'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: fastlane android testers
+
+      - name: iPhone to the public beta group
+        if: ${{ !cancelled() && (inputs.platform == 'testers' || needs.ios.result == 'success') }}
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: |
+          STR_APP_VERSION=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          export STR_APP_VERSION
+          fastlane ios testers
 
   listing:
     name: Store listings (texts, Play graphics)
