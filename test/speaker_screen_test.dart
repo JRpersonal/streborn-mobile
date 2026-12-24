@@ -292,6 +292,97 @@ void main() {
       expect(nav.canPop(), isFalse);
     });
 
+    group('Back asks the page first', () {
+      /// The screen on top of a first route, as the speaker list opens it.
+      Future<NavigatorState> pumpPushed(WidgetTester tester) async {
+        await pumpScreen(tester);
+        final nav = tester.state<NavigatorState>(find.byType(Navigator));
+        unawaited(nav.push(MaterialPageRoute<void>(
+            builder: (_) => SpeakerScreen(
+                speaker:
+                    Speaker(host: '192.0.2.11', port: 8888, name: 'Hall')))));
+        await settle(tester);
+        expect(nav.canPop(), isTrue);
+        return nav;
+      }
+
+      testWidgets('and stays while the page has a step to undo', (
+        tester,
+      ) async {
+        final nav = await pumpPushed(tester);
+        final c = platform.controller!;
+        for (final yes in <Object>[1, true, 'true']) {
+          c.onPageBack = () async => yes;
+          await tester.binding.handlePopRoute();
+          await settle(tester);
+          expect(nav.canPop(), isTrue, reason: '$yes');
+        }
+        c.onPageBack = () async => 0;
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(nav.canPop(), isFalse);
+        expect(c.pageBacks, 4);
+      });
+
+      testWidgets('and leaves when asking fails', (tester) async {
+        final nav = await pumpPushed(tester);
+        platform.controller!.onPageBack = () async => throw StateError('js');
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(nav.canPop(), isFalse);
+      });
+
+      testWidgets('and leaves after a second when the page hangs, once', (
+        tester,
+      ) async {
+        final nav = await pumpPushed(tester);
+        final c = platform.controller!;
+        c.onPageBack = () => Completer<Object>().future;
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.binding.handlePopRoute();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(nav.canPop(), isTrue);
+        expect(c.pageBacks, 1);
+        await tester.pump(const Duration(milliseconds: 200));
+        await settle(tester);
+        await settle(tester);
+        expect(nav.canPop(), isFalse);
+        expect(find.byType(SpeakerScreen), findsOneWidget);
+      });
+
+      testWidgets('but not a page that did not load', (tester) async {
+        final nav = await pumpPushed(tester);
+        final c = platform.controller!;
+        platform.delegate!.failed!(const WebResourceError(
+            errorCode: -2, description: 'offline', isForMainFrame: true));
+        await tester.pump();
+        await tester.binding.handlePopRoute();
+        await settle(tester);
+        expect(c.pageBacks, 0);
+        expect(nav.canPop(), isFalse);
+      });
+
+      testWidgets('while the arrow leaves at once, and only one screen', (
+        tester,
+      ) async {
+        final nav = await pumpPushed(tester);
+        final c = platform.controller!;
+        final answer = Completer<Object>();
+        c.onPageBack = () => answer.future;
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        await tester.tap(find.byIcon(Icons.arrow_back).last);
+        await tester.pump();
+        answer.complete(0);
+        await settle(tester);
+        await settle(tester);
+        expect(c.pageBacks, 1);
+        expect(nav.canPop(), isFalse);
+        expect(find.byType(SpeakerScreen), findsOneWidget);
+      });
+    });
+
     testWidgets('Back goes to the speaker shown before', (tester) async {
       await pumpScreen(tester,
           onSwitched: (u) async => Speaker(host: u.host, port: u.port));
@@ -540,9 +631,14 @@ class _FakeController extends PlatformWebViewController {
 
   Object scriptResult = 23;
 
+  /// Answers [pageBackScript]; an old page has no strBack.
+  Future<Object> Function() onPageBack = () async => 0;
+  int get pageBacks => scripts.where((s) => s == pageBackScript).length;
+
   @override
   Future<Object> runJavaScriptReturningResult(String javaScript) async {
     scripts.add(javaScript);
+    if (javaScript == pageBackScript) return onPageBack();
     return scriptResult;
   }
 

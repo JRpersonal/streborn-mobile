@@ -31,7 +31,9 @@ name is "ST Reborn".
   "Add speaker" takes an address by hand; About carries the legal notice and
   the open-source licences.
 - **Speaker screen**: the agent's phone page in a web view, with a back
-  button to switch speakers and a reload button. Links to other speakers
+  button to switch speakers and a reload button. The phone's own Back key
+  first undoes the innermost step on the page (`window.strBack()`: an open
+  menu or editor, a library folder, a tab). Links to other speakers
   (the phone page has its own speaker switcher) stay in the app; anything on
   the internet opens in the system browser. The web view's user agent ends
   with `STRebornApp/<version>`, so the phone page knows it runs inside the

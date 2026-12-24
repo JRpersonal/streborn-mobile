@@ -107,6 +107,11 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   /// blank pages and reloads from every time the app was in the background.
   final _trail = <Uri>[];
 
+  /// How long Back waits for the page. A page that hangs must not hold the
+  /// user on this screen.
+  static const _pageBackTimeout = Duration(seconds: 1);
+  bool _askingPage = false;
+
   static const _retryEvery = Duration(seconds: 5);
   Timer? _retryTimer;
   bool _retrying = false;
@@ -478,7 +483,27 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     }
   }
 
+  /// The system Back: the page undoes its innermost step first. With none
+  /// left it goes to the speaker shown before, then to the speaker list.
   Future<void> _back() async {
+    if (_askingPage) return;
+    if (!_blanked && !_failed) {
+      _askingPage = true;
+      var handled = false;
+      try {
+        handled = parsePageBack(await _web
+            .runJavaScriptReturningResult(pageBackScript)
+            .timeout(_pageBackTimeout));
+      } catch (_) {
+        // No answer: leave as before.
+      } finally {
+        _askingPage = false;
+      }
+      // Meanwhile the arrow may have left this screen, or a dialog opened.
+      if (handled || !mounted || ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+    }
     if (_trail.isEmpty) {
       Navigator.of(context).pop();
       return;

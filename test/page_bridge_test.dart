@@ -80,6 +80,21 @@ void main() {
     });
   });
 
+  group('page Back', () {
+    test('reads every form a platform answers in', () {
+      for (final yes in <Object>[true, 1, 1.0, '1', '1.0', 'true', '"true"']) {
+        expect(parsePageBack(yes), isTrue, reason: '$yes');
+      }
+      for (final no in <Object?>[false, 0, 0.0, '0', 'false', '', 'null', null, '<null>', 23]) {
+        expect(parsePageBack(no), isFalse, reason: '$no');
+      }
+    });
+    test('asks strBack, and copes with a page that has none', () {
+      expect(pageBackScript, contains("typeof window.strBack === 'function'"));
+      expect(pageBackScript, contains('catch'));
+    });
+  });
+
   test('the page script hides the donation card and posts to the channel', () {
     final js = pageScript();
     expect(js, contains('$pageBridgeChannel.postMessage'));
