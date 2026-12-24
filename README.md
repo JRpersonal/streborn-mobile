@@ -53,6 +53,12 @@ name is "ST Reborn".
   update STR with the desktop app. It never blocks the page and can be
   closed. Versions compare by number only, so `v1.16.1-54-gabc1234` counts as
   1.16.1 and `v1.17.0-dirty` as 1.17.0.
+- **On a TV** (Google TV, Android TV, projectors, Fire TV with Fire OS): the
+  same app, started from the TV's home screen. The remote's arrows move a blue
+  frame over the speaker's page (`lib/src/ui/remote_nav.dart`, a script the app
+  adds to the page), OK presses. The app opens its own dialog for a text field
+  or a drop-down. `--dart-define=STR_TV=true` turns this on for a phone, to try
+  it without a TV. Fire TV sticks with Vega OS cannot run Android apps.
 - **Volume keys**: while a speaker's page is open, the phone's volume keys
   move the speaker's volume through the page's own stepper (a group or stereo
   pair moves together) and the new level shows for a moment. Android catches

@@ -130,6 +130,53 @@ void main() {
       expect(device.volumeKeysCaptured, isFalse);
     });
 
+    testWidgets('on a TV the remote steers the page', (tester) async {
+      await pumpScreen(tester, device: StaticDevicePlatform(DeviceKind.tv));
+      final c = platform.controller!;
+      platform.delegate!.finished!('http://192.0.2.10:8888/');
+      await settle(tester);
+      expect(find.byType(AppBar), findsNothing);
+      c.scriptResult = '"{\\"r\\":\\"done\\"}"';
+      for (final (key, name) in [
+        (LogicalKeyboardKey.arrowDown, 'down'),
+        (LogicalKeyboardKey.select, 'ok'),
+        (LogicalKeyboardKey.mediaPlayPause, 'playPause'),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await settle(tester);
+        expect(c.scripts.last, contains("key('$name')"));
+      }
+
+      // OK on a text field: the app asks, the page gets the text.
+      c.scriptResult = '{"r":"text","label":"Find stations","value":"wd"}';
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await settle(tester);
+      expect(find.text('Find stations'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'wdr "2"');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+      expect(c.scripts.last, contains(r'text("wdr \"2\"")'));
+
+      // OK on a drop-down: the app shows the choices.
+      c.scriptResult =
+          '{"r":"choice","label":"Sort","index":1,"options":["A","B"]}';
+      await tester.sendKeyEvent(LogicalKeyboardKey.select);
+      await settle(tester);
+      await tester.tap(find.text('A'));
+      await settle(tester);
+      expect(c.scripts, contains(contains('choose(0)')));
+    });
+
+    testWidgets('on a phone the arrows are left to the page', (tester) async {
+      await pumpScreen(tester, device: StaticDevicePlatform());
+      final c = platform.controller!;
+      platform.delegate!.finished!('http://192.0.2.10:8888/');
+      await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await settle(tester);
+      expect(c.scripts.where((s) => s.contains('__strRemote')), isEmpty);
+    });
+
     testWidgets('still loads the page when the platform cannot set it', (
       tester,
     ) async {

@@ -8,12 +8,12 @@
   "searching": "Looking for speakers…",
   "scanning": "Checking every address on this network…",
   "emptyTitle": "No speakers found yet",
-  "emptyHint": "{device, select, mac{Make sure this Mac is on the same network as your speakers and that STR runs on them. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Make sure this iPhone is on the same Wi-Fi as your speakers and that STR runs on them. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them.}}",
+  "emptyHint": "{device, select, tv{Make sure this TV is on the same home network as your speakers and that STR runs on them.} mac{Make sure this Mac is on the same network as your speakers and that STR runs on them. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Make sure this iPhone is on the same Wi-Fi as your speakers and that STR runs on them. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Make sure this phone is on the same Wi-Fi as your speakers and that STR runs on them.}}",
   "@emptyHint": {
     "placeholders": { "device": { "type": "String" } }
   },
   "guestNetworkHint": "A guest network does not work: it is usually kept apart from your home network.",
-  "noLanAddress": "{device, select, mac{This Mac is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this Mac is connected to.} other{This phone is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this phone is connected to.}}",
+  "noLanAddress": "{device, select, tv{This TV is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this TV is connected to.} mac{This Mac is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this Mac is connected to.} other{This phone is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this phone is connected to.}}",
   "@noLanAddress": {
     "placeholders": { "device": { "type": "String" } }
   },
@@ -31,7 +31,7 @@
   "@guideDownloadUrl": {
     "description": "The website's download section in the app's language. Not shown, opened in the browser."
   },
-  "guideAlreadySetUp": "{device, select, mac{Already set up? Make sure this Mac is on the same network as your speakers. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Already set up? Make sure this iPhone is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Already set up? Make sure this phone is on the same Wi-Fi as your speakers.}}",
+  "guideAlreadySetUp": "{device, select, tv{Already set up? Make sure this TV is on the same home network as your speakers.} mac{Already set up? Make sure this Mac is on the same network as your speakers. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Already set up? Make sure this iPhone is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} other{Already set up? Make sure this phone is on the same Wi-Fi as your speakers.}}",
   "@guideAlreadySetUp": {
     "placeholders": { "device": { "type": "String" } }
   },

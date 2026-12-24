@@ -1,5 +1,8 @@
 package de.streborn.app
 
+import android.app.UiModeManager
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -8,7 +11,8 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * The Android side of the app's platform channel
  * (lib/src/platform/device_platform.dart): while a speaker's page is on
- * screen, the volume keys control the speaker instead of the phone.
+ * screen, the volume keys control the speaker instead of the phone. It also
+ * tells whether this is a TV, where a remote's arrows steer the app.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -21,14 +25,26 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger, "de.streborn.app/platform"
         ).also {
             it.setMethodCallHandler { call, result ->
-                if (call.method == "captureVolumeKeys") {
-                    captureVolume = call.arguments == true
-                    result.success(null)
-                } else {
-                    result.notImplemented()
+                when (call.method) {
+                    "captureVolumeKeys" -> {
+                        captureVolume = call.arguments == true
+                        result.success(null)
+                    }
+                    "isTv" -> result.success(isTv())
+                    else -> result.notImplemented()
                 }
             }
         }
+    }
+
+    /** Some projectors run a TV system without saying "television". */
+    private fun isTv(): Boolean {
+        val mode = getSystemService(UiModeManager::class.java)?.currentModeType
+        return mode == Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN) &&
+            !packageManager.hasSystemFeature("android.hardware.faketouch.multitouch.distinct") &&
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_PC)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

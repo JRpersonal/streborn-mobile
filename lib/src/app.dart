@@ -7,6 +7,7 @@ import 'discovery/prober.dart';
 import 'discovery/registry.dart';
 import 'discovery/speaker_store.dart';
 import 'platform/device_platform.dart';
+import 'ui/remote_focus_ring.dart';
 import 'ui/speaker_list_screen.dart';
 
 /// Brand accent of the phone page (its light-theme coral), as the seed for
@@ -70,6 +71,9 @@ class _StRebornAppState extends State<StRebornApp> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: widget.services.controller.platform.kind == DeviceKind.tv
+          ? (_, child) => RemoteFocusRing(child: child!)
+          : null,
       home: SpeakerListScreen(controller: widget.services.controller),
     );
   }

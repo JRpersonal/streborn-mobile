@@ -11,10 +11,16 @@ enum DeviceKind {
   /// An iPhone (or an iPad running the iPhone app).
   iphone,
 
+  /// An Android TV (Google TV, a projector, a Fire TV): no touch screen, the
+  /// remote's arrows and OK steer the app.
+  tv,
+
   /// The iPhone app on an Apple-silicon Mac ("Designed for iPhone"). The
   /// settings live in System Settings, and the Mac may be wired, so hints
   /// say "this Mac" and "network", never "Wi-Fi".
-  mac,
+  mac;
+
+  bool get isApple => this == iphone || this == mac;
 }
 
 /// Whether the OS lets the app use the local network (iOS 14+ and macOS
@@ -50,8 +56,8 @@ abstract class DevicePlatform {
 
 /// [DevicePlatform] over the app's own method channel
 /// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`, and Android's
-/// `MainActivity`). Android only does the volume keys: there is no local
-/// network permission before Android 17.
+/// `MainActivity`). Android only does the volume keys and says whether it is a
+/// TV: there is no local network permission before Android 17.
 class ChannelDevicePlatform implements DevicePlatform {
   ChannelDevicePlatform._(this.kind) {
     _channel.setMethodCallHandler(_onCall);
@@ -62,7 +68,17 @@ class ChannelDevicePlatform implements DevicePlatform {
   /// Asks the platform once, at start-up. Never throws; an answer that does
   /// not come within a second counts as an iPhone.
   static Future<ChannelDevicePlatform> detect() async {
-    if (!Platform.isIOS) return ChannelDevicePlatform._(DeviceKind.android);
+    if (!Platform.isIOS) {
+      var tv = const bool.fromEnvironment('STR_TV');
+      try {
+        tv = tv ||
+            (await _channel
+                    .invokeMethod<bool>('isTv')
+                    .timeout(const Duration(seconds: 1)) ??
+                false);
+      } catch (_) {}
+      return ChannelDevicePlatform._(tv ? DeviceKind.tv : DeviceKind.android);
+    }
     var mac = false;
     try {
       mac = await _channel
@@ -111,7 +127,7 @@ class ChannelDevicePlatform implements DevicePlatform {
 
   @override
   Future<bool> openSettings() async {
-    if (kind == DeviceKind.android) return false;
+    if (!kind.isApple) return false;
     try {
       return await _channel.invokeMethod<bool>('openSettings') ?? false;
     } catch (_) {
@@ -120,7 +136,7 @@ class ChannelDevicePlatform implements DevicePlatform {
   }
 
   Future<void> _invoke(String method) async {
-    if (kind == DeviceKind.android) return;
+    if (!kind.isApple) return;
     try {
       await _channel.invokeMethod<void>(method);
     } catch (_) {}
@@ -172,6 +188,6 @@ class StaticDevicePlatform implements DevicePlatform {
   @override
   Future<bool> openSettings() async {
     settingsOpened++;
-    return kind != DeviceKind.android;
+    return kind.isApple;
   }
 }
