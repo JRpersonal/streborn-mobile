@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
@@ -135,6 +136,15 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
           }
         },
       ));
+    // The app already keeps the page clear of the system bars. Android's web
+    // view reports the same bars to the page once more, and the page then
+    // leaves an empty strip at the top and above the navigation bar.
+    if (_web.platform case final AndroidWebViewController android) {
+      unawaited(_quietly(() => android.setInsetsForWebContentToIgnore(const [
+            AndroidWebViewInsets.systemBars,
+            AndroidWebViewInsets.displayCutout,
+          ])));
+    }
     unawaited(_start());
     _volumeSub = widget.platform?.volumeKeys.listen(_onVolumeKey);
     unawaited(widget.platform?.captureVolumeKeys(true));
