@@ -14,6 +14,7 @@ import '../discovery/speaker.dart';
 import '../platform/device_platform.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
+import 'remote_nav.dart';
 
 /// Hands a file from the page to the user (the system share sheet). Returns
 /// false when that did not work. [origin] is where an iPad or Mac anchors
@@ -121,6 +122,11 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   String _switchingTo = '';
   final _bodyKey = GlobalKey();
 
+  /// On a TV the remote's arrows and OK move a frame over the page.
+  late final bool _tv = widget.platform?.kind == DeviceKind.tv;
+  final _pageFocus = FocusNode(debugLabel: 'page');
+  bool _askingRemote = false;
+
   StreamSubscription<int>? _volumeSub;
 
   /// The level a volume key has just set, shown for a moment.
@@ -216,6 +222,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     unawaited(_volumeSub?.cancel());
     _volumeTimer?.cancel();
     _retryTimer?.cancel();
+    _pageFocus.dispose();
     _life.dispose();
     super.dispose();
   }
@@ -242,6 +249,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     final uri = Uri.tryParse(url);
     if (_blanked || uri == null || !uri.scheme.startsWith('http')) return;
     await _quietly(() => _web.runJavaScript(pageScript()));
+    if (_tv && _pageFocus.hasFocus) {
+      await _quietly(() => _web.runJavaScript(remoteEnterScript));
+    }
     if (_onOtherSpeaker(uri)) {
       String? t;
       try {
@@ -419,6 +429,105 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     });
   }
 
+  // ---- TV remote ----------------------------------------------------------
+
+  static final _remoteKeys = {
+    LogicalKeyboardKey.arrowUp: RemoteKey.up,
+    LogicalKeyboardKey.arrowDown: RemoteKey.down,
+    LogicalKeyboardKey.arrowLeft: RemoteKey.left,
+    LogicalKeyboardKey.arrowRight: RemoteKey.right,
+    LogicalKeyboardKey.select: RemoteKey.ok,
+    LogicalKeyboardKey.enter: RemoteKey.ok,
+    LogicalKeyboardKey.numpadEnter: RemoteKey.ok,
+    LogicalKeyboardKey.gameButtonA: RemoteKey.ok,
+    LogicalKeyboardKey.mediaPlayPause: RemoteKey.playPause,
+    LogicalKeyboardKey.mediaPlay: RemoteKey.playPause,
+    LogicalKeyboardKey.mediaPause: RemoteKey.playPause,
+    LogicalKeyboardKey.mediaStop: RemoteKey.stop,
+    LogicalKeyboardKey.mediaTrackNext: RemoteKey.next,
+    LogicalKeyboardKey.mediaFastForward: RemoteKey.next,
+    LogicalKeyboardKey.mediaTrackPrevious: RemoteKey.previous,
+    LogicalKeyboardKey.mediaRewind: RemoteKey.previous,
+  };
+
+  KeyEventResult _onRemoteKey(FocusNode _, KeyEvent e) {
+    final key = _remoteKeys[e.logicalKey];
+    if (key == null || _failed) return KeyEventResult.ignored;
+    // A held arrow repeats, a held OK does not press again.
+    if (e is KeyDownEvent ||
+        (e is KeyRepeatEvent && key.index < RemoteKey.ok.index)) {
+      unawaited(_remote(key));
+    }
+    return KeyEventResult.handled;
+  }
+
+  Future<void> _remote(RemoteKey key) async {
+    // One key at a time: a slow page drops repeats instead of piling them up.
+    if (_askingRemote || _blanked || _loading) return;
+    _askingRemote = true;
+    RemoteAnswer a;
+    try {
+      a = parseRemoteAnswer(await _web
+          .runJavaScriptReturningResult(remoteKeyScript(key))
+          .timeout(_pageBackTimeout));
+    } catch (_) {
+      a = const RemoteDone();
+    } finally {
+      _askingRemote = false;
+    }
+    if (!mounted) return;
+    switch (a) {
+      case RemoteDone():
+        break;
+      case RemoteEdge():
+        if (_pageFocus.hasFocus) {
+          _pageFocus.focusInDirection(TraversalDirection.up);
+        }
+      case RemoteText(:final label, :final value):
+        final text = await showDialog<String>(
+          context: context,
+          builder: (_) => _PromptDialog(message: label, initial: value),
+        );
+        if (text != null) {
+          await _quietly(() => _web.runJavaScript(remoteTextScript(text)));
+        }
+      case RemoteChoice(:final label, :final options, :final selected):
+        final i = await showDialog<int>(
+          context: context,
+          builder: (ctx) => SimpleDialog(
+            title: label.isEmpty ? null : Text(label),
+            children: [
+              for (final (i, o) in options.indexed)
+                ListTile(
+                  autofocus: i == (selected < 0 ? 0 : selected),
+                  selected: i == selected,
+                  title: Text(o),
+                  onTap: () => Navigator.of(ctx).pop(i),
+                ),
+            ],
+          ),
+        );
+        if (i != null) {
+          await _quietly(() => _web.runJavaScript(remoteChoiceScript(i)));
+        }
+    }
+  }
+
+  /// The page itself. On a TV the app keeps the keys: the web view never gets
+  /// the focus, the node around it does.
+  Widget _page() {
+    final web = WebViewWidget(controller: _web);
+    if (!_tv) return web;
+    return Focus(
+      focusNode: _pageFocus,
+      autofocus: true,
+      onKeyEvent: _onRemoteKey,
+      onFocusChange: (on) => unawaited(_quietly(() =>
+          _web.runJavaScript(on ? remoteEnterScript : remoteLeaveScript))),
+      child: ExcludeFocus(child: web),
+    );
+  }
+
   // ---- lifecycle -----------------------------------------------------------
 
   Future<void> _pause() async {
@@ -522,7 +631,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       },
       child: Scaffold(
         backgroundColor: pageBackground(Theme.of(context).brightness),
-        appBar: AppBar(
+        // A TV has little height: the page's own header names the speaker and
+        // switches it, and the remote has a Back key.
+        appBar: _tv ? null : AppBar(
           toolbarHeight: 48,
           leading: IconButton(
             tooltip: l.switchSpeaker,
@@ -549,10 +660,12 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         // draws edge to edge at target 35 and up).
         body: SafeArea(
           key: _bodyKey,
-          top: false,
+          top: _tv,
           child: Column(
             children: [
-              if (_showOutdated) _OutdatedBanner(onClose: _closeOutdated),
+              if (_tv && _loading) const LinearProgressIndicator(minHeight: 2),
+              if (_showOutdated)
+                _OutdatedBanner(onClose: _tv ? null : _closeOutdated),
               Expanded(
                 child: _failed
                     ? _LoadFailed(
@@ -561,7 +674,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
                       )
                     : Stack(
                         children: [
-                          WebViewWidget(controller: _web),
+                          _page(),
                           if (_volumeShown case final v?)
                             _VolumeLevel(level: v),
                         ],
@@ -674,7 +787,8 @@ class _PromptDialogState extends State<_PromptDialog> {
 class _OutdatedBanner extends StatelessWidget {
   const _OutdatedBanner({required this.onClose});
 
-  final VoidCallback onClose;
+  /// Null on a TV, where a remote could not reach the button.
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -698,7 +812,7 @@ class _OutdatedBanner extends StatelessWidget {
                   style: TextStyle(color: scheme.onSecondaryContainer),
                 ),
               ),
-              IconButton(
+              if (onClose != null) IconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 icon: const Icon(Icons.close),
                 color: scheme.onSecondaryContainer,

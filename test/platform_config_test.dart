@@ -18,6 +18,19 @@ void main() {
     }
   });
 
+  test('Android offers the app on a TV', () {
+    final m =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(m, contains('android.intent.category.LEANBACK_LAUNCHER'));
+    expect(m, contains('android:banner="@drawable/tv_banner"'));
+    for (final f in [
+      'android.hardware.touchscreen',
+      'android.software.leanback',
+    ]) {
+      expect(m, contains('"$f" android:required="false"'));
+    }
+  });
+
   test('the native local network states parse', () {
     expect(parseLocalNetworkAccess('denied'), LocalNetworkAccess.denied);
     expect(parseLocalNetworkAccess('granted'), LocalNetworkAccess.granted);

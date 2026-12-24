@@ -208,8 +208,14 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                       if (_c.localNetworkDenied)
                         _LocalNetworkDenied(controller: _c),
                       if (_c.scanning) _StatusLine(text: l.scanning),
-                      for (final s in speakers)
-                        _SpeakerTile(speaker: s, onTap: () => _tap(s)),
+                      for (final (i, s) in speakers.indexed)
+                        _SpeakerTile(
+                          speaker: s,
+                          // A remote needs a place to start.
+                          autofocus:
+                              i == 0 && _c.platform.kind == DeviceKind.tv,
+                          onTap: () => _tap(s),
+                        ),
                     ],
                   ),
           ),
@@ -220,9 +226,11 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
 }
 
 class _SpeakerTile extends StatelessWidget {
-  const _SpeakerTile({required this.speaker, required this.onTap});
+  const _SpeakerTile(
+      {required this.speaker, required this.onTap, this.autofocus = false});
 
   final Speaker speaker;
+  final bool autofocus;
   final VoidCallback onTap;
 
   @override
@@ -243,6 +251,7 @@ class _SpeakerTile extends StatelessWidget {
     return Opacity(
       opacity: dim ? 0.6 : 1,
       child: ListTile(
+        autofocus: autofocus,
         leading: Icon(Icons.speaker, color: dim ? null : theme.colorScheme.primary),
         title: Text(s.displayName),
         subtitle: Text(lines.join('\n')),
@@ -271,6 +280,7 @@ String deviceArg(DeviceKind k) => switch (k) {
       DeviceKind.android => 'android',
       DeviceKind.iphone => 'iphone',
       DeviceKind.mac => 'mac',
+      DeviceKind.tv => 'tv',
     };
 
 class _EmptyState extends StatelessWidget {
