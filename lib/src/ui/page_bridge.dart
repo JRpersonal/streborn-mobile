@@ -33,6 +33,25 @@ int? parseVolumeLevel(Object? raw) {
   return n.round();
 }
 
+/// Asks the page to undo its innermost step (close a menu or an editor, one
+/// library folder up, back to its Play tab). Answers 1 when it did; 0 when
+/// there was none, or on a page from an older agent without `strBack`.
+const pageBackScript = '''
+(function(){
+  try {
+    return typeof window.strBack === 'function' && window.strBack() === true ? 1 : 0;
+  } catch (e) { return 0; }
+})()''';
+
+/// Whether [pageBackScript] answered that the page took the Back. The answer
+/// comes as a number, a bool or their text, depending on the platform.
+bool parsePageBack(Object? raw) {
+  if (raw is bool) return raw;
+  if (raw is num) return raw == 1;
+  final s = '$raw'.replaceAll('"', '').trim();
+  return s == 'true' || num.tryParse(s) == 1;
+}
+
 /// Largest file the page may hand over (the diagnostic file is well below
 /// 1 MB; this only keeps a broken page from filling the phone).
 const maxBridgeFileBytes = 16 * 1024 * 1024;
