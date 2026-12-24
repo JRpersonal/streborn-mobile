@@ -38,16 +38,23 @@ abstract class DevicePlatform {
 
   /// Opens the app's page in the system settings. False when not possible.
   Future<bool> openSettings();
+
+  /// Presses of the phone's own volume keys while [captureVolumeKeys] is on:
+  /// +1 for up, -1 for down. A held key repeats, at a bounded rate.
+  Stream<int> get volumeKeys;
+
+  /// Whether the volume keys control the speaker (true) or the phone. On
+  /// only while a speaker's page is on screen.
+  Future<void> captureVolumeKeys(bool on);
 }
 
 /// [DevicePlatform] over the app's own method channel
-/// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`). Android has no
-/// counterpart: there is no local network permission before Android 17.
+/// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`, and Android's
+/// `MainActivity`). Android only does the volume keys: there is no local
+/// network permission before Android 17.
 class ChannelDevicePlatform implements DevicePlatform {
   ChannelDevicePlatform._(this.kind) {
-    if (kind != DeviceKind.android) {
-      _channel.setMethodCallHandler(_onCall);
-    }
+    _channel.setMethodCallHandler(_onCall);
   }
 
   static const _channel = MethodChannel('de.streborn.app/platform');
@@ -70,14 +77,28 @@ class ChannelDevicePlatform implements DevicePlatform {
   final DeviceKind kind;
 
   final _access = StreamController<LocalNetworkAccess>.broadcast();
+  final _volume = StreamController<int>.broadcast();
 
   @override
   Stream<LocalNetworkAccess> get localNetwork => _access.stream;
+
+  @override
+  Stream<int> get volumeKeys => _volume.stream;
+
+  @override
+  Future<void> captureVolumeKeys(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('captureVolumeKeys', on);
+    } catch (_) {}
+  }
 
   Future<Object?> _onCall(MethodCall call) async {
     if (call.method == 'localNetwork') {
       final a = parseLocalNetworkAccess(call.arguments);
       if (a != null) _access.add(a);
+    } else if (call.method == 'volumeKey') {
+      final d = call.arguments;
+      if (d == 1 || d == -1) _volume.add(d as int);
     }
     return null;
   }
@@ -124,6 +145,17 @@ class StaticDevicePlatform implements DevicePlatform {
   int checksStarted = 0;
   int checksStopped = 0;
   int settingsOpened = 0;
+  bool volumeKeysCaptured = false;
+  final _volume = StreamController<int>.broadcast();
+
+  /// Pretends a volume key was pressed.
+  void pressVolumeKey(int delta) => _volume.add(delta);
+
+  @override
+  Stream<int> get volumeKeys => _volume.stream;
+
+  @override
+  Future<void> captureVolumeKeys(bool on) async => volumeKeysCaptured = on;
 
   /// Pretends the OS reported [a].
   void report(LocalNetworkAccess a) => _access.add(a);

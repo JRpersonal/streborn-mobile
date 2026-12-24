@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
 import '../discovery/agent_version.dart';
 import '../discovery/speaker.dart';
+import '../platform/device_platform.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
 
@@ -52,6 +53,7 @@ class SpeakerScreen extends StatefulWidget {
     required this.speaker,
     this.onSwitched,
     this.shareFile = shareWithSystem,
+    this.platform,
   });
 
   final Speaker speaker;
@@ -62,6 +64,10 @@ class SpeakerScreen extends StatefulWidget {
   final Future<Speaker?> Function(Uri page)? onSwitched;
 
   final FileSharer shareFile;
+
+  /// Delivers the phone's volume keys, which move the speaker's volume
+  /// while this screen is open.
+  final DevicePlatform? platform;
 
   @override
   State<SpeakerScreen> createState() => _SpeakerScreenState();
@@ -97,6 +103,12 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   String _switchingTo = '';
   final _bodyKey = GlobalKey();
 
+  StreamSubscription<int>? _volumeSub;
+
+  /// The level a volume key has just set, shown for a moment.
+  int? _volumeShown;
+  Timer? _volumeTimer;
+
   @override
   void initState() {
     super.initState();
@@ -124,6 +136,8 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         },
       ));
     unawaited(_start());
+    _volumeSub = widget.platform?.volumeKeys.listen(_onVolumeKey);
+    unawaited(widget.platform?.captureVolumeKeys(true));
     _life = AppLifecycleListener(onHide: _pause, onShow: _resume);
   }
 
@@ -171,6 +185,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
 
   @override
   void dispose() {
+    unawaited(widget.platform?.captureVolumeKeys(false));
+    unawaited(_volumeSub?.cancel());
+    _volumeTimer?.cancel();
     _life.dispose();
     super.dispose();
   }
@@ -360,11 +377,29 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     return Rect.fromLTWH(o.dx, o.dy, box.size.width, box.size.height / 2);
   }
 
+  // ---- volume keys --------------------------------------------------------
+
+  Future<void> _onVolumeKey(int delta) async {
+    if (_blanked || _failed || !mounted) return;
+    int? level;
+    try {
+      level = parseVolumeLevel(
+          await _web.runJavaScriptReturningResult(volumeStepScript(delta)));
+    } catch (_) {}
+    if (level == null || !mounted) return;
+    setState(() => _volumeShown = level);
+    _volumeTimer?.cancel();
+    _volumeTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _volumeShown = null);
+    });
+  }
+
   // ---- lifecycle -----------------------------------------------------------
 
   Future<void> _pause() async {
     if (_blanked) return;
     _blanked = true;
+    unawaited(widget.platform?.captureVolumeKeys(false));
     try {
       final cur = await _web.currentUrl();
       final uri = cur == null ? null : Uri.tryParse(cur);
@@ -389,6 +424,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   Future<void> _resume() async {
     if (!_blanked) return;
     _blanked = false;
+    unawaited(widget.platform?.captureVolumeKeys(true));
     if (!_requested) {
       _requested = true;
       await _web.loadRequest(_resumeUrl);
@@ -479,9 +515,60 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
                         onRetry: _reload,
                         onSwitch: () => Navigator.of(context).pop(),
                       )
-                    : WebViewWidget(controller: _web),
+                    : Stack(
+                        children: [
+                          WebViewWidget(controller: _web),
+                          if (_volumeShown case final v?)
+                            _VolumeLevel(level: v),
+                        ],
+                      ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The speaker's volume after a press of the phone's volume keys: the
+/// page's slider may be scrolled out of sight.
+class _VolumeLevel extends StatelessWidget {
+  const _VolumeLevel({required this.level});
+
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Card(
+          key: const ValueKey('volume-level'),
+          margin: const EdgeInsets.all(12),
+          color: scheme.inverseSurface,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(level == 0 ? Icons.volume_off : Icons.volume_up,
+                    color: scheme.onInverseSurface),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 140,
+                  child: LinearProgressIndicator(value: level / 100),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 32,
+                  child: Text('$level',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(color: scheme.onInverseSurface)),
+                ),
+              ],
+            ),
           ),
         ),
       ),

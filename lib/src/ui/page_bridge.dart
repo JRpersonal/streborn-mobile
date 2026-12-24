@@ -11,6 +11,28 @@ import 'dart:typed_data';
 /// understands.
 const pageBridgeChannel = 'STRebornApp';
 
+/// Moves the volume by [delta] through the page's own stepper, so a group or
+/// stereo pair moves together and the page's slider follows. Answers the new
+/// level, or -1 when the page has not read the level yet (a step from an
+/// unknown level would jump) or is not a phone page.
+String volumeStepScript(int delta) => '''
+(function(){
+  try {
+    if (typeof stepVol !== 'function' || typeof volLast !== 'number' || volLast < 0) return -1;
+    stepVol($delta);
+    var v = parseInt(document.getElementById('vol').value, 10);
+    return isNaN(v) ? -1 : v;
+  } catch (e) { return -1; }
+})()''';
+
+/// The level out of [volumeStepScript]'s answer, or null when there is none.
+/// Android answers with the JSON text's value, iOS with a number.
+int? parseVolumeLevel(Object? raw) {
+  final n = raw is num ? raw : num.tryParse('$raw');
+  if (n == null || n < 0 || n > 100) return null;
+  return n.round();
+}
+
 /// Largest file the page may hand over (the diagnostic file is well below
 /// 1 MB; this only keeps a broken page from filling the phone).
 const maxBridgeFileBytes = 16 * 1024 * 1024;

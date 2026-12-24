@@ -139,6 +139,20 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('nothing found: the Wi-Fi check stands above the guide',
+      (tester) async {
+    await pumpApp(tester, FakeLan(), onWifi: true);
+    await finishRound(tester);
+    final wifi = find.textContaining('same Wi-Fi as your speakers');
+    expect(wifi, findsOneWidget);
+    expect(find.textContaining('guest network does not work'), findsOneWidget);
+    expect(tester.getTopLeft(wifi).dy,
+        lessThan(tester.getTopLeft(find.text('Set up your speakers first')).dy));
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('the guide names stock speakers that do not run STR yet',
       (tester) async {
     final lan = FakeLan()
