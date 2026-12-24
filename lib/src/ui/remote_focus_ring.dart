@@ -51,6 +51,10 @@ class _RemoteFocusRingState extends State<RemoteFocusRing>
       if (box is RenderBox && box.attached && box.hasSize) r = node.rect;
     }
     if (r != null && r.height > screen.height * 0.6) r = null;
+    // A text field shows its own cursor and line.
+    if (node?.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      r = null;
+    }
     _rect.value = r;
   }
 

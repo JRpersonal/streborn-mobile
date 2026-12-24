@@ -184,7 +184,7 @@ if(!window.__strRemote)window.__strRemote=(function(){
   function move(dir){
     var from=here();
     if(!from){mark(first());return 'done';}
-    if(from!==cur){mark(from);}
+    if(from!==cur){mark(from);return 'done';}
     if(from.type==='range'&&(dir==='left'||dir==='right')){
       var step=(+from.step||1)*(from.max-from.min>40?2:1);
       from.value=+from.value+(dir==='right'?step:-step);
@@ -265,9 +265,9 @@ if(!window.__strRemote)window.__strRemote=(function(){
   function media(k){var b=document.getElementById(MEDIA[k]);if(b&&!b.disabled)b.click();return {r:'done'};}
   var due=0;
   new MutationObserver(function(){
-    if(!cur||due||cur.isConnected&&cur.classList.contains('str-remote'))return;
+    if(!cur||due||cur.classList.contains('str-remote')&&ok(cur))return;
     due=setTimeout(function(){due=0;if(!last||!cur)return;var el=here();if(el){cur=el;el.classList.add('str-remote');}},60);
-  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
   return {
     key:function(k){return JSON.stringify(MEDIA[k]?media(k):k==='ok'?press():{r:move(k)});},
     enter:function(){var el=here()||first();mark(el);return '';},
