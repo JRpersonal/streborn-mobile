@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -35,6 +36,7 @@ void main() {
       Speaker? speaker,
       Locale? locale,
       DevicePlatform? device,
+      Future<bool> Function(Uri)? answers,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -54,6 +56,7 @@ void main() {
             onSwitched: onSwitched,
             shareFile: shareFile ?? (_, _) async => true,
             platform: device,
+            answers: answers,
           ),
         ),
       );
@@ -248,7 +251,7 @@ void main() {
       expect(find.textContaining('clipboard'), findsOneWidget);
     });
 
-    testWidgets('hiding blanks the page without a history entry', (
+    testWidgets('hiding blanks the page, showing loads it again', (
       tester,
     ) async {
       await pumpScreen(tester);
@@ -261,27 +264,64 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(c.scripts.last, 'location.replace("http://192.0.2.10:8888/")');
-      expect(c.calls.where((x) => x == 'loadRequest').length, loadsBefore);
-      expect(c.calls, isNot(contains('loadHtmlString')));
+      expect(c.loaded, 'http://192.0.2.10:8888/');
+      expect(c.calls.where((x) => x == 'loadRequest').length, loadsBefore + 1);
     });
 
-    testWidgets('back skips a blank page left in the history', (tester) async {
+    testWidgets('one Back leaves the page after the app was in the background',
+        (tester) async {
       await pumpScreen(tester);
+      final nav = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(nav.push(MaterialPageRoute<void>(
+          builder: (_) => SpeakerScreen(
+              speaker:
+                  Speaker(host: '192.0.2.11', port: 8888, name: 'Hall')))));
+      await settle(tester);
+      expect(nav.canPop(), isTrue);
       final c = platform.controller!;
-      c.history
-        ..clear()
-        ..addAll([
-          'http://192.0.2.10:8888/',
-          'about:blank',
-          'http://192.0.2.10:8888/#more',
-        ]);
-      c.onUrl = platform.delegate!.urlChange;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      final loads = c.calls.where((x) => x == 'loadRequest').length;
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(c.calls.where((x) => x == 'loadRequest').length, loads);
+      expect(nav.canPop(), isFalse);
+    });
+
+    testWidgets('Back goes to the speaker shown before', (tester) async {
+      await pumpScreen(tester,
+          onSwitched: (u) async => Speaker(host: u.host, port: u.port));
+      final c = platform.controller!;
+      platform.delegate!.urlChange!(
+          const UrlChange(url: 'http://10.0.0.11:8888/'));
+      await tester.pump();
       await tester.binding.handlePopRoute();
       await tester.pump();
-      await tester.pump();
-      expect(c.history.last, 'http://192.0.2.10:8888/');
+      expect(c.loaded, 'http://192.0.2.10:8888/');
       expect(find.byType(SpeakerScreen), findsOneWidget);
+    });
+
+    testWidgets('a page that did not load comes back with the speaker', (
+      tester,
+    ) async {
+      var up = false;
+      await pumpScreen(tester, answers: (_) async => up);
+      final c = platform.controller!;
+      platform.delegate!.failed!(const WebResourceError(
+          errorCode: -2, description: 'offline', isForMainFrame: true));
+      await tester.pump();
+      expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+      final loads = c.calls.where((x) => x == 'loadRequest').length;
+      await tester.pump(const Duration(seconds: 6));
+      expect(c.calls.where((x) => x == 'loadRequest').length, loads);
+      up = true;
+      await tester.pump(const Duration(seconds: 6));
+      expect(c.calls.where((x) => x == 'loadRequest').length, loads + 1);
+      expect(find.byIcon(Icons.wifi_off), findsNothing);
     });
 
     testWidgets('title follows a speaker switch made on the page', (
@@ -560,6 +600,7 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
   _FakeNavigationDelegate(super.params) : super.implementation();
 
   PageEventCallback? finished;
+  WebResourceErrorCallback? failed;
   UrlChangeCallback? urlChange;
 
   @override
@@ -583,7 +624,7 @@ class _FakeNavigationDelegate extends PlatformNavigationDelegate {
   @override
   Future<void> setOnWebResourceError(
     WebResourceErrorCallback onWebResourceError,
-  ) async {}
+  ) async => failed = onWebResourceError;
 
   @override
   Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async =>

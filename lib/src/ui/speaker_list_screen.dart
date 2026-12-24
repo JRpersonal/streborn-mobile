@@ -107,7 +107,10 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => SpeakerScreen(
-          speaker: s, onSwitched: _switchedTo, platform: _c.platform),
+          speaker: s,
+          onSwitched: _switchedTo,
+          platform: _c.platform,
+          answers: (page) => _c.answers(page.host, page.port)),
     ));
     _onSpeaker = false;
     if (mounted) unawaited(_c.start());

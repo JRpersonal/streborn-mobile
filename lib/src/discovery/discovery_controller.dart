@@ -293,6 +293,12 @@ class DiscoveryController extends ChangeNotifier {
     return v;
   }
 
+  /// Asks the speaker at this address now, whatever the list knows.
+  Future<bool> answers(String host, int port) async =>
+      await prober.probe(host,
+          preferredPort: port, timeout: Prober.verifyTimeout) !=
+      null;
+
   /// The speaker whose phone page is at [host]:[port]: the user moved there
   /// through the page's own speaker switcher. A verified entry on the list
   /// answers at once; otherwise the agent is asked once (one request, no
