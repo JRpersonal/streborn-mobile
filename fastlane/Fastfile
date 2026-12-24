@@ -43,6 +43,9 @@ platform :android do
       package_name: PACKAGE,
       json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
       metadata_path: File.join(ROOT, "fastlane/metadata/android"),
+      # supply wants an existing release even when it uploads no changelog,
+      # and looks in production by default, where there is none yet.
+      track: "internal",
       # Save only. Without this the API sends every saved change to Google's
       # review; submitting stays a decision made in the Play Console.
       changes_not_sent_for_review: true,
