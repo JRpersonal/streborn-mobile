@@ -1,0 +1,2 @@
+/* Shown by iOS when the app first asks for local network access. */
+"NSLocalNetworkUsageDescription" = "ST Reborn 會在區域網路上尋找你的 SoundTouch 喇叭，並打開它們的遙控頁面。";

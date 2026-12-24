@@ -15,7 +15,7 @@
   "guideBody": "ST Reborn bedient speakers waarop STR al draait. Je zet STR één keer op je speakers, met de gratis ST Reborn-app voor Windows, Mac of Linux.",
   "guideStockFound": "{count, plural, =1{Ik heb één SoundTouch-speaker gevonden waarop STR nog niet draait: {names}} other{Ik heb {count} SoundTouch-speakers gevonden waarop STR nog niet draait: {names}}}",
   "guideDownload": "Download de app voor Windows, Mac of Linux",
-  "guideDownloadUrl": "https://st-reborn.de/#download",
+  "guideDownloadUrl": "https://st-reborn.de/nl/#download",
   "guideAlreadySetUp": "{device, select, tv{Al ingesteld? Controleer of deze tv op hetzelfde thuisnetwerk zit als je speakers.} mac{Al ingesteld? Controleer of deze Mac in hetzelfde netwerk zit als je speakers. ST Reborn heeft ook toegang tot het lokale netwerk nodig (Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk).} iphone{Al ingesteld? Controleer of deze iPhone met dezelfde wifi verbonden is als je speakers. ST Reborn heeft ook toegang tot het lokale netwerk nodig (Instellingen > Privacy en beveiliging > Lokaal netwerk).} other{Al ingesteld? Controleer of deze telefoon met dezelfde wifi verbonden is als je speakers.}}",
   "lastSeen": "Laatst gezien {when}",
   "notAnswering": "Reageert nu niet",

@@ -15,7 +15,7 @@
   "guideBody": "ST Rebornは、すでにSTRが動いているスピーカーを操作します。STRは、Windows・Mac・Linux用の無料アプリ「ST Reborn」を使って、スピーカーに一度だけ入れます。",
   "guideStockFound": "{count, plural, =1{STRがまだ動いていないSoundTouchスピーカーが1台見つかりました：{names}} other{STRがまだ動いていないSoundTouchスピーカーが{count}台見つかりました：{names}}}",
   "guideDownload": "Windows・Mac・Linux用アプリを入手",
-  "guideDownloadUrl": "https://st-reborn.de/#download",
+  "guideDownloadUrl": "https://st-reborn.de/ja/#download",
   "guideAlreadySetUp": "{device, select, tv{すでに設定済みですか？このテレビがスピーカーと同じホームネットワークにあることを確認してください。} mac{準備済みですか？このMacがスピーカーと同じネットワークにつながっているか確認してください。ST Rebornにはローカルネットワークへのアクセスも必要です（システム設定 > プライバシーとセキュリティ > ローカルネットワーク）。} iphone{準備済みですか？このiPhoneがスピーカーと同じWi-Fiにつながっているか確認してください。ST Rebornにはローカルネットワークへのアクセスも必要です（設定 > プライバシーとセキュリティ > ローカルネットワーク）。} other{準備済みですか？このスマートフォンがスピーカーと同じWi-Fiにつながっているか確認してください。}}",
   "lastSeen": "最終確認：{when}",
   "notAnswering": "現在応答がありません",
