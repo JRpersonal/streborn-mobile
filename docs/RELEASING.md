@@ -140,7 +140,10 @@ artifact of a push build is upload-signed and can go to Play Console by hand.
 `android` or `both`) builds the upload-signed AAB with the build number of the
 run, checks that the bundle really carries the ST Reborn upload key, and hands
 it to fastlane `supply` (`fastlane android internal` in `fastlane/Fastfile`),
-which puts it on the **internal testing** track.
+which puts it on the **internal testing** track. The job `testers` then hands
+it to everybody in the closed test, and the iPhone build to the TestFlight
+group "Public Beta", without a further step. Platform `testers` with a
+`build_number` does only that, for a build that is already uploaded.
 
 It needs one more secret, `PLAY_SERVICE_ACCOUNT_JSON`: the JSON key of a
 Google Cloud service account that is invited in Play Console (Users and
@@ -152,8 +155,8 @@ app added to its permissions.
   only through Play Console: upload one by hand first (the CI artifact
   `st-reborn-android-aab` of a push is upload-signed).
 - While the app was never published, Play accepts only **draft** releases;
-  the workflow's `play_status` input is `draft` by default. Switch it to
-  `completed` once the app is out.
+  then set the workflow's `play_status` input to `draft`, which also keeps
+  the build from the testers. The default is `completed`.
 - Platform `listing` uploads the texts, icon, feature graphic and screenshots
   from `fastlane/metadata/android/` (`fastlane android listing`).
 
@@ -236,5 +239,6 @@ speaker's phone page changes visibly.
 3. Actions > Release > Run workflow: platform `both` (Play internal testing
    and TestFlight). The first Play upload of a new app goes by hand, see
    above.
-4. Test the internal / TestFlight build on a phone, then promote it in Play
-   Console and submit it for review in App Store Connect.
+4. The beta testers get the build by themselves. For the public stores,
+   test it on a phone, then promote it to production in Play Console and
+   submit it for review in App Store Connect.
