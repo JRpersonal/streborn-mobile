@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +54,7 @@ class SpeakerScreen extends StatefulWidget {
     this.onSwitched,
     this.shareFile = shareWithSystem,
     this.platform,
+    this.answers,
   });
 
   final Speaker speaker;
@@ -69,6 +69,11 @@ class SpeakerScreen extends StatefulWidget {
   /// Delivers the phone's volume keys, which move the speaker's volume
   /// while this screen is open.
   final DevicePlatform? platform;
+
+  /// Whether the speaker at this page address answers now. While the page
+  /// could not be loaded this is asked every few seconds, and the page loads
+  /// by itself once the speaker (or the phone's Wi-Fi) is back.
+  final Future<bool> Function(Uri page)? answers;
 
   @override
   State<SpeakerScreen> createState() => _SpeakerScreenState();
@@ -96,8 +101,15 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   /// link to another speaker).
   late Uri _resumeUrl = widget.speaker.pageUrl;
   bool _blanked = false;
-  bool _requested = false;
-  bool _backPending = false;
+
+  /// The speakers shown before this one, oldest first: Back goes through
+  /// them. The web view's own history is no use for that, it also holds the
+  /// blank pages and reloads from every time the app was in the background.
+  final _trail = <Uri>[];
+
+  static const _retryEvery = Duration(seconds: 5);
+  Timer? _retryTimer;
+  bool _retrying = false;
   bool _loading = true;
   bool _failed = false;
   Color? _bg;
@@ -133,6 +145,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
               _loading = false;
               _failed = true;
             });
+            _retryTimer ??= Timer.periodic(_retryEvery, (_) => _retry());
           }
         },
       ));
@@ -181,7 +194,6 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         onMessageReceived: (m) => unawaited(_onBridgeMessage(m.message))));
     // Hidden meanwhile: _resume loads the page when the app is shown again.
     if (!mounted || _blanked) return;
-    _requested = true;
     await _web.loadRequest(_resumeUrl);
   }
 
@@ -198,6 +210,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     unawaited(widget.platform?.captureVolumeKeys(false));
     unawaited(_volumeSub?.cancel());
     _volumeTimer?.cancel();
+    _retryTimer?.cancel();
     _life.dispose();
     super.dispose();
   }
@@ -220,7 +233,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   Future<void> _onPageFinished(String url) async {
     if (!mounted) return;
     setState(() => _loading = false);
-    _onUrl(url, finished: true);
+    _onUrl(url);
     final uri = Uri.tryParse(url);
     if (_blanked || uri == null || !uri.scheme.startsWith('http')) return;
     await _quietly(() => _web.runJavaScript(pageScript()));
@@ -250,22 +263,19 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   bool _onOtherSpeaker(Uri uri) =>
       uri.host != _speaker.host || uri.port != _speaker.port;
 
-  /// Follows the page's address: skips a blank page on the way back, keeps
-  /// the address to resume at, and notices a switch to another speaker.
-  /// The blank page is skipped on the address change only, not again when
-  /// its load finishes.
-  void _onUrl(String? url, {bool finished = false}) {
+  /// Follows the page's address: keeps the address to resume at, and
+  /// notices a switch to another speaker.
+  void _onUrl(String? url) {
     if (url == null || _blanked) return;
     final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    if (uri.scheme == 'about') {
-      if (_backPending && !finished) unawaited(_skipBlank());
-      return;
-    }
-    _backPending = false;
-    if (!uri.scheme.startsWith('http') ||
+    if (uri == null ||
+        !uri.scheme.startsWith('http') ||
         decideNavigation(url) != NavDecision.inApp) {
       return;
+    }
+    // [_back] has already set the address it goes to, so it adds nothing.
+    if (uri.host != _resumeUrl.host || uri.port != _resumeUrl.port) {
+      _trail.add(_resumeUrl);
     }
     _resumeUrl = uri;
     if (_onOtherSpeaker(uri)) unawaited(_switchedTo(uri));
@@ -409,6 +419,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   Future<void> _pause() async {
     if (_blanked) return;
     _blanked = true;
+    _stopRetrying();
     unawaited(widget.platform?.captureVolumeKeys(false));
     try {
       final cur = await _web.currentUrl();
@@ -422,8 +433,6 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     if (!_blanked) return; // shown again while we asked for the URL
     // Unloading the page stops its scripts, timers and requests for good,
     // on both platforms, which a mere pause does not guarantee.
-    // location.replace swaps the page's history entry for the blank page
-    // instead of adding one, so Back never lands on the blank page later.
     try {
       await _web.runJavaScript("location.replace('about:blank')");
     } catch (_) {
@@ -435,47 +444,47 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     if (!_blanked) return;
     _blanked = false;
     unawaited(widget.platform?.captureVolumeKeys(true));
-    if (!_requested) {
-      _requested = true;
-      await _web.loadRequest(_resumeUrl);
-      return;
-    }
-    // Swaps the blank page's entry back for the page (see _pause).
-    try {
-      await _web.runJavaScript(
-          'location.replace(${jsonEncode(_resumeUrl.toString())})');
-    } catch (_) {
-      await _web.loadRequest(_resumeUrl);
-    }
+    await _web.loadRequest(_resumeUrl);
   }
 
   Future<void> _reload() async {
+    _stopRetrying();
     setState(() {
       _failed = false;
       _loading = true;
     });
-    _requested = true;
     await _web.loadRequest(_resumeUrl);
   }
 
-  Future<void> _back() async {
-    if (await _web.canGoBack()) {
-      _backPending = true;
-      await _web.goBack();
-    } else if (mounted) {
-      Navigator.of(context).pop();
+  void _stopRetrying() {
+    _retryTimer?.cancel();
+    _retryTimer = null;
+  }
+
+  Future<void> _retry() async {
+    final answers = widget.answers;
+    if (answers == null || _retrying) return;
+    _retrying = true;
+    final page = _resumeUrl;
+    var ok = false;
+    try {
+      ok = await answers(page);
+    } catch (_) {
+    } finally {
+      _retrying = false;
+    }
+    if (ok && mounted && _failed && !_blanked && page == _resumeUrl) {
+      await _reload();
     }
   }
 
-  /// Back landed on a blank page (left by a blank-out on a web view without
-  /// JavaScript): keep going, or leave the screen when nothing is before it.
-  Future<void> _skipBlank() async {
-    if (await _web.canGoBack()) {
-      await _web.goBack();
-    } else {
-      _backPending = false;
-      if (mounted) Navigator.of(context).pop();
+  Future<void> _back() async {
+    if (_trail.isEmpty) {
+      Navigator.of(context).pop();
+      return;
     }
+    _resumeUrl = _trail.removeLast();
+    await _reload();
   }
 
   @override
