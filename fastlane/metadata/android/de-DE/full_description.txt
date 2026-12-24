@@ -16,7 +16,7 @@ Was du brauchst
 • Auf dem iPhone erlaubst du den Zugriff aufs lokale Netzwerk, wenn die App danach fragt.
 
 Datenschutz
-Kein Konto, keine Werbung, kein Tracking, keine Analyse. Die App spricht nur mit den Lautsprechern in deinem Netzwerk. Links zu Webseiten wie st-reborn.de öffnen sich in deinem Browser.
+Kein Konto, keine Werbung, kein Tracking, keine Analyse. Die App spricht mit den Lautsprechern in deinem Netzwerk. Suchst du einen Sender, geht der Suchbegriff an das öffentliche Verzeichnis radio-browser.info, und manche Logos und Cover werden aus dem Internet geladen. Links zu Webseiten wie st-reborn.de öffnen sich in deinem Browser.
 
 Über das Projekt
 Ich baue STR in meiner Freizeit, damit diese Lautsprecher nach dem Ende ihres Cloud-Dienstes weiter funktionieren. ST Reborn ist kostenlos und Open Source (Apache License 2.0).

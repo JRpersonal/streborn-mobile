@@ -16,7 +16,7 @@ What you need
 • On an iPhone, allow local network access when the app asks.
 
 Privacy
-No account, no ads, no tracking, no analytics. The app talks only to the speakers on your network. Links to websites, like st-reborn.de, open in your browser.
+No account, no ads, no tracking, no analytics. The app talks to the speakers on your network. When you search for a station, the search words go to the public directory radio-browser.info, and some logos and covers are loaded from the internet. Links to websites, like st-reborn.de, open in your browser.
 
 About this project
 I build STR in my spare time so these speakers keep working after their cloud service ended. ST Reborn is free and open source (Apache License 2.0).

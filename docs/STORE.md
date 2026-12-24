@@ -17,16 +17,9 @@ owner can make. Signing and uploads are in [RELEASING.md](RELEASING.md).
 | Price | Free, no in-app purchases |
 | Ads | None |
 
-**Privacy policy gap (to fix on the website before submitting).** Both
-privacy pages describe the website, the desktop app's favicon fetch and its
-update check, but say nothing about a mobile app. Both stores link the
-policy from the listing, and Apple checks that it covers the app. One short
-section is enough, in English and German, for example: "The ST Reborn mobile
-app collects no personal data. It talks only to speakers on your local
-network, has no analytics, no tracking, no ads and no crash reporting, and
-sends nothing to me or to anyone else. It keeps the addresses and names of
-the speakers it found on your phone, so it can show them on the next start;
-uninstalling the app deletes them. Links to websites open in your browser."
+**Privacy policy.** Section 7b of both privacy pages covers this app. Keep it
+in step with the answers below: the station search is the one thing that
+sends something the user typed to a third party.
 
 ## Google Play: Data safety
 
@@ -34,18 +27,23 @@ Play Console > App content > Data safety.
 
 | Question | Answer |
 |---|---|
-| Does your app collect or share any of the required user data types? | **No** |
-| (follow-up questions) | Not asked once the answer above is No |
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Encrypted in transit? | **Yes** (https) |
+| Account creation | Users cannot create an account; no login with outside accounts |
+| Can users ask for deletion? | **No** (I never receive the data) |
+| Data type | App activity > **In-app search history**, nothing else |
+| Collected / shared | **Both**; not ephemeral (unknown on the directory's side); optional |
+| Purpose | **App functionality**, for both |
 | Privacy policy | https://st-reborn.de/privacy/ |
 
-Why "No" holds: Google counts data as collected when the app sends it off the
-device to the developer or a third party. ST Reborn sends nothing anywhere.
-It only talks to the user's own speakers on the local network (HTTP to the
-STR agent, mDNS), and the speakers' addresses, names and models it remembers
-stay in the app's local storage on the phone. Nothing leaves the phone
-except that st-reborn.de (About screen, first-run guide) and other internet
-links open in the system browser, outside the app. No SDKs for analytics,
-crash reports or ads are included (see the dependency table in README.md).
+Why "Yes": Google counts everything a web view inside the app sends off the
+device. The speaker's page runs the station search in the web view and asks
+the public directory radio-browser.info directly from the phone, with the
+words the user typed. Logos and covers may also load from the internet, but
+carry no data beyond the request itself. Everything else stays between the
+phone and the user's own speakers, and the remembered speakers stay in the
+app's local storage. No SDKs for analytics, crash reports or ads are included
+(see the dependency table in README.md).
 
 Related declarations in App content:
 
@@ -58,15 +56,16 @@ Related declarations in App content:
 
 App Store Connect > the app > App Privacy.
 
-- Data collection: **"No, we do not collect data from this app"**, which
-  shows as **Data Not Collected**.
+- Data collection: **Yes**, one type: **Search History**, purpose App
+  Functionality, not linked to the user, not used for tracking (the station
+  search, see "Data safety" above).
 - Privacy Policy URL: https://st-reborn.de/privacy/ (German localisation:
   https://st-reborn.de/de/datenschutz/; also in
   `fastlane/metadata/ios/*/privacy_url.txt`).
 
 **Privacy manifest.** `ios/Runner/PrivacyInfo.xcprivacy` is bundled with
 the app (Runner target, Copy Bundle Resources): tracking false, no tracking
-domains, no collected data types, and `NSPrivacyAccessedAPICategoryUserDefaults`
+domains, one collected data type (search history), and `NSPrivacyAccessedAPICategoryUserDefaults`
 with reason `CA92.1` (shared_preferences keeps the remembered speakers in
 `UserDefaults`, read only by the app itself). The plugins ship their own
 manifests. `test/platform_config_test.dart` checks that the file stays in
@@ -327,7 +326,7 @@ trademark.
    US export laws, Play App Signing terms).
 4. **App content**: privacy policy URL, Ads (No), App access (the note
    above), Content rating (questionnaire above), Target audience (18+), News
-   (No), Data safety (No data collected), Government (No), Financial
+   (No), Data safety (in-app search history, see above), Government (No), Financial
    features, Health (none), Advertising ID (not used).
 5. **Store settings**: category Music & Audio, contact email (the project's
    public address), website https://st-reborn.de.
@@ -366,7 +365,7 @@ the release notes, and the review note (once the video link exists).
    content rights (**to decide**: the app itself ships no third-party
    content; the speaker's page shows radio station names and logos from a
    public directory), add the German localisation.
-7. **App Privacy**: Data Not Collected, privacy policy URL.
+7. **App Privacy**: Search History (see above), privacy policy URL.
 8. **Pricing and availability**: Free, all countries (or a choice).
 9. **Build**: upload from a Mac (Xcode Organizer or Transporter); the
    encryption question is answered by the Info.plist. Test through

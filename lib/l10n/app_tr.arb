@@ -38,7 +38,7 @@
   "aboutTrademark": "“SoundTouch” ve “Bose”, Bose Corporation'ın tescilli ticari markalarıdır.",
   "aboutUnofficial": "ST Reborn, topluluk tarafından geliştirilen resmî olmayan bir projedir. Bose ile bağlantısı yoktur, Bose tarafından desteklenmez ve yetkilendirilmemiştir.",
   "aboutAsIs": "Hiçbir garanti verilmeden “olduğu gibi” sunulur. Kullanım riski sana aittir.",
-  "aboutPrivacy": "Uygulama yalnızca yerel ağındaki hoparlörlerle konuşur. Analiz yok, izleme yok, reklam yok.",
+  "aboutPrivacy": "Uygulama yerel ağındaki hoparlörleri yönetir. İstasyon araması radio-browser.info dizinine gider, bazı resimler internetten gelir. Analiz yok, izleme yok, reklam yok.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Apache License 2.0 ile lisanslanmıştır.",
   "aboutFeedback": "Sorun bildir",
   "aboutWebsite": "st-reborn.de",

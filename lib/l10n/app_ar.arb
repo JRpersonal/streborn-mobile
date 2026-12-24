@@ -38,7 +38,7 @@
   "aboutTrademark": "«SoundTouch» و«Bose» علامتان تجاريتان مسجّلتان لشركة Bose Corporation.",
   "aboutUnofficial": "ST Reborn مشروع مجتمعي غير رسمي، لا يرتبط بشركة Bose ولا تؤيده ولا تأذن به.",
   "aboutAsIs": "يُقدَّم كما هو، دون أي ضمان. استخدامه على مسؤوليتك الخاصة.",
-  "aboutPrivacy": "لا يتواصل التطبيق إلا مع السمّاعات في شبكتك المحلية. لا تحليلات ولا تتبّع ولا إعلانات.",
+  "aboutPrivacy": "يتحكم التطبيق في السمّاعات في شبكتك المحلية. يُرسل البحث عن المحطات إلى دليل radio-browser.info، وتأتي بعض الصور من الإنترنت. لا تحليلات ولا تتبّع ولا إعلانات.",
   "aboutCopyright": "STR (SoundTouch Reborn)، حقوق النشر 2026 Jens Roggenfelder (JRpersonal). مرخّص بموجب Apache License 2.0.",
   "aboutFeedback": "الإبلاغ عن مشكلة",
   "aboutWebsite": "st-reborn.de",
