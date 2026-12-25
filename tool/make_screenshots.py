@@ -112,11 +112,17 @@ def finish():
 def publish():
     if not os.path.isdir(os.path.join(OUT, "ios")):
         sys.exit("no pictures in %s, run without --publish first" % OUT)
-    url = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT,
-                         check=True, capture_output=True, text=True).stdout.strip()
+    def ask(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    url = ask("remote", "get-url", "origin")
     shutil.rmtree(os.path.join(OUT, ".git"), ignore_errors=True)
     for cmd in (["init", "-q", "-b", BRANCH],
                 ["config", "core.autocrlf", "false"],
+                # The author this repository commits with, not the PC's.
+                ["config", "user.name", ask("config", "user.name")],
+                ["config", "user.email", ask("config", "user.email")],
                 ["add", "."],
                 ["commit", "-q", "-m", "Store pictures (tool/make_screenshots.py)"],
                 ["push", "-q", "--force", url, BRANCH]):
