@@ -1,0 +1,24 @@
+ST Reborn finner høyttalerne på hjemmenettverket ditt som kjører STR, og åpner fjernkontrollen deres med ett trykk.
+
+Sett først opp høyttalerne med den gratis ST Reborn-appen for Windows, Mac eller Linux. Du finner den på st-reborn.de. Den legger STR på hver høyttaler én gang. Deretter er denne appen alt du trenger på telefonen eller nettbrettet.
+
+Appen fungerer med Bose SoundTouch-høyttalere som kjører den gratis STR-programvaren.
+
+Dette gjør appen
+• Den leter etter høyttalerne på flere måter samtidig: meldingene høyttalerne sender på nettverket, listen hver høyttaler har over de andre, og en rask sjekk av hver adresse på Wi-Fi-nettverket.
+• Den husker høyttalerne den har sett, og åpner den du brukte sist.
+• Den åpner høyttalerens egen betjeningsside: spill av og pause, volum, hurtigvalgene, stasjonssøk, din egen musikk og grupper.
+• Hvis en høyttaler ikke blir funnet, kan du legge den til med adressen.
+
+Dette trenger du
+• Høyttalere som allerede kjører STR. Uten STR finner ikke appen noe den kan styre. Ser den høyttalere uten STR, sier den fra og viser deg til PC-appen.
+• Telefonen eller nettbrettet på samme hjemmenettverk som høyttalerne. Appen finner dem bare der, ikke via internett eller mobilnettet.
+• Tilgang til det lokale nettverket. Tillat det når appen spør.
+
+Personvern
+Ingen konto, ingen reklame, ingen sporing, ingen analyse. Appen snakker med høyttalerne på nettverket ditt. Når du søker etter en stasjon, sendes søkeordene til den offentlige katalogen radio-browser.info, og noen logoer og omslag hentes fra internett. Lenker til nettsteder som st-reborn.de åpnes i nettleseren.
+
+Om prosjektet
+Jeg lager STR på fritiden, slik at høyttalerne fortsetter å virke etter at skytjenesten deres ble lagt ned. ST Reborn er gratis og har åpen kildekode (Apache License 2.0).
+
+«SoundTouch» og «Bose» er registrerte varemerker som tilhører Bose Corporation. ST Reborn er et uoffisielt fellesskapsprosjekt uten tilknytning til Bose og uten støtte eller godkjenning fra Bose. Appen leveres som den er, og du bruker den på egen risiko.

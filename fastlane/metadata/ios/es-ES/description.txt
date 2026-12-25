@@ -1,0 +1,24 @@
+ST Reborn encuentra los altavoces de tu red doméstica en los que funciona STR y abre su mando a distancia con un toque.
+
+Configura primero tus altavoces con la app gratuita ST Reborn para Windows, Mac o Linux. La tienes en st-reborn.de. Instala STR una sola vez en cada altavoz. Después, en tu teléfono o tableta solo necesitas esta app.
+
+Funciona con altavoces Bose SoundTouch que tengan el software gratuito STR.
+
+Qué hace la app
+• Busca tus altavoces de varias formas a la vez: los avisos que los altavoces envían por la red, la lista que cada altavoz guarda de los demás y una comprobación rápida de cada dirección de tu wifi.
+• Recuerda los altavoces que ya ha visto y abre el último que usaste.
+• Abre la página de control del propio altavoz: reproducir y pausar, volumen, teclas de presintonía, búsqueda de emisoras, tu propia música y grupos.
+• Si no encuentra un altavoz, puedes añadirlo por su dirección.
+
+Qué necesitas
+• Altavoces en los que ya funcione STR. Sin STR, la app no encuentra nada que pueda controlar. Si ve altavoces sin STR, te lo dice y te lleva a la app de escritorio.
+• Tu teléfono o tableta en la misma red doméstica que los altavoces. La app solo los encuentra ahí, no por internet ni por la red móvil.
+• Acceso a la red local. Permítelo cuando la app lo pida.
+
+Privacidad
+Sin cuenta, sin anuncios, sin seguimiento, sin análisis. La app se comunica con los altavoces de tu red. Cuando buscas una emisora, las palabras de la búsqueda van al directorio público radio-browser.info, y algunos logotipos y carátulas se cargan de internet. Los enlaces a sitios web, como st-reborn.de, se abren en tu navegador.
+
+Sobre el proyecto
+Desarrollo STR en mi tiempo libre para que estos altavoces sigan funcionando tras el fin de su servicio en la nube. ST Reborn es gratuito y de código abierto (Apache License 2.0).
+
+"SoundTouch" y "Bose" son marcas registradas de Bose Corporation. ST Reborn es un proyecto no oficial creado por la comunidad, sin relación con Bose y sin su respaldo ni autorización. Se ofrece tal cual y lo usas bajo tu propia responsabilidad.

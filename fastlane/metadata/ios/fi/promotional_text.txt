@@ -1,0 +1,1 @@
+Ota kaiuttimet ensin käyttöön ilmaisella ST Reborn -sovelluksella (Windows, Mac tai Linux). Sen jälkeen tämä sovellus löytää ne kotiverkosta.

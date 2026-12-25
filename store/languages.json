@@ -1,0 +1,22 @@
+[
+  {"app": "en", "play": "en-US", "appstore": "en-US", "page": "en", "web": "en", "font": null, "rooms": ["Living Room", "Kitchen", "Bedroom", "Office"]},
+  {"app": "de", "play": "de-DE", "appstore": "de-DE", "page": "de", "web": "de", "font": null, "rooms": ["Wohnzimmer", "Küche", "Schlafzimmer", "Büro"]},
+  {"app": "nl", "play": "nl-NL", "appstore": "nl-NL", "page": "nl", "web": "nl", "font": null, "rooms": ["Woonkamer", "Keuken", "Slaapkamer", "Werkkamer"]},
+  {"app": "fr", "play": "fr-FR", "appstore": "fr-FR", "page": "fr", "web": "fr", "font": null, "rooms": ["Salon", "Cuisine", "Chambre", "Bureau"]},
+  {"app": "es", "play": "es-ES", "appstore": "es-ES", "page": "es", "web": "es", "font": null, "rooms": ["Salón", "Cocina", "Dormitorio", "Despacho"]},
+  {"app": "it", "play": "it-IT", "appstore": "it", "page": "it", "web": "it", "font": null, "rooms": ["Soggiorno", "Cucina", "Camera", "Studio"]},
+  {"app": "pt", "play": "pt-BR", "appstore": "pt-BR", "page": "pt", "web": "pt-br", "font": null, "rooms": ["Sala", "Cozinha", "Quarto", "Escritório"]},
+  {"app": "pl", "play": "pl-PL", "appstore": "pl", "page": "pl", "web": "pl", "font": null, "rooms": ["Salon", "Kuchnia", "Sypialnia", "Gabinet"]},
+  {"app": "tr", "play": "tr-TR", "appstore": "tr", "page": "tr", "web": "tr", "font": null, "rooms": ["Oturma Odası", "Mutfak", "Yatak Odası", "Çalışma Odası"]},
+  {"app": "sv", "play": "sv-SE", "appstore": "sv", "page": "sv", "web": "sv", "font": null, "rooms": ["Vardagsrum", "Kök", "Sovrum", "Kontor"]},
+  {"app": "da", "play": "da-DK", "appstore": "da", "page": "da", "web": "da", "font": null, "rooms": ["Stue", "Køkken", "Soveværelse", "Kontor"]},
+  {"app": "nb", "play": "no-NO", "appstore": "no", "page": "nb", "web": "no", "font": null, "rooms": ["Stue", "Kjøkken", "Soverom", "Kontor"]},
+  {"app": "fi", "play": "fi-FI", "appstore": "fi", "page": "fi", "web": "fi", "font": null, "rooms": ["Olohuone", "Keittiö", "Makuuhuone", "Työhuone"]},
+  {"app": "lt", "play": "lt", "appstore": null, "page": "lt", "web": "lt", "font": null, "rooms": ["Svetainė", "Virtuvė", "Miegamasis", "Kabinetas"]},
+  {"app": "lv", "play": "lv", "appstore": null, "page": "lv", "web": "lv", "font": null, "rooms": ["Viesistaba", "Virtuve", "Guļamistaba", "Kabinets"]},
+  {"app": "uk", "play": "uk", "appstore": "uk", "page": "uk", "web": "uk", "font": null, "rooms": ["Вітальня", "Кухня", "Спальня", "Кабінет"]},
+  {"app": "ar", "play": "ar", "appstore": "ar-SA", "page": "ar", "web": "ar", "font": "arabic", "rooms": ["غرفة المعيشة", "المطبخ", "غرفة النوم", "المكتب"]},
+  {"app": "ja", "play": "ja-JP", "appstore": "ja", "page": "ja", "web": "ja", "font": "japanese", "rooms": ["リビング", "キッチン", "寝室", "書斎"]},
+  {"app": "zh", "play": "zh-CN", "appstore": "zh-Hans", "page": "zh", "web": "zh-cn", "font": "simplified", "rooms": ["客厅", "厨房", "卧室", "书房"]},
+  {"app": "zh_Hant", "play": "zh-TW", "appstore": "zh-Hant", "page": "zh-Hant", "web": "zh-tw", "font": "traditional", "rooms": ["客廳", "廚房", "臥室", "書房"]}
+]

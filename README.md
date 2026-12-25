@@ -206,7 +206,7 @@ could trust.
   Ethernet (mobile data only, Apple's IPv6-only review network) the
   first-run guide still shows, with a neutral "not on a home network" note.
   A VPN interface with an IPv4 address adds a VPN hint.
-- iPhone app on a Mac: the same channel reports
+- iPad app on a Mac: the same channel reports
   `ProcessInfo.isiOSAppOnMac`, and the hints then say "this Mac", "network"
   instead of "Wi-Fi", and System Settings > Privacy & Security > Local
   Network.

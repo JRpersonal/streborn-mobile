@@ -1,0 +1,33 @@
+[short]
+Znajduje głośniki ze STR w sieci domowej i otwiera ich pilota.
+[subtitle]
+Pilot do głośników ze STR
+[keywords]
+STR,głośnik,pilot,radio internetowe,radio,wifi,sieć domowa,multiroom,muzyka,stacje
+[promo]
+Najpierw skonfiguruj głośniki w bezpłatnej aplikacji ST Reborn na Windows, Mac lub Linux. Potem ta aplikacja znajdzie je w sieci domowej i otworzy ich pilota.
+[description]
+ST Reborn znajduje w Twojej sieci domowej głośniki, na których działa STR, i otwiera ich pilota jednym dotknięciem.
+
+Najpierw skonfiguruj głośniki w bezpłatnej aplikacji ST Reborn na Windows, Mac lub Linux. Znajdziesz ją na st-reborn.de. Instaluje ona STR na każdym głośniku tylko raz. Potem na telefonie lub tablecie wystarczy Ci ta aplikacja.
+
+Działa z głośnikami Bose SoundTouch, na których jest bezpłatne oprogramowanie STR.
+
+Co robi aplikacja
+• Szuka głośników na kilka sposobów naraz: po komunikatach, które wysyłają w sieci, po liście pozostałych głośników, którą prowadzi każdy z nich, i przez szybkie sprawdzenie każdego adresu w Twojej sieci Wi-Fi.
+• Pamięta głośniki, które już widziała, i otwiera ostatnio używany.
+• Otwiera stronę sterowania samego głośnika: odtwarzanie i pauza, głośność, przyciski pamięci, wyszukiwanie stacji, własna muzyka i grupy.
+• Jeśli głośnik nie zostanie znaleziony, możesz dodać go po adresie.
+
+Czego potrzebujesz
+• Głośników, na których już działa STR. Bez STR aplikacja nie znajdzie niczego, czym może sterować. Jeśli zobaczy głośniki bez STR, powie o tym i skieruje Cię do aplikacji na komputer.
+• Telefonu lub tabletu w tej samej sieci domowej co głośniki. Aplikacja znajduje je tylko tam, nie przez internet ani sieć komórkową.
+[apple]• Dostępu do sieci lokalnej. Zezwól na niego, gdy aplikacja o to poprosi.
+
+Prywatność
+Bez konta, bez reklam, bez śledzenia, bez analityki. Aplikacja łączy się z głośnikami w Twojej sieci. Gdy szukasz stacji, wpisane słowa trafiają do publicznego katalogu radio-browser.info, a niektóre logo i okładki są pobierane z internetu. Linki do stron, takich jak st-reborn.de, otwierają się w przeglądarce.
+
+O projekcie
+Rozwijam STR w wolnym czasie, aby te głośniki działały dalej po wyłączeniu ich usługi w chmurze. ST Reborn jest bezpłatny i ma otwarty kod (Apache License 2.0).
+
+„SoundTouch” i „Bose” są zarejestrowanymi znakami towarowymi Bose Corporation. ST Reborn to nieoficjalny projekt społeczności, niepowiązany z Bose. Bose go nie wspiera ani nie autoryzuje. Aplikacja jest dostarczana w stanie, w jakim jest, a używasz jej na własną odpowiedzialność.

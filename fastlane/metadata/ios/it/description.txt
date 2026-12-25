@@ -1,0 +1,24 @@
+ST Reborn trova gli altoparlanti della tua rete di casa su cui gira STR e apre il loro telecomando con un tocco.
+
+Configura prima gli altoparlanti con l’app gratuita ST Reborn per Windows, Mac o Linux. La trovi su st-reborn.de. Installa STR una sola volta su ogni altoparlante. Dopo, sul telefono o sul tablet ti basta questa app.
+
+Funziona con gli altoparlanti Bose SoundTouch su cui gira il software gratuito STR.
+
+Cosa fa l’app
+• Cerca gli altoparlanti in più modi insieme: gli annunci che inviano in rete, l’elenco che ogni altoparlante tiene degli altri e un rapido controllo di ogni indirizzo del tuo Wi-Fi.
+• Ricorda gli altoparlanti già visti e apre l’ultimo che hai usato.
+• Apre la pagina di controllo dell’altoparlante: riproduzione e pausa, volume, tasti preset, ricerca delle stazioni, la tua musica e i gruppi.
+• Se un altoparlante non viene trovato, puoi aggiungerlo con il suo indirizzo.
+
+Cosa ti serve
+• Altoparlanti su cui gira già STR. Senza STR l’app non trova nulla da comandare. Se vede altoparlanti senza STR, te lo dice e ti rimanda all’app per computer.
+• Il telefono o il tablet nella stessa rete di casa degli altoparlanti. L’app li trova solo lì, non via internet o rete mobile.
+• L’accesso alla rete locale. Consentilo quando l’app lo chiede.
+
+Privacy
+Nessun account, nessuna pubblicità, nessun tracciamento, nessuna analisi. L’app comunica con gli altoparlanti della tua rete. Quando cerchi una stazione, le parole cercate vanno all’elenco pubblico radio-browser.info, e alcuni loghi e copertine vengono caricati da internet. I link a siti web, come st-reborn.de, si aprono nel browser.
+
+Il progetto
+Sviluppo STR nel tempo libero, perché questi altoparlanti continuino a funzionare dopo la fine del loro servizio cloud. ST Reborn è gratuito e open source (Apache License 2.0).
+
+"SoundTouch" e "Bose" sono marchi registrati di Bose Corporation. ST Reborn è un progetto non ufficiale della comunità, non affiliato a Bose, né approvato o autorizzato da Bose. L’app è fornita così com’è e la usi a tuo rischio.

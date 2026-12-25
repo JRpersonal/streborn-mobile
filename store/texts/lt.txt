@@ -1,0 +1,33 @@
+[short]
+Randa jūsų STR kolonėles namų tinkle ir atidaro jų valdymo pultą.
+[subtitle]
+STR kolonėlių valdymas
+[keywords]
+STR,kolonėlė,pultas,interneto radijas,radijas,wifi,namų tinklas,muzika,stotys
+[promo]
+Pirmiausia paruoškite kolonėles nemokama „ST Reborn“ programa, skirta „Windows“, „Mac“ ar „Linux“. Tada ši programėlė ras jas namų tinkle.
+[description]
+„ST Reborn“ randa jūsų namų tinkle kolonėles, kuriose veikia STR, ir vienu palietimu atidaro jų valdymo pultą.
+
+Pirmiausia paruoškite kolonėles nemokama „ST Reborn“ programa, skirta „Windows“, „Mac“ ar „Linux“. Ją rasite adresu st-reborn.de. Ji vieną kartą įdiegia STR į kiekvieną kolonėlę. Po to telefone ar planšetėje pakanka tik šios programėlės.
+
+Ji veikia su „Bose SoundTouch“ kolonėlėmis, kuriose įdiegta nemokama STR programinė įranga.
+
+Ką daro programėlė
+• Ieško kolonėlių keliais būdais vienu metu: pagal pranešimus, kuriuos jos siunčia tinkle, pagal sąrašą, kurį kiekviena kolonėlė turi apie kitas, ir greitai patikrindama kiekvieną jūsų „Wi-Fi“ adresą.
+• Įsimena matytas kolonėles ir atidaro paskutinę naudotą.
+• Atidaro pačios kolonėlės valdymo puslapį: grojimas ir pauzė, garsas, išankstinių nuostatų mygtukai, stočių paieška, jūsų muzika ir grupės.
+• Jei kolonėlė nerandama, ją galite pridėti pagal adresą.
+
+Ko reikia
+• Kolonėlių, kuriose jau veikia STR. Be STR programėlė neranda nieko, ką galėtų valdyti. Pamačiusi kolonėles be STR, ji apie tai praneša ir nukreipia į kompiuterio programą.
+• Telefono ar planšetės tame pačiame namų tinkle kaip ir kolonėlės. Programėlė jas randa tik ten, ne per internetą ar mobilųjį tinklą.
+[apple]• Prieigos prie vietinio tinklo. Leiskite ją, kai programėlė paprašys.
+
+Privatumas
+Jokios paskyros, reklamų, sekimo ar analizės. Programėlė bendrauja su jūsų tinklo kolonėlėmis. Kai ieškote stoties, paieškos žodžiai siunčiami į viešą katalogą radio-browser.info, o kai kurie logotipai ir viršeliai įkeliami iš interneto. Nuorodos į svetaines, pvz., st-reborn.de, atidaromos naršyklėje.
+
+Apie projektą
+STR kuriu laisvalaikiu, kad šios kolonėlės veiktų ir pasibaigus jų debesijos paslaugai. „ST Reborn“ yra nemokama ir atvirojo kodo (Apache License 2.0).
+
+„SoundTouch“ ir „Bose“ yra registruotieji „Bose Corporation“ prekių ženklai. „ST Reborn“ yra neoficialus bendruomenės projektas, nesusijęs su „Bose“, jos neremiamas ir neįgaliotas. Programėlė teikiama tokia, kokia yra, ir ja naudojatės savo rizika.

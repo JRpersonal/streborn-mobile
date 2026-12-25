@@ -1,0 +1,24 @@
+ST Reborn löytää kotiverkostasi kaiuttimet, joissa on STR, ja avaa niiden kaukosäätimen yhdellä napautuksella.
+
+Ota kaiuttimet ensin käyttöön ilmaisella ST Reborn -sovelluksella (Windows, Mac tai Linux). Saat sen osoitteesta st-reborn.de. Se asentaa STR:n kuhunkin kaiuttimeen kerran. Sen jälkeen puhelimessa tai tabletissa riittää tämä sovellus.
+
+Sovellus toimii Bose SoundTouch -kaiuttimissa, joissa on ilmainen STR-ohjelmisto.
+
+Mitä sovellus tekee
+• Se etsii kaiuttimia monella tavalla yhtä aikaa: kaiuttimien verkkoon lähettämistä ilmoituksista, kunkin kaiuttimen pitämästä luettelosta muista kaiuttimista ja tarkistamalla nopeasti jokaisen Wi-Fi-verkkosi osoitteen.
+• Se muistaa näkemänsä kaiuttimet ja avaa viimeksi käyttämäsi.
+• Se avaa kaiuttimen oman ohjaussivun: toisto ja tauko, äänenvoimakkuus, pikavalintapainikkeet, asemahaku, oma musiikkisi ja ryhmät.
+• Jos kaiutinta ei löydy, voit lisätä sen osoitteella.
+
+Mitä tarvitset
+• Kaiuttimet, joissa on jo STR. Ilman STR:ää sovellus ei löydä mitään ohjattavaa. Jos se näkee kaiuttimia ilman STR:ää, se kertoo siitä ja ohjaa sinut tietokonesovellukseen.
+• Puhelimen tai tabletin samassa kotiverkossa kuin kaiuttimet. Sovellus löytää ne vain sieltä, ei internetin tai mobiiliverkon kautta.
+• Paikallisverkon käyttöoikeuden. Salli se, kun sovellus pyytää.
+
+Tietosuoja
+Ei tiliä, ei mainoksia, ei seurantaa, ei analytiikkaa. Sovellus keskustelee verkossasi olevien kaiuttimien kanssa. Kun haet asemaa, hakusanat lähetetään julkiseen hakemistoon radio-browser.info, ja osa logoista ja kansikuvista ladataan internetistä. Linkit verkkosivuille, kuten st-reborn.de, avautuvat selaimessa.
+
+Tietoa projektista
+Kehitän STR:ää vapaa-ajallani, jotta nämä kaiuttimet toimivat edelleen pilvipalvelunsa päätyttyä. ST Reborn on ilmainen ja avointa lähdekoodia (Apache License 2.0).
+
+"SoundTouch" ja "Bose" ovat Bose Corporationin rekisteröityjä tavaramerkkejä. ST Reborn on epävirallinen yhteisöprojekti, joka ei liity Boseen eikä ole Bosen tukema tai hyväksymä. Sovellus tarjotaan sellaisenaan, ja käytät sitä omalla vastuullasi.

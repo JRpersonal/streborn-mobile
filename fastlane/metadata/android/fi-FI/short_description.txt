@@ -1,0 +1,1 @@
+Löytää STR-kaiuttimesi kotiverkosta ja avaa niiden kaukosäätimen.

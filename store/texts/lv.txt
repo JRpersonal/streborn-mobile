@@ -1,0 +1,33 @@
+[short]
+Atrod jūsu STR skaļruņus mājas tīklā un atver to tālvadības pulti.
+[subtitle]
+STR skaļruņu vadība
+[keywords]
+STR,skaļrunis,tālvadība,interneta radio,radio,wifi,mājas tīkls,mūzika,stacijas
+[promo]
+Vispirms sagatavojiet skaļruņus ar bezmaksas ST Reborn programmu Windows, Mac vai Linux datoram. Pēc tam šī lietotne tos atradīs mājas tīklā.
+[description]
+ST Reborn atrod jūsu mājas tīklā skaļruņus, kuros darbojas STR, un ar vienu pieskārienu atver to tālvadības pulti.
+
+Vispirms sagatavojiet skaļruņus ar bezmaksas ST Reborn programmu Windows, Mac vai Linux datoram. To atradīsiet vietnē st-reborn.de. Tā vienu reizi instalē STR katrā skaļrunī. Pēc tam tālrunī vai planšetē pietiek ar šo lietotni.
+
+Lietotne darbojas ar Bose SoundTouch skaļruņiem, kuros ir bezmaksas STR programmatūra.
+
+Ko dara lietotne
+• Tā meklē skaļruņus vairākos veidos vienlaikus: pēc paziņojumiem, ko skaļruņi sūta tīklā, pēc saraksta, ko katrs skaļrunis glabā par pārējiem, un ātri pārbaudot katru adresi jūsu Wi-Fi tīklā.
+• Tā atceras redzētos skaļruņus un atver pēdējo lietoto.
+• Tā atver paša skaļruņa vadības lapu: atskaņošana un pauze, skaļums, saglabāto staciju taustiņi, staciju meklēšana, jūsu mūzika un grupas.
+• Ja skaļrunis netiek atrasts, varat to pievienot pēc adreses.
+
+Kas nepieciešams
+• Skaļruņi, kuros jau darbojas STR. Bez STR lietotne neatrod neko, ko varētu vadīt. Ja tā redz skaļruņus bez STR, tā par to paziņo un norāda uz datora programmu.
+• Tālrunis vai planšete tajā pašā mājas tīklā, kurā ir skaļruņi. Lietotne tos atrod tikai tur, nevis internetā vai mobilajā tīklā.
+[apple]• Piekļuve lokālajam tīklam. Atļaujiet to, kad lietotne to lūdz.
+
+Privātums
+Bez konta, bez reklāmām, bez izsekošanas, bez analīzes. Lietotne sazinās ar skaļruņiem jūsu tīklā. Meklējot staciju, meklētie vārdi tiek nosūtīti uz publisko katalogu radio-browser.info, un daži logotipi un vāciņi tiek ielādēti no interneta. Saites uz vietnēm, piemēram, st-reborn.de, tiek atvērtas pārlūkā.
+
+Par projektu
+Es veidoju STR brīvajā laikā, lai šie skaļruņi darbotos arī pēc to mākoņpakalpojuma beigām. ST Reborn ir bezmaksas un atvērtā koda (Apache License 2.0).
+
+"SoundTouch" un "Bose" ir Bose Corporation reģistrētas preču zīmes. ST Reborn ir neoficiāls kopienas projekts, kas nav saistīts ar Bose, un Bose to nav ne atbalstījis, ne pilnvarojis. Lietotne tiek piedāvāta tāda, kāda tā ir, un jūs to lietojat uz savu atbildību.

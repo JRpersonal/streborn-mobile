@@ -1,0 +1,1 @@
+STR,altoparlante,telecomando,radio internet,radio,preset,wifi,rete di casa,multiroom,musica,cassa

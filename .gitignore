@@ -57,6 +57,11 @@ key.properties
 *.keystore
 *.p8
 
+# Store pictures live on the branch store-media (tool/make_screenshots.py)
+fastlane/metadata/android/*/images/*Screenshots/
+fastlane/metadata/android/*/images/featureGraphic.png
+fastlane/screenshots/
+
 # fastlane run output
 fastlane/report.xml
 fastlane/Preview.html

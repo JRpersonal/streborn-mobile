@@ -1,0 +1,24 @@
+ST Reborn hittar de högtalare i ditt hemnätverk som kör STR och öppnar deras fjärrkontroll med ett tryck.
+
+Ställ först in dina högtalare med den kostnadsfria appen ST Reborn för Windows, Mac eller Linux. Du hittar den på st-reborn.de. Den lägger in STR en gång på varje högtalare. Därefter räcker den här appen på telefonen eller surfplattan.
+
+Appen fungerar med Bose SoundTouch-högtalare som kör det kostnadsfria programmet STR.
+
+Vad appen gör
+• Den letar efter dina högtalare på flera sätt samtidigt: högtalarnas meddelanden i nätverket, listan som varje högtalare har över de andra och en snabb kontroll av varje adress i ditt wifi.
+• Den minns högtalarna den har sett och öppnar den du använde senast.
+• Den öppnar högtalarens egen fjärrkontrollsida: spela och pausa, volym, snabbvalsknappar, stationssökning, din egen musik och grupper.
+• Om en högtalare inte hittas kan du lägga till den med dess adress.
+
+Vad du behöver
+• Högtalare som redan kör STR. Utan STR hittar appen inget den kan styra. Ser den högtalare utan STR säger den till och hänvisar dig till datorappen.
+• Din telefon eller surfplatta i samma hemnätverk som högtalarna. Appen hittar dem bara där, inte via internet eller mobilnätet.
+• Åtkomst till det lokala nätverket. Tillåt den när appen frågar.
+
+Integritet
+Inget konto, ingen reklam, ingen spårning, ingen analys. Appen pratar med högtalarna i ditt nätverk. När du söker efter en station skickas sökorden till den öppna katalogen radio-browser.info, och en del logotyper och omslag laddas från internet. Länkar till webbplatser, som st-reborn.de, öppnas i din webbläsare.
+
+Om projektet
+Jag bygger STR på min fritid så att högtalarna fortsätter att fungera sedan deras molntjänst lagts ner. ST Reborn är gratis och har öppen källkod (Apache License 2.0).
+
+"SoundTouch" och "Bose" är registrerade varumärken som tillhör Bose Corporation. ST Reborn är ett inofficiellt communityprojekt utan koppling till Bose och utan stöd eller godkännande från Bose. Appen tillhandahålls i befintligt skick och du använder den på egen risk.

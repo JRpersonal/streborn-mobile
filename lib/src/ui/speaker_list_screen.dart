@@ -10,6 +10,7 @@ import '../discovery/speaker.dart';
 import '../platform/device_platform.dart';
 import 'about_screen.dart';
 import 'add_speaker_dialog.dart';
+import 'readable_width.dart';
 import 'speaker_screen.dart';
 
 /// The native speaker list: what discovery found, merged, with refresh,
@@ -203,7 +204,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                     ? _FirstRunGuide(controller: _c, onSearchAgain: _refresh)
                     : _EmptyState(controller: _c))
                 : ListView(
-                    padding: const EdgeInsets.only(bottom: 96),
+                    padding: readable(context, const EdgeInsets.only(bottom: 96)),
                     children: [
                       if (_c.localNetworkDenied)
                         _LocalNetworkDenied(controller: _c),
@@ -278,7 +279,9 @@ class _StatusLine extends StatelessWidget {
 /// the device the app runs on.
 String deviceArg(DeviceKind k) => switch (k) {
       DeviceKind.android => 'android',
+      DeviceKind.tablet => 'tablet',
       DeviceKind.iphone => 'iphone',
+      DeviceKind.ipad => 'ipad',
       DeviceKind.mac => 'mac',
       DeviceKind.tv => 'tv',
     };
@@ -302,7 +305,7 @@ class _EmptyState extends StatelessWidget {
     }
     // A ListView, not a Column, so pull to refresh works on an empty list.
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 64, 24, 96),
+      padding: readable(context, const EdgeInsets.fromLTRB(24, 64, 24, 96)),
       children: [
         Icon(Icons.speaker_group_outlined,
             size: 64, color: Theme.of(context).colorScheme.outline),
@@ -327,7 +330,7 @@ class _EmptyState extends StatelessWidget {
 }
 
 /// iOS or macOS refused local network access: say where to allow it, and on
-/// an iPhone offer to open the app's settings page (it has the switch).
+/// an iPhone or iPad offer to open the app's settings page (it has the switch).
 class _LocalNetworkDenied extends StatelessWidget {
   const _LocalNetworkDenied({required this.controller});
   final DiscoveryController controller;
@@ -344,7 +347,7 @@ class _LocalNetworkDenied extends StatelessWidget {
             icon: Icons.lock_outline,
             text: l.localNetworkDenied(deviceArg(kind)),
           ),
-          if (kind == DeviceKind.iphone) ...[
+          if (kind == DeviceKind.iphone || kind == DeviceKind.ipad) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
               icon: const Icon(Icons.settings_outlined),
@@ -405,7 +408,8 @@ class _FirstRunGuide extends StatelessWidget {
     // network is right then), nor without any home network (said below).
     final wifiHintOnTop = stock.isEmpty && !controller.noLanAddress;
     return ListView(
-      padding: EdgeInsets.fromLTRB(24, wifiHintOnTop ? 16 : 48, 24, 96),
+      padding: readable(
+          context, EdgeInsets.fromLTRB(24, wifiHintOnTop ? 16 : 48, 24, 96)),
       children: [
         if (wifiHintOnTop) ...[
           _HintCard(

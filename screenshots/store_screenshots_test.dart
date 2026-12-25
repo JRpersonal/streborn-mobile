@@ -1,5 +1,5 @@
 // Store screenshots: renders the real app with demo speakers at each store
-// size, in English and German, and writes PNGs. Not part of the normal suite
+// size, in every store language, and writes PNGs. Not part of the normal suite
 // (`flutter test` runs test/ only). Run everything with
 //
 //   python tool/make_screenshots.py
@@ -18,6 +18,7 @@
 // Demo data only: placeholder names, addresses from 192.0.2.0/24
 // (documentation range), placeholder device ids.
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -37,51 +38,75 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import '../test/support/fakes.dart';
 
 class Device {
-  const Device(this.dir, this.pixels, this.dpr, this.platform);
+  const Device(this.dir, this.pixels, this.dpr, this.kind);
 
-  /// Folder under store/screenshots/.
+  /// Folder under build/store-shots/.
   final String dir;
 
   /// The store size in pixels (portrait).
   final Size pixels;
   final double dpr;
-  final TargetPlatform platform;
+  final DeviceKind kind;
+
+  TargetPlatform get platform =>
+      kind.isApple ? TargetPlatform.iOS : TargetPlatform.android;
 }
 
 /// Keep in step with DEVICES in tool/shoot_phone_page.mjs.
 const devices = [
-  Device('android', Size(1080, 1920), 2.5, TargetPlatform.android),
-  Device('iphone-6.9', Size(1320, 2868), 3, TargetPlatform.iOS),
+  Device('android', Size(1080, 1920), 2.5, DeviceKind.android),
+  Device('android-7in', Size(1200, 1920), 2, DeviceKind.tablet),
+  Device('android-10in', Size(1600, 2560), 2, DeviceKind.tablet),
+  Device('iphone-6.9', Size(1320, 2868), 3, DeviceKind.iphone),
+  Device('ipad-13', Size(2064, 2752), 2, DeviceKind.ipad),
 ];
 
-/// Store locale folder and the app locale it is rendered in.
-const languages = {'en-US': Locale('en', 'US'), 'de-DE': Locale('de', 'DE')};
+/// One line of store/languages.json, which tool/shoot_phone_page.mjs and
+/// tool/store_texts.py read too.
+class Language {
+  Language(Map<String, dynamic> j)
+      : app = j['app'] as String,
+        page = j['page'] as String,
+        apple = j['appstore'] != null,
+        font = j['font'] as String?,
+        rooms = (j['rooms'] as List).cast<String>();
 
-/// Page language code used by tool/shoot_phone_page.mjs.
-const pageLang = {'en-US': 'en', 'de-DE': 'de'};
+  final String app;
+  final String page;
+  final bool apple;
 
-/// Demo speaker names per store language. tool/shoot_phone_page.mjs renames
-/// the speakers on the captured page the same way.
-const speakerNames = {
-  'en-US': (
-    living: 'Living Room',
-    kitchen: 'Kitchen',
-    bedroom: 'Bedroom',
-    office: 'Office',
-  ),
-  'de-DE': (
-    living: 'Wohnzimmer',
-    kitchen: 'Küche',
-    bedroom: 'Schlafzimmer',
-    office: 'Büro',
-  ),
-};
+  /// The script Roboto has no letters for, or null.
+  final String? font;
+
+  /// The demo speakers: living room, kitchen, bedroom, office.
+  final List<String> rooms;
+
+  Locale get locale => switch (app.split('_')) {
+        [final l, final script] =>
+          Locale.fromSubtags(languageCode: l, scriptCode: script),
+        _ => Locale(app),
+      };
+}
+
+/// A run draws one script (STR_SHOT_FONT, a key of [scriptFonts]) because a
+/// font stays loaded for the whole process. STR_SHOT_LANGS=de,fr limits it.
+final script = Platform.environment['STR_SHOT_FONT'] ?? '';
+final only = (Platform.environment['STR_SHOT_LANGS'] ?? '')
+    .split(',')
+    .where((l) => l.isNotEmpty);
+final languages = [
+  for (final j
+      in jsonDecode(File('$root/store/languages.json').readAsStringSync())
+          as List)
+    Language(j as Map<String, dynamic>),
+].where((l) =>
+    (l.font ?? '') == script && (only.isEmpty || only.contains(l.app)));
 
 final root = Directory.current.path;
-String rawDir(Device d, String lang) =>
-    '$root/build/store-shots/raw/${d.dir}/$lang';
-String pageShot(Device d, String lang, String view) =>
-    '$root/build/store-shots/page/${d.dir}/${pageLang[lang]}/$view.png';
+String rawDir(Device d, Language l) =>
+    '$root/build/store-shots/raw/${d.dir}/${l.app}';
+String pageShot(Device d, Language l, String view) =>
+    '$root/build/store-shots/page/${d.dir}/${l.page}/$view.png';
 
 void main() {
   setUpAll(() async {
@@ -90,20 +115,21 @@ void main() {
   });
 
   for (final d in devices) {
-    for (final lang in languages.keys) {
-      testWidgets('store screenshots ${d.dir} $lang', (tester) async {
+    for (final lang in languages) {
+      if (d.kind.isApple && !lang.apple) continue;
+      testWidgets('store screenshots ${d.dir} ${lang.app}', (tester) async {
         await _shootAll(tester, d, lang);
       });
     }
   }
 }
 
-Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
+Future<void> _shootAll(WidgetTester tester, Device d, Language lang) async {
   tester.view.physicalSize = d.pixels;
   tester.view.devicePixelRatio = d.dpr;
   tester.view.padding = FakeViewPadding.zero;
   tester.view.viewPadding = FakeViewPadding.zero;
-  tester.platformDispatcher.localesTestValue = [languages[lang]!];
+  tester.platformDispatcher.localesTestValue = [lang.locale];
   tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
   debugDefaultTargetPlatformOverride = d.platform;
   // flutter_test draws shadows as black outlines and the app shows the
@@ -116,7 +142,12 @@ Future<void> _shootAll(WidgetTester tester, Device d, String lang) async {
       v: await tester.runAsync(() => _decode(File(pageShot(d, lang, v)))),
   };
 
-  final n = speakerNames[lang]!;
+  final n = (
+    living: lang.rooms[0],
+    kitchen: lang.rooms[1],
+    bedroom: lang.rooms[2],
+    office: lang.rooms[3],
+  );
   try {
     // 1. The speaker list: four STR speakers on the demo network.
     final lan = FakeLan()
@@ -241,9 +272,7 @@ Future<void> _pumpApp(
           requirePrivateLan: false,
           // The hints are worded for the device (the iOS sets name the
           // iPhone's settings path).
-          platform: StaticDevicePlatform(device.platform == TargetPlatform.iOS
-              ? DeviceKind.iphone
-              : DeviceKind.android),
+          platform: StaticDevicePlatform(device.kind),
         ),
       ),
     ),
@@ -286,6 +315,16 @@ Future<ui.Image> _decode(File f) async {
 
 // ---- fonts ---------------------------------------------------------------
 
+/// The PC's own fonts for the scripts Roboto has no letters for. They are only
+/// drawn into the pictures, never copied anywhere.
+const _win = 'C:/Windows/Fonts';
+const scriptFonts = {
+  'arabic': ['$_win/segoeui.ttf', '$_win/segoeuib.ttf'],
+  'japanese': ['$_win/YuGothM.ttc', '$_win/YuGothB.ttc'],
+  'simplified': ['$_win/msyh.ttc', '$_win/msyhbd.ttc'],
+  'traditional': ['$_win/msjh.ttc', '$_win/msjhbd.ttc'],
+};
+
 /// Widget tests draw every glyph as a box unless real fonts are loaded.
 /// Roboto and the Material icons come with the Flutter SDK. Roboto also
 /// stands in for the iOS system font (San Francisco is not on this machine
@@ -296,18 +335,22 @@ Future<void> _loadFonts() async {
   Future<void> family(String name, List<String> files) async {
     final loader = FontLoader(name);
     for (final f in files) {
-      final bytes = File('${dir.path}/$f').readAsBytesSync();
+      final bytes =
+          File(f.contains('/') ? f : '${dir.path}/$f').readAsBytesSync();
       loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
     await loader.load();
   }
 
-  const roboto = [
-    'roboto-regular.ttf',
-    'roboto-medium.ttf',
-    'roboto-bold.ttf',
-    'roboto-light.ttf',
-  ];
+  // A widget test has no font fallback, so a script Roboto lacks takes its
+  // place entirely.
+  final roboto = scriptFonts[script] ??
+      const [
+        'roboto-regular.ttf',
+        'roboto-medium.ttf',
+        'roboto-bold.ttf',
+        'roboto-light.ttf',
+      ];
   for (final name in [
     'Roboto',
     'CupertinoSystemText',

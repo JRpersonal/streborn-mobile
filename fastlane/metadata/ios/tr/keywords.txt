@@ -1,0 +1,1 @@
+STR,hoparlör,uzaktan kumanda,internet radyosu,radyo,wifi,ev ağı,çoklu oda,müzik,istasyon

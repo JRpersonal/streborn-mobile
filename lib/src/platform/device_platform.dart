@@ -5,22 +5,28 @@ import 'package:flutter/services.dart';
 
 /// What the app runs on, as far as the wording of hints goes.
 enum DeviceKind {
-  /// An Android phone or tablet (or anything else that is not Apple).
+  /// An Android phone (or anything else that is not Apple).
   android,
 
-  /// An iPhone (or an iPad running the iPhone app).
+  /// An Android tablet.
+  tablet,
+
+  /// An iPhone.
   iphone,
+
+  /// An iPad.
+  ipad,
 
   /// An Android TV (Google TV, a projector, a Fire TV): no touch screen, the
   /// remote's arrows and OK steer the app.
   tv,
 
-  /// The iPhone app on an Apple-silicon Mac ("Designed for iPhone"). The
+  /// The iPad app on an Apple-silicon Mac ("Designed for iPad"). The
   /// settings live in System Settings, and the Mac may be wired, so hints
   /// say "this Mac" and "network", never "Wi-Fi".
   mac;
 
-  bool get isApple => this == iphone || this == mac;
+  bool get isApple => this == iphone || this == ipad || this == mac;
 }
 
 /// Whether the OS lets the app use the local network (iOS 14+ and macOS
@@ -57,7 +63,7 @@ abstract class DevicePlatform {
 /// [DevicePlatform] over the app's own method channel
 /// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`, and Android's
 /// `MainActivity`). Android only does the volume keys and says whether it is a
-/// TV: there is no local network permission before Android 17.
+/// TV or a tablet: there is no local network permission before Android 17.
 class ChannelDevicePlatform implements DevicePlatform {
   ChannelDevicePlatform._(this.kind) {
     _channel.setMethodCallHandler(_onCall);
@@ -69,24 +75,30 @@ class ChannelDevicePlatform implements DevicePlatform {
   /// not come within a second counts as an iPhone.
   static Future<ChannelDevicePlatform> detect() async {
     if (!Platform.isIOS) {
-      var tv = const bool.fromEnvironment('STR_TV');
-      try {
-        tv = tv ||
-            (await _channel
-                    .invokeMethod<bool>('isTv')
-                    .timeout(const Duration(seconds: 1)) ??
-                false);
-      } catch (_) {}
-      return ChannelDevicePlatform._(tv ? DeviceKind.tv : DeviceKind.android);
+      final tv =
+          const bool.fromEnvironment('STR_TV') || await _ask('isTv');
+      if (tv) return ChannelDevicePlatform._(DeviceKind.tv);
+      return ChannelDevicePlatform._(
+          await _ask('isTablet') ? DeviceKind.tablet : DeviceKind.android);
     }
-    var mac = false;
+    // The Mac first: the iPad app on a Mac says it is an iPad.
+    if (await _ask('isiOSAppOnMac')) {
+      return ChannelDevicePlatform._(DeviceKind.mac);
+    }
+    return ChannelDevicePlatform._(
+        await _ask('isTablet') ? DeviceKind.ipad : DeviceKind.iphone);
+  }
+
+  /// A yes or no from the platform; no answer within a second counts as no.
+  static Future<bool> _ask(String method) async {
     try {
-      mac = await _channel
-              .invokeMethod<bool>('isiOSAppOnMac')
+      return await _channel
+              .invokeMethod<bool>(method)
               .timeout(const Duration(seconds: 1)) ??
           false;
-    } catch (_) {}
-    return ChannelDevicePlatform._(mac ? DeviceKind.mac : DeviceKind.iphone);
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
+import 'readable_width.dart';
 
 /// The legal notice. Its trademark and "unofficial" lines are required in
 /// every STR client (README, website footer, app About); do not remove them.
@@ -26,7 +27,7 @@ class AboutScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.about)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: readable(context, const EdgeInsets.all(16)),
         children: [
           para('${l.appTitle} $appVersion', t.headlineSmall),
           para(l.aboutWhat),

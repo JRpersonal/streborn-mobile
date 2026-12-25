@@ -1,0 +1,24 @@
+ST Reborn trouve les enceintes de votre réseau domestique sur lesquelles STR fonctionne et ouvre leur télécommande d'une simple pression.
+
+Configurez d'abord vos enceintes avec l'app gratuite ST Reborn pour Windows, Mac ou Linux. Vous la trouverez sur st-reborn.de. Elle installe STR une seule fois sur chaque enceinte. Ensuite, cette app suffit sur votre téléphone ou votre tablette.
+
+Elle fonctionne avec les enceintes Bose SoundTouch équipées du logiciel gratuit STR.
+
+Ce que fait l'app
+• Elle cherche vos enceintes de plusieurs façons à la fois : les annonces des enceintes sur le réseau, la liste que chaque enceinte tient des autres et une vérification rapide de chaque adresse de votre Wi-Fi.
+• Elle retient les enceintes déjà vues et ouvre la dernière utilisée.
+• Elle ouvre la page de commande de l'enceinte : lecture et pause, volume, touches de présélection, recherche de stations, votre propre musique et les groupes.
+• Si une enceinte n'est pas trouvée, vous pouvez l'ajouter par son adresse.
+
+Ce qu'il vous faut
+• Des enceintes sur lesquelles STR fonctionne déjà. Sans STR, l'app ne trouve rien à piloter. Si elle voit des enceintes sans STR, elle vous le dit et vous oriente vers l'app pour ordinateur.
+• Votre téléphone ou votre tablette sur le même réseau domestique que les enceintes. L'app ne les trouve que là, pas par internet ni par le réseau mobile.
+• L'accès au réseau local. Autorisez-le quand l'app le demande.
+
+Confidentialité
+Pas de compte, pas de publicité, pas de suivi, pas d'analyse. L'app communique avec les enceintes de votre réseau. Quand vous cherchez une station, les mots recherchés sont envoyés à l'annuaire public radio-browser.info, et certains logos et pochettes sont chargés depuis internet. Les liens vers des sites comme st-reborn.de s'ouvrent dans votre navigateur.
+
+À propos du projet
+Je développe STR sur mon temps libre pour que ces enceintes continuent de fonctionner après l'arrêt de leur service cloud. ST Reborn est gratuit et open source (Apache License 2.0).
+
+« SoundTouch » et « Bose » sont des marques déposées de Bose Corporation. ST Reborn est un projet communautaire non officiel, sans lien avec Bose, ni approuvé ni autorisé par Bose. L'app est fournie en l'état, et vous l'utilisez à vos propres risques.

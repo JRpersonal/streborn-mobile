@@ -1,0 +1,24 @@
+ST Reborn, ev ağında STR çalışan hoparlörleri bulur ve uzaktan kumandalarını tek dokunuşla açar.
+
+Önce hoparlörlerini Windows, Mac veya Linux için ücretsiz ST Reborn uygulamasıyla kur. Uygulamayı st-reborn.de adresinde bulursun. STR'yi her hoparlöre bir kez yükler. Ondan sonra telefonunda veya tabletinde yalnızca bu uygulama yeter.
+
+Ücretsiz STR yazılımını çalıştıran Bose SoundTouch hoparlörlerle çalışır.
+
+Uygulama ne yapar
+• Hoparlörlerini aynı anda birkaç yoldan arar: hoparlörlerin ağdaki duyuruları, her hoparlörün diğerleri için tuttuğu liste ve Wi-Fi ağındaki her adresin hızlı bir kontrolü.
+• Gördüğü hoparlörleri hatırlar ve en son kullandığını açar.
+• Hoparlörün kendi kumanda sayfasını açar: oynat ve duraklat, ses düzeyi, hazır tuşlar, istasyon arama, kendi müziğin ve gruplar.
+• Bir hoparlör bulunamazsa adresiyle ekleyebilirsin.
+
+Neye ihtiyacın var
+• STR'nin zaten çalıştığı hoparlörler. STR olmadan uygulama kontrol edebileceği bir şey bulamaz. STR'siz hoparlör görürse bunu söyler ve seni masaüstü uygulamasına yönlendirir.
+• Hoparlörlerle aynı ev ağında olan bir telefon veya tablet. Uygulama onları yalnızca orada bulur, internet veya mobil ağ üzerinden bulmaz.
+• Yerel ağ erişimi. Uygulama sorduğunda izin ver.
+
+Gizlilik
+Hesap yok, reklam yok, izleme yok, analiz yok. Uygulama ağındaki hoparlörlerle konuşur. İstasyon aradığında arama sözcükleri herkese açık radio-browser.info dizinine gider, bazı logolar ve kapaklar internetten yüklenir. st-reborn.de gibi web sitesi bağlantıları tarayıcında açılır.
+
+Proje hakkında
+STR'yi boş zamanlarımda geliştiriyorum; amacım bulut hizmetleri sona eren bu hoparlörlerin çalışmaya devam etmesi. ST Reborn ücretsiz ve açık kaynaklıdır (Apache License 2.0).
+
+"SoundTouch" ve "Bose", Bose Corporation'ın tescilli markalarıdır. ST Reborn topluluk tarafından geliştirilen resmi olmayan bir projedir; Bose ile bağlantılı değildir, Bose tarafından desteklenmemiş ve yetkilendirilmemiştir. Uygulama olduğu gibi sunulur ve kullanım riski sana aittir.

@@ -213,9 +213,8 @@ the Runner target alone switches to manual signing for the release build (the
 plugin frameworks stay unsigned), `flutter build ipa` exports with the
 profile, and `upload_to_testflight` sends the IPA without waiting for Apple's
 processing (10 to 30 minutes). Platform `listing` also uploads the texts and
-screenshots in
-`fastlane/metadata/ios/` and `fastlane/screenshots/` (`fastlane ios listing`,
-no binary, no review).
+screenshots
+(`fastlane ios listing`, no binary, no review).
 
 ## Icons
 
@@ -225,7 +224,7 @@ regenerates every Android and iOS icon and `store/play-icon-512.png` /
 
 ## Store screenshots and feature graphic
 
-`python tool/make_screenshots.py` and `python tool/make_feature_graphic.py`
+`python tool/make_screenshots.py` and then the same with `--publish`
 regenerate them; what they need and what they write is in
 [STORE.md](STORE.md#regenerating). Rerun them when a screen or the
 speaker's phone page changes visibly.

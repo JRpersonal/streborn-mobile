@@ -1,0 +1,1 @@
+Najpierw skonfiguruj głośniki w bezpłatnej aplikacji ST Reborn na Windows, Mac lub Linux. Potem ta aplikacja znajdzie je w sieci domowej i otworzy ich pilota.

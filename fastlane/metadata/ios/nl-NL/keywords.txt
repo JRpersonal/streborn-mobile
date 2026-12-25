@@ -1,0 +1,1 @@
+STR,speaker,afstandsbediening,internetradio,radio,presets,wifi,thuisnetwerk,multiroom,muziek

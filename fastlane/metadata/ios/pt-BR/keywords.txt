@@ -1,0 +1,1 @@
+STR,caixa de som,controle remoto,rádio online,rádio,wifi,rede doméstica,multiroom,música
