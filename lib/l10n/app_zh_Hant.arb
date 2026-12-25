@@ -41,6 +41,8 @@
   "aboutPrivacy": "本 App 控制你區域網路上的喇叭。電台搜尋會連到 radio-browser.info 目錄，部分圖片來自網際網路。沒有使用分析，沒有追蹤，沒有廣告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依 Apache License 2.0 授權。",
   "aboutFeedback": "回報問題",
+  "aboutFeedbackMail": "用郵件傳送意見",
+  "mailAddressCopied": "沒有開啟郵件 App。已複製地址 {address}。",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "開放原始碼授權",
   "fileCopied": "分享選單沒有打開，所以檔案內容已複製到剪貼簿。請把它貼到你的訊息中。",

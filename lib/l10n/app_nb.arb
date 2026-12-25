@@ -41,6 +41,8 @@
   "aboutPrivacy": "Appen styrer høyttalere i det lokale nettverket ditt. Stasjonssøk går til katalogen radio-browser.info, og noen bilder kommer fra internett. Ingen analyse, ingen sporing, ingen reklame.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Lisensiert under Apache License 2.0.",
   "aboutFeedback": "Meld fra om et problem",
+  "aboutFeedbackMail": "Send tilbakemelding på e-post",
+  "mailAddressCopied": "Ingen e-postapp åpnet seg. Adressen {address} er kopiert.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Lisenser for åpen kildekode",
   "fileCopied": "Delingsmenyen åpnet seg ikke, så innholdet i filen ble kopiert til utklippstavlen. Lim det inn i meldingen din.",

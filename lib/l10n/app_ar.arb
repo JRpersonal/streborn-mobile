@@ -41,6 +41,8 @@
   "aboutPrivacy": "يتحكم التطبيق في السمّاعات في شبكتك المحلية. يُرسل البحث عن المحطات إلى دليل radio-browser.info، وتأتي بعض الصور من الإنترنت. لا تحليلات ولا تتبّع ولا إعلانات.",
   "aboutCopyright": "STR (SoundTouch Reborn)، حقوق النشر 2026 Jens Roggenfelder (JRpersonal). مرخّص بموجب Apache License 2.0.",
   "aboutFeedback": "الإبلاغ عن مشكلة",
+  "aboutFeedbackMail": "إرسال ملاحظات بالبريد الإلكتروني",
+  "mailAddressCopied": "لم يُفتح أي تطبيق بريد. تم نسخ العنوان {address}.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "تراخيص المصادر المفتوحة",
   "fileCopied": "لم تُفتح قائمة المشاركة، لذلك نُسخ محتوى الملف إلى الحافظة. الصقه في رسالتك.",

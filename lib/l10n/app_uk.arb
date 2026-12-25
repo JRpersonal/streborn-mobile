@@ -41,6 +41,8 @@
   "aboutPrivacy": "Застосунок керує колонками у вашій локальній мережі. Пошук станцій звертається до каталогу radio-browser.info, а деякі зображення надходять з інтернету. Жодної аналітики, жодного стеження, жодної реклами.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Ліцензовано за Apache License 2.0.",
   "aboutFeedback": "Повідомити про проблему",
+  "aboutFeedbackMail": "Надіслати відгук поштою",
+  "mailAddressCopied": "Поштовий застосунок не відкрився. Адресу {address} скопійовано.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Ліцензії відкритого коду",
   "fileCopied": "Меню «Поділитися» не відкрилося, тому вміст файлу скопійовано в буфер обміну. Вставте його у своє повідомлення.",

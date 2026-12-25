@@ -41,6 +41,8 @@
   "aboutPrivacy": "O app controla caixas de som na sua rede local. As buscas de estações vão para o diretório radio-browser.info e algumas imagens vêm da internet. Sem análise de uso, sem rastreamento, sem anúncios.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licenciado sob a Apache License 2.0.",
   "aboutFeedback": "Relatar um problema",
+  "aboutFeedbackMail": "Enviar feedback por e-mail",
+  "mailAddressCopied": "Nenhum app de e-mail abriu. O endereço {address} foi copiado.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Licenças de código aberto",
   "fileCopied": "O menu de compartilhamento não abriu, então o conteúdo do arquivo foi copiado para a área de transferência. Cole-o na sua mensagem.",

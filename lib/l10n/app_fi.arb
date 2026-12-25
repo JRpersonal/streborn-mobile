@@ -41,6 +41,8 @@
   "aboutPrivacy": "Sovellus ohjaa kaiuttimia paikallisverkossasi. Asemahaut menevät radio-browser.info-hakemistoon, ja osa kuvista tulee internetistä. Ei analytiikkaa, ei seurantaa, ei mainoksia.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Lisensoitu Apache License 2.0 -lisenssillä.",
   "aboutFeedback": "Ilmoita ongelmasta",
+  "aboutFeedbackMail": "Lähetä palautetta sähköpostilla",
+  "mailAddressCopied": "Sähköpostisovellus ei avautunut. Osoite {address} kopioitiin.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Avoimen lähdekoodin lisenssit",
   "fileCopied": "Jakovalikko ei avautunut, joten tiedoston sisältö kopioitiin leikepöydälle. Liitä se viestiisi.",
