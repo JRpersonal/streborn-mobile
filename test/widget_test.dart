@@ -69,6 +69,8 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('not affiliated with, endorsed by, or authorized by Bose'),
         findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Send feedback by mail'), 100);
+    await tester.scrollUntilVisible(find.text('st-reborn.de'), 100);
     expect(find.text('st-reborn.de'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
