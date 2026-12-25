@@ -41,6 +41,8 @@
   "aboutPrivacy": "L’app comanda gli altoparlanti nella tua rete locale. Le ricerche di stazioni passano dall’elenco radio-browser.info e alcune immagini arrivano da internet. Nessuna analisi, nessun tracciamento, nessuna pubblicità.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Distribuito con licenza Apache License 2.0.",
   "aboutFeedback": "Segnala un problema",
+  "aboutFeedbackMail": "Invia un feedback via e-mail",
+  "mailAddressCopied": "Non si è aperta nessuna app di posta. L’indirizzo {address} è stato copiato.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Licenze open source",
   "fileCopied": "Il menu di condivisione non si è aperto, quindi il contenuto del file è stato copiato negli appunti. Incollalo nel tuo messaggio.",

@@ -41,6 +41,8 @@
   "aboutPrivacy": "Uygulama yerel ağındaki hoparlörleri yönetir. İstasyon araması radio-browser.info dizinine gider, bazı resimler internetten gelir. Analiz yok, izleme yok, reklam yok.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Apache License 2.0 ile lisanslanmıştır.",
   "aboutFeedback": "Sorun bildir",
+  "aboutFeedbackMail": "E-postayla geri bildirim gönder",
+  "mailAddressCopied": "Hiçbir e-posta uygulaması açılmadı. {address} adresi kopyalandı.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Açık kaynak lisansları",
   "fileCopied": "Paylaşım menüsü açılmadı, bu yüzden dosyanın içeriği panoya kopyalandı. Mesajına yapıştır.",

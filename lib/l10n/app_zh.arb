@@ -41,6 +41,8 @@
   "aboutPrivacy": "本应用控制你本地网络中的音箱。电台搜索会访问 radio-browser.info 目录，部分图片来自互联网。没有统计分析，没有跟踪，没有广告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依据 Apache License 2.0 授权。",
   "aboutFeedback": "报告问题",
+  "aboutFeedbackMail": "通过邮件发送反馈",
+  "mailAddressCopied": "没有打开邮件应用。已复制地址 {address}。",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "开源许可证",
   "fileCopied": "分享菜单没有打开，所以文件内容已复制到剪贴板。请把它粘贴到你的消息中。",

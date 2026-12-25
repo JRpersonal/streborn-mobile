@@ -41,6 +41,8 @@
   "aboutPrivacy": "Programa valdo kolonėles jūsų vietiniame tinkle. Stočių paieška kreipiasi į katalogą radio-browser.info, o kai kurie paveikslėliai atkeliauja iš interneto. Jokios analitikos, jokio sekimo, jokių reklamų.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licencijuota pagal Apache License 2.0.",
   "aboutFeedback": "Pranešti apie problemą",
+  "aboutFeedbackMail": "Siųsti atsiliepimą el. paštu",
+  "mailAddressCopied": "Neatsidarė jokia el. pašto programa. Adresas {address} nukopijuotas.",
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Atvirojo kodo licencijos",
   "fileCopied": "Bendrinimo meniu neatsidarė, todėl failo turinys nukopijuotas į iškarpinę. Įklijuokite jį į savo žinutę.",

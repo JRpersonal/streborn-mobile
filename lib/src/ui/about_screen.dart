@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,6 +18,32 @@ class AboutScreen extends StatelessWidget {
   /// The bug form for this app (.github/ISSUE_TEMPLATE in the STR repo).
   static final feedbackUrl = Uri.parse(
       'https://github.com/JRpersonal/streborn/issues/new?template=mobile-beta-bug.yml&appversion=$appVersion');
+
+  static const feedbackAddress = 'str@sichtbar-app.de';
+
+  /// A mail for people without a GitHub account. App version and system stand
+  /// below the space for the text, so the sender sees everything that is sent.
+  static Uri feedbackMail(String system) => Uri.parse(
+      'mailto:$feedbackAddress'
+      '?subject=${Uri.encodeComponent('ST Reborn app feedback')}'
+      '&body=${Uri.encodeComponent('\n\n\nST Reborn $appVersion, $system')}');
+
+  static Future<void> _mail(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final uri = feedbackMail(
+        '${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      opened = false;
+    }
+    if (opened) return;
+    await Clipboard.setData(const ClipboardData(text: feedbackAddress));
+    messenger.showSnackBar(
+        SnackBar(content: Text(l.mailAddressCopied(feedbackAddress))));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +65,14 @@ class AboutScreen extends StatelessWidget {
           para(l.aboutAsIs),
           para(l.aboutPrivacy),
           para(l.aboutCopyright, t.bodySmall),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.mail_outlined),
+              label: Text(l.aboutFeedbackMail),
+              onPressed: () => _mail(context),
+            ),
+          ),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
