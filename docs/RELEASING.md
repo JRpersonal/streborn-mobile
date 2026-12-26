@@ -165,6 +165,112 @@ app added to its permissions.
 - Platform `listing` uploads the texts, icon, feature graphic and screenshots
   from `fastlane/metadata/android/` (`fastlane android listing`).
 
+## APK without Google Play
+
+For phones without Google Play (GrapheneOS, asked for in
+[streborn#2798](https://github.com/JRpersonal/streborn/issues/2798)) the
+release workflow can also publish the APK as a GitHub release of this
+repository. **It is off** until the owner switches it on. The facts below were
+checked on 2026-12-26.
+
+### Switching it on and off
+
+```sh
+gh variable set PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile -b true
+gh variable delete PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile   # off again
+```
+
+(or Settings > Secrets and variables > Actions > Variables). From then on
+every Release run from `main` with platform `android` or `both` and
+`play_status` `completed` also builds the APK, checks that it carries the same
+certificate as the app bundle, and, once the Play upload went through,
+publishes the release `android-v<version>-<build>`:
+
+- `ST-Reborn-Android.apk`, one file for all processor types (about 55 MB; the
+  name never changes, so `releases/latest/download/ST-Reborn-Android.apk` is
+  a permanent link),
+- `ST-Reborn-Android.apk.sha256`,
+- a Sigstore attestation
+  (`gh attestation verify ST-Reborn-Android.apk --repo JRpersonal/streborn-mobile`).
+
+It is a normal, public release: the same build the beta testers get, at the
+same time. Without the variable a run does what it did before. If the Play
+upload fails, no APK is published. If only the last job fails, the files are
+in the run's artifact `st-reborn-android-apk-release`.
+
+### Decide the key before the first release
+
+Android updates an app only when the certificate stays the same, so the key of
+the first public APK stays for good.
+
+- **Upload key (what the workflow does).** Google Play signs with Google's
+  key, this APK carries the upload key. Changing between the two needs an
+  uninstall, and the app forgets its remembered speakers. The upload key also
+  stops being replaceable: after a reset in Play Console, everybody with the
+  APK has to uninstall and install again, and whoever steals the key can sign
+  updates for these phones.
+- **Google's key (alternative, not built).** Play makes a universal APK signed
+  with the app signing key from every uploaded bundle. Google
+  [names downloading it](https://support.google.com/googleplay/android-developer/answer/9842756)
+  as a way to distribute the same app elsewhere, and fastlane has
+  [`download_universal_apk_from_google_play`](https://docs.fastlane.tools/actions/download_universal_apk_from_google_play/)
+  for it. Both versions could then replace each other, the upload key would
+  stay replaceable, and the key is the one Play registers for developer
+  verification (below). The price: the APK comes from Google, so the
+  attestation would only say that this workflow published it, not that it was
+  built from this source.
+
+### Updates
+
+The app has no updater, and this APK gets none from Play.
+[Obtainium](https://github.com/ImranR98/Obtainium) supports GitHub releases;
+the user adds the repository address. By its source code (read on 2026-12-26,
+not tried on a phone) it compares release tags, so it also sees a new build
+of the same `x.y.z`: the build number is in the tag for that reason. It skips
+pre-releases by default, so these releases are not marked as such.
+
+### Google's developer verification
+
+- Since 30 September 2026 certified Android devices in Brazil, Indonesia,
+  Singapore and Thailand check installs from seven named stores (Google Play,
+  Galaxy Store and others). Direct downloads are not affected yet. In 2027
+  the check goes worldwide and covers all apps on certified devices
+  ([guide](https://developer.android.com/developer-verification/guides),
+  [FAQ](https://developer.android.com/developer-verification/guides/faq),
+  the answer on sideloading dated 15 July 2026).
+- What is registered is a package name together with its signing keys. Play
+  registers its apps by itself; the upload key would have to be added to
+  `de.streborn.app` in Play Console (Android developer verification >
+  Add key), which can ask for a signed proof APK. If another key has more than
+  half of the installs, adding one
+  [takes a request to Google](https://support.google.com/googleplay/android-developer/answer/16984799).
+  Do this before the 2027 rollout.
+- Without it, people on certified phones would need Google's "advanced flow"
+  (developer mode, restart, one day of waiting) or `adb`.
+- GrapheneOS: the check is for certified devices and comes through Google Play
+  services (FAQ). GrapheneOS is not a certified system and runs without Play
+  services, or with them as an ordinary sandboxed app, so it should not be
+  affected. That is a conclusion from Google's text; no official GrapheneOS
+  statement was found.
+
+### Google Play services
+
+The app does not use them. Neither `pubspec.yaml`, the plugins' Gradle files
+nor the manifest names Play services, Firebase or Play Core, and the
+`classes.dex` of a CI release APK contains no such class. It needs Android's
+own mDNS service and the system web view (Vanadium on GrapheneOS). It has not
+been run on GrapheneOS yet. If GrapheneOS asks, the app needs the Network
+permission.
+
+### F-Droid
+
+Possible in principle: the licence is Apache-2.0 and there are no proprietary
+libraries, which is what the
+[inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for. It
+means a build recipe that compiles this Flutter version and app from source, a
+review by F-Droid and usually F-Droid's own signing key (a third one), so it
+is only worth it if several people ask.
+
 ## iOS: App Store Connect
 
 Platform `ios` (or `both`) of the same workflow builds the signed IPA on
