@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:streborn_mobile/src/app.dart';
@@ -123,8 +124,9 @@ void main() {
     expect(find.text('Set up your speakers first'), findsOneWidget);
     expect(find.textContaining('free ST Reborn app for Windows, Mac or Linux'),
         findsOneWidget);
+    await tester.scrollUntilVisible(
+        find.widgetWithText(OutlinedButton, 'Search again'), 100);
     expect(find.text('Get the app for Windows, Mac or Linux'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Search again'), findsOneWidget);
     expect(find.textContaining("doesn't run STR yet"), findsNothing);
     expect(find.textContaining("don't run STR yet"), findsNothing);
     // Adding a speaker by hand stays reachable.
@@ -135,11 +137,58 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Search again'));
     await finishRound(tester);
     expect(mdns.starts, 2);
-    expect(find.text('Set up your speakers first'), findsOneWidget);
+    await tester.scrollUntilVisible(
+        find.text('Set up your speakers first'), -100);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('on a phone the guide shares the link for the computer',
+      (tester) async {
+    const channel = MethodChannel('dev.fluttercommunity.plus/share');
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async {
+      calls.add(call);
+      return 'ok';
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    await pumpApp(tester, FakeLan(), onWifi: true);
+    await finishRound(tester);
+    expect(find.textContaining('On your computer, open st-reborn.de'),
+        findsOneWidget);
+    final send = find.text('Send the link to my computer');
+    await tester.scrollUntilVisible(send, 100);
+    await tester.tap(send);
+    await tester.pump();
+    expect(calls, hasLength(1));
+    expect((calls.single.arguments as Map)['text'],
+        'https://st-reborn.de/#download');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  for (final kind in [DeviceKind.mac, DeviceKind.tv]) {
+    testWidgets('the guide has nothing to share on a ${kind.name}',
+        (tester) async {
+      await pumpApp(tester, FakeLan(),
+          onWifi: true, platform: StaticDevicePlatform(kind));
+      await finishRound(tester);
+      expect(find.textContaining('On your computer, open'),
+          kind == DeviceKind.tv ? findsOneWidget : findsNothing);
+      await tester.scrollUntilVisible(
+          find.widgetWithText(OutlinedButton, 'Search again'), 100);
+      expect(find.text('Get the app for Windows, Mac or Linux'),
+          findsOneWidget);
+      expect(find.text('Send the link to my computer'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
 
   testWidgets('nothing found: the Wi-Fi check stands above the guide',
       (tester) async {
@@ -202,7 +251,8 @@ void main() {
         find.text('Ich habe einen SoundTouch-Lautsprecher gefunden, auf dem STR '
             'noch nicht läuft: Küche'),
         findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Neu suchen'), findsOneWidget);
+    await tester.scrollUntilVisible(
+        find.widgetWithText(OutlinedButton, 'Neu suchen'), 100);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -299,7 +349,7 @@ void main() {
     await pumpApp(tester, FakeLan(),
         onWifi: true, extra: const [LocalAddress('tun0', '10.8.0.2')]);
     await finishRound(tester);
-    expect(find.textContaining('A VPN is on'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('A VPN is on'), 100);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

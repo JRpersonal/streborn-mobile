@@ -160,7 +160,7 @@ void main() {
     };
     for (final e in arbs.entries) {
       final path = e.key == 'en' ? '' : '${sitePath[e.key] ?? e.key}/';
-      expect(e.value['guideDownloadUrl'], 'https://st-reborn.de/$path#download',
+      expect(e.value['guideDownloadUrl'], 'https://st-reborn.de/$path?from=app#download',
           reason: e.key);
     }
   });
