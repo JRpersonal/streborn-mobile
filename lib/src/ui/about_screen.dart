@@ -13,7 +13,7 @@ import 'readable_width.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static final websiteUrl = Uri.parse('https://st-reborn.de');
+  static final websiteUrl = Uri.parse('https://st-reborn.de/?from=app');
 
   /// The bug form for this app (.github/ISSUE_TEMPLATE in the STR repo).
   static final feedbackUrl = Uri.parse(
