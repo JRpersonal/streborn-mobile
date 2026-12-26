@@ -14,7 +14,7 @@ private func fixture() throws -> String {
   return try String(contentsOf: url, encoding: .utf8)
 }
 
-private func version(_ id: String) -> [String: String] {
+private func agentAnswer(_ id: String) -> [String: String] {
   ["version": "v1.24.0", "build": "x", "presetRows": "2", "deviceID": id]
 }
 
@@ -87,7 +87,7 @@ final class SpeakerClientTests: XCTestCase {
         guard let (status, body) = answers[key] else { throw URLError(.cannotConnectToHost) }
         if let e = body as? URLError { throw e }
         let data =
-          (body as? String).map { Data($0.utf8) } ?? (try JSONSerialization.data(withJSONObject: body))
+          try (body as? String).map { Data($0.utf8) } ?? JSONSerialization.data(withJSONObject: body)
         return (
           data, HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
         )
@@ -118,7 +118,7 @@ final class SpeakerClientTests: XCTestCase {
   }
 
   func testStoredAddressThenOtherPort() async throws {
-    let t = try await client(["192.0.2.10:17008/api/agent/version": (200, version(idA))])
+    let t = try await client(["192.0.2.10:17008/api/agent/version": (200, agentAnswer(idA))])
       .locate(kitchen)
     XCTAssertEqual(t.port, 17008)
   }
@@ -126,8 +126,8 @@ final class SpeakerClientTests: XCTestCase {
   func testAnotherSpeakerAtTheAddressIsNotUsed() async throws {
     let c = client(
       [
-        "192.0.2.10:8888/api/agent/version": (200, version(idB)),
-        "192.0.2.99:8888/api/agent/version": (200, version(idA)),
+        "192.0.2.10:8888/api/agent/version": (200, agentAnswer(idB)),
+        "192.0.2.99:8888/api/agent/version": (200, agentAnswer(idA)),
       ], search: .found(host: "192.0.2.99", port: 8888))
     let t = try await c.locate(kitchen)
     XCTAssertEqual(t.host, "192.0.2.99")
@@ -175,7 +175,7 @@ final class SpeakerClientTests: XCTestCase {
     ]
     try await client([
       "192.0.2.10:8888/api/play/1": (409, refusal),
-      "192.0.2.11:17008/api/agent/version": (200, version(idB)),
+      "192.0.2.11:17008/api/agent/version": (200, agentAnswer(idB)),
       "192.0.2.11:17008/api/play/1": (200, ["status": "playing"]),
     ]).send(.play(slot: 1), to: target)
     XCTAssertEqual(asked.last, "POST 192.0.2.11:17008/api/play/1")
