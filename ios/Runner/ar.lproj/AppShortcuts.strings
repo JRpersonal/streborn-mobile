@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "شغّل ${station} باستخدام ${applicationName}";
+"Start ${station} with ${applicationName}" = "ابدأ ${station} باستخدام ${applicationName}";
+"Play a station with ${applicationName}" = "شغّل محطة باستخدام ${applicationName}";
+"Play ${number} with ${applicationName}" = "شغّل ${number} باستخدام ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "شغّل زرًا على ${speaker} باستخدام ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "أوقف ${speaker} مؤقتًا باستخدام ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "أوقف ${speaker} باستخدام ${applicationName}";
+"Stop the music with ${applicationName}" = "أوقف الموسيقى باستخدام ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "استأنف ${speaker} باستخدام ${applicationName}";
+"Resume the music with ${applicationName}" = "استأنف الموسيقى باستخدام ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "المقطع التالي على ${speaker} باستخدام ${applicationName}";
+"Next track with ${applicationName}" = "المقطع التالي باستخدام ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "أطفئ ${speaker} باستخدام ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "أطفئ السمّاعة باستخدام ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "افتح ${speaker} باستخدام ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "افتح السمّاعة باستخدام ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "اضبط صوت ${speaker} باستخدام ${applicationName}";
+"Set the volume with ${applicationName}" = "اضبط مستوى الصوت باستخدام ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "ارفع صوت ${speaker} باستخدام ${applicationName}";
+"Make the music louder with ${applicationName}" = "ارفع صوت الموسيقى باستخدام ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "اخفض صوت ${speaker} باستخدام ${applicationName}";
+"Make the music quieter with ${applicationName}" = "اخفض صوت الموسيقى باستخدام ${applicationName}";

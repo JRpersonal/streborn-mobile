@@ -41,6 +41,7 @@
   "aboutTrademark": "“SoundTouch” e “Bose” sono marchi registrati di Bose Corporation.",
   "aboutUnofficial": "ST Reborn è un progetto non ufficiale creato dalla community, non affiliato a Bose né da essa approvato o autorizzato.",
   "aboutAsIs": "Fornito così com’è, senza alcuna garanzia. L’uso è a tuo rischio.",
+  "aboutSiri": "Siri può comandare i tuoi altoparlanti, per esempio con “Alza il volume con ST Reborn”. L’app Comandi Rapidi mostra sotto ST Reborn tutto quello che Siri sa fare.",
   "aboutPrivacy": "L’app comanda gli altoparlanti nella tua rete locale. Le ricerche di stazioni passano dall’elenco radio-browser.info e alcune immagini arrivano da internet. Nessuna analisi, nessun tracciamento, nessuna pubblicità.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Distribuito con licenza Apache License 2.0.",
   "aboutFeedback": "Segnala un problema",

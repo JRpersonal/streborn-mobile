@@ -33,6 +33,8 @@ dev_dependencies:
   # Only for the store screenshots (screenshots/), which stand in a fake web
   # view for the phone page.
   webview_flutter_platform_interface: ^2.15.1
+  # Only to check under which key the speaker list is stored (Siri reads it).
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   generate: true

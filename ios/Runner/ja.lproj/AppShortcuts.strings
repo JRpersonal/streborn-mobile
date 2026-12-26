@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "${applicationName}で${station}を再生";
+"Start ${station} with ${applicationName}" = "${applicationName}で${station}をかけて";
+"Play a station with ${applicationName}" = "${applicationName}で放送局を再生";
+"Play ${number} with ${applicationName}" = "${applicationName}で${number}を再生";
+"Play a key on ${speaker} with ${applicationName}" = "${applicationName}で${speaker}のキーを再生";
+"Pause ${speaker} with ${applicationName}" = "${applicationName}で${speaker}を一時停止";
+"Stop ${speaker} with ${applicationName}" = "${applicationName}で${speaker}を止めて";
+"Stop the music with ${applicationName}" = "${applicationName}で音楽を止めて";
+"Resume ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の再生を再開";
+"Resume the music with ${applicationName}" = "${applicationName}で音楽を再開";
+"Next track on ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の次の曲";
+"Next track with ${applicationName}" = "${applicationName}で次の曲";
+"Switch off ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の電源を切って";
+"Switch off the speaker with ${applicationName}" = "${applicationName}でスピーカーの電源を切って";
+"Switch on ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の電源を入れて";
+"Switch on the speaker with ${applicationName}" = "${applicationName}でスピーカーの電源を入れて";
+"Set the volume of ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の音量を設定";
+"Set the volume with ${applicationName}" = "${applicationName}で音量を設定";
+"Make ${speaker} louder with ${applicationName}" = "${applicationName}で${speaker}の音量を上げて";
+"Make the music louder with ${applicationName}" = "${applicationName}で音楽の音量を上げて";
+"Make ${speaker} quieter with ${applicationName}" = "${applicationName}で${speaker}の音量を下げて";
+"Make the music quieter with ${applicationName}" = "${applicationName}で音楽の音量を下げて";

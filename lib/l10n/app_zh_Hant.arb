@@ -41,6 +41,7 @@
   "aboutTrademark": "「SoundTouch」與「Bose」是 Bose Corporation 的註冊商標。",
   "aboutUnofficial": "ST Reborn 是由社群開發的非官方專案，與 Bose 沒有關聯，也未獲得 Bose 的認可或授權。",
   "aboutAsIs": "依現狀提供，不作任何保證。使用風險由你自行承擔。",
+  "aboutSiri": "Siri 可以控制你的喇叭，例如說「用ST Reborn調高音樂音量」。「捷徑」App 會在 ST Reborn 底下列出 Siri 能做的一切。",
   "aboutPrivacy": "本 App 控制你區域網路上的喇叭。電台搜尋會連到 radio-browser.info 目錄，部分圖片來自網際網路。沒有使用分析，沒有追蹤，沒有廣告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依 Apache License 2.0 授權。",
   "aboutFeedback": "回報問題",

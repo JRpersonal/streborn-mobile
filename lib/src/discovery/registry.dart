@@ -65,6 +65,7 @@ class SpeakerRegistry extends ChangeNotifier {
   void setPair(String host, StereoPair? pair) {
     for (final s in _items) {
       if (s.host != host || !s.verified) continue;
+      s.rememberedPair = null;
       if (s.pair == null && pair == null) return;
       s.pair = pair;
       notifyListeners();
@@ -105,6 +106,7 @@ class SpeakerRegistry extends ChangeNotifier {
       existing.sources.add(DiscoverySource.lastKnown);
       if (existing.name.isEmpty) existing.name = r.name;
       if (existing.model.isEmpty) existing.model = r.model;
+      if (existing.pair == null) existing.rememberedPair ??= r.rememberedPair;
       changed = true;
     }
     if (changed) notifyListeners();

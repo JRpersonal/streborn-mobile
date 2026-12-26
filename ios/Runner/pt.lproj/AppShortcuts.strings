@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Toque ${station} com o ${applicationName}";
+"Start ${station} with ${applicationName}" = "Inicie ${station} com o ${applicationName}";
+"Play a station with ${applicationName}" = "Toque uma estação com o ${applicationName}";
+"Play ${number} with ${applicationName}" = "Toque ${number} com o ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Toque um botão em ${speaker} com o ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Pause ${speaker} com o ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Pare ${speaker} com o ${applicationName}";
+"Stop the music with ${applicationName}" = "Pare a música com o ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Retome ${speaker} com o ${applicationName}";
+"Resume the music with ${applicationName}" = "Retome a música com o ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Próxima faixa em ${speaker} com o ${applicationName}";
+"Next track with ${applicationName}" = "Próxima faixa com o ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Desligue ${speaker} com o ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Desligue a caixa de som com o ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Ligue ${speaker} com o ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Ligue a caixa de som com o ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Ajuste o volume de ${speaker} com o ${applicationName}";
+"Set the volume with ${applicationName}" = "Ajuste o volume com o ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Aumente o volume de ${speaker} com o ${applicationName}";
+"Make the music louder with ${applicationName}" = "Aumente o volume da música com o ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Diminua o volume de ${speaker} com o ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Diminua o volume da música com o ${applicationName}";

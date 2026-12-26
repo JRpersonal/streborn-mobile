@@ -15,6 +15,24 @@ class StereoPair {
   final String masterId;
   final Set<String> memberIds;
 
+  Map<String, Object?> toJson() => {
+        'name': name,
+        'master': masterId,
+        'members': memberIds.toList()..sort(),
+      };
+
+  /// Restores what [toJson] stored, or null.
+  static StereoPair? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final name = json['name'], master = json['master'];
+    final members = json['members'];
+    if (master is! String || members is! List) return null;
+    final ids = members.whereType<String>().toSet();
+    if (ids.length != 2 || !ids.contains(master)) return null;
+    return StereoPair(
+        name: name is String ? name : '', masterId: master, memberIds: ids);
+  }
+
   /// Reads the `stereo` part of `GET /api/box/zone`. Null when the speaker is
   /// in no pair, or in one the firmware reports as broken: then each half is
   /// better off as its own entry.

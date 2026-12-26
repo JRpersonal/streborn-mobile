@@ -1,0 +1,437 @@
+import AppIntents
+import Network
+import XCTest
+
+@testable import Runner
+
+private let idA = "AABBCCDDEE01"
+private let idB = "AABBCCDDEE02"
+private let idC = "AABBCCDDEE03"
+
+private func fixture() throws -> String {
+  let url = try XCTUnwrap(
+    Bundle(for: SpeakerBookTests.self).url(forResource: "speakers.v1", withExtension: "json"))
+  return try String(contentsOf: url, encoding: .utf8)
+}
+
+private func agentAnswer(_ id: String) -> [String: String] {
+  ["version": "v1.24.0", "build": "x", "presetRows": "2", "deviceID": id]
+}
+
+/// What the app's Dart side stored (test/siri_test.dart writes the same file).
+final class SpeakerBookTests: XCTestCase {
+  func testReadsWhatTheAppStored() throws {
+    let all = SpeakerBook.parse(try fixture())
+    XCTAssertEqual(all.map(\.host), ["192.0.2.10", "192.0.2.11", "192.0.2.12", "192.0.2.13"])
+    XCTAssertEqual(all[0].name, "Küche")
+    XCTAssertEqual(all[0].key, "id:\(idA)")
+    XCTAssertEqual(all[1].port, 17008)
+    XCTAssertEqual(all[3].key, "addr:192.0.2.13")
+    XCTAssertEqual(all[3].displayName, "192.0.2.13")
+  }
+
+  func testStereoPairIsOneSpeaker() throws {
+    let all = SpeakerBook.fold(SpeakerBook.parse(try fixture()))
+    XCTAssertEqual(all.count, 3)
+    let pair = try XCTUnwrap(all.first { $0.name == "Living Room" })
+    XCTAssertEqual(pair.host, "192.0.2.11")
+    XCTAssertTrue(pair.has(key: "id:\(idC)"), "a shortcut made with the other half still works")
+  }
+
+  func testGarbageIsNoSpeaker() {
+    XCTAssertEqual(SpeakerBook.parse(nil), [])
+    XCTAssertEqual(SpeakerBook.parse("{"), [])
+    XCTAssertEqual(SpeakerBook.parse(#"[1,{"host":""},{"host":"192.0.2.1","port":0}]"#), [])
+  }
+
+  func testNames() {
+    let names = ["Küche", "Wohnzimmer", "Kinderzimmer"]
+    func find(_ s: String) -> [String] { SpeakerBook.matching(s, in: names, name: { $0 }) }
+    XCTAssertEqual(find("kuche"), ["Küche"])
+    XCTAssertEqual(find("in der Küche"), ["Küche"])
+    XCTAssertEqual(find("zimmer"), ["Wohnzimmer", "Kinderzimmer"])
+    XCTAssertEqual(find("!"), [])
+  }
+
+  func testStationFollowsItsName() throws {
+    let ref = try XCTUnwrap(StationRef(id: "id:\(idA)|3|A|B"))
+    XCTAssertEqual(ref.name, "A|B")
+    XCTAssertEqual(ref.currentSlot(in: [SpeakerKey(slot: 3, name: "A|B")]), 3)
+    XCTAssertEqual(ref.currentSlot(in: [SpeakerKey(slot: 7, name: "A|B")]), 7)
+    XCTAssertNil(ref.currentSlot(in: [SpeakerKey(slot: 3, name: "Other")]))
+  }
+
+  func testKeysFromTheSpeaker() {
+    let json = #"[{"slot":9,"name":" Jazz ","type":"radio"},{"slot":1,"name":"News"},{"slot":13}]"#
+    XCTAssertEqual(
+      SpeakerKey.parse(Data(json.utf8)),
+      [SpeakerKey(slot: 1, name: "News"), SpeakerKey(slot: 9, name: "Jazz")])
+    XCTAssertNil(SpeakerKey.parse(Data("<html>".utf8)))
+  }
+}
+
+final class SpeakerClientTests: XCTestCase {
+  private var asked: [String] = []
+  private let kitchen = SavedSpeaker(ids: [idA], name: "Kitchen", host: "192.0.2.10", port: 8888)
+  private let target = SpeakerClient.Target(host: "192.0.2.10", port: 8888, name: "Kitchen")
+
+  /// Answers by "host:port/path"; what is not listed refuses the connection.
+  private func client(
+    _ answers: [String: (Int, Any)], search: SpeakerClient.Search = .notFound, wifi: Bool = true
+  ) -> SpeakerClient {
+    SpeakerClient(
+      fetch: { r in
+        let url = r.url!
+        let key = "\(url.host!):\(url.port!)\(url.path)"
+        self.asked.append("\(r.httpMethod ?? "") \(key)")
+        guard let (status, body) = answers[key] else { throw URLError(.cannotConnectToHost) }
+        if let e = body as? URLError { throw e }
+        let data =
+          try (body as? String).map { Data($0.utf8) } ?? JSONSerialization.data(withJSONObject: body)
+        return (
+          data, HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+        )
+      }, search: { _ in search }, onWifi: { wifi })
+  }
+
+  private func failure(_ work: () async throws -> Void) async -> SpeakerFailure? {
+    do { try await work() } catch { return error as? SpeakerFailure }
+    return nil
+  }
+
+  func testRequestsAreThoseOfThePhonePage() throws {
+    let expected: [(SpeakerCommand, String, String, String?)] = [
+      (.play(slot: 12), "POST", "/api/play/12", nil),
+      (.pause, "POST", "/api/pause", nil),
+      (.resume, "POST", "/api/resume", nil),
+      (.next, "POST", "/api/next", nil),
+      (.previous, "POST", "/api/prev", nil),
+      (.power(false), "POST", "/api/box/power", #"{"on":false}"#),
+      (.volume(130), "PUT", "/api/box/volume", #"{"value":100}"#),
+    ]
+    for (command, method, path, body) in expected {
+      let r = try XCTUnwrap(command.request(host: "192.0.2.10", port: 17008))
+      XCTAssertEqual(r.httpMethod, method)
+      XCTAssertEqual(r.url?.absoluteString, "http://192.0.2.10:17008\(path)")
+      XCTAssertEqual(r.httpBody.map { String(decoding: $0, as: UTF8.self) }, body)
+    }
+  }
+
+  func testStoredAddressThenOtherPort() async throws {
+    let t = try await client(["192.0.2.10:17008/api/agent/version": (200, agentAnswer(idA))])
+      .locate(kitchen)
+    XCTAssertEqual(t.port, 17008)
+  }
+
+  func testAnotherSpeakerAtTheAddressIsNotUsed() async throws {
+    let c = client(
+      [
+        "192.0.2.10:8888/api/agent/version": (200, agentAnswer(idB)),
+        "192.0.2.99:8888/api/agent/version": (200, agentAnswer(idA)),
+      ], search: .found(host: "192.0.2.99", port: 8888))
+    let t = try await c.locate(kitchen)
+    XCTAssertEqual(t.host, "192.0.2.99")
+  }
+
+  func testWhyItIsNotReachable() async {
+    let gone = await failure { _ = try await client([:]).locate(kitchen) }
+    XCTAssertEqual(gone, .notAnswering("Kitchen"))
+    let away = await failure { _ = try await client([:], wifi: false).locate(kitchen) }
+    XCTAssertEqual(away, .notOnWifi("Kitchen"))
+    let denied = await failure { _ = try await client([:], search: .denied).locate(kitchen) }
+    XCTAssertEqual(denied, .localNetworkDenied)
+  }
+
+  func testRefusals() async {
+    func answer(_ status: Int, _ body: Any, _ c: SpeakerCommand = .play(slot: 3)) async
+      -> SpeakerFailure?
+    {
+      await failure {
+        try await client(["192.0.2.10:8888\(c.path)": (status, body)]).send(c, to: target)
+      }
+    }
+    var f = await answer(404, "preset not configured\n")
+    XCTAssertEqual(f, .emptyKey(3, "Kitchen"))
+    f = await answer(400, "invalid slot\n", .play(slot: 9))
+    XCTAssertEqual(f, .needsUpdate("Kitchen"))
+    f = await answer(200, "<!doctype html>", .power(true))
+    XCTAssertEqual(f, .needsUpdate("Kitchen"), "an old agent answers unknown paths with its page")
+    f = await answer(409, ["error": "x", "code": "spotify-not-logged-in"])
+    XCTAssertEqual(f, .chooseInSpotify("Kitchen"))
+    f = await answer(409, ["error": "stereo-incomplete"])
+    XCTAssertEqual(f, .pairIncomplete("Kitchen"))
+    f = await answer(502, "box unreachable", .pause)
+    XCTAssertEqual(f, .refused("Kitchen"))
+    f = await answer(200, URLError(.timedOut), .pause)
+    XCTAssertEqual(f, .notAnswering("Kitchen"))
+    f = await answer(200, URLError(.timedOut))
+    XCTAssertNil(f, "a start goes on after the phone stopped waiting")
+  }
+
+  func testTheOtherHalfOfAPairIsAsked() async throws {
+    let refusal: [String: Any] = [
+      "error": "box-grouped", "stereo": true, "master": idB, "masterIP": "192.0.2.11",
+      "masterURL": "http://192.0.2.11:17008/",
+    ]
+    try await client([
+      "192.0.2.10:8888/api/play/1": (409, refusal),
+      "192.0.2.11:17008/api/agent/version": (200, agentAnswer(idB)),
+      "192.0.2.11:17008/api/play/1": (200, ["status": "playing"]),
+    ]).send(.play(slot: 1), to: target)
+    XCTAssertEqual(asked.last, "POST 192.0.2.11:17008/api/play/1")
+  }
+
+  func testLouderStaysInRange() async throws {
+    let now = try await client(["192.0.2.10:8888/api/box/volume": (200, ["value": 98])])
+      .changeVolume(by: 5, on: target)
+    XCTAssertEqual(now, 98, "the level the speaker says it took")
+    XCTAssertEqual(
+      asked, ["GET 192.0.2.10:8888/api/box/volume", "PUT 192.0.2.10:8888/api/box/volume"])
+  }
+
+  func testSource() {
+    let xml = #"<?xml version="1.0"?><nowPlaying deviceID="X" source="STANDBY"><a source="B"/>"#
+    XCTAssertEqual(SpeakerClient.source(inStatus: xml), "STANDBY")
+    XCTAssertEqual(SpeakerClient.source(inStatus: "<html>"), "")
+  }
+}
+
+/// The intents themselves against a small speaker stand-in on the machine's
+/// own network address, so the app's real Info.plist decides whether plain
+/// HTTP to it is allowed.
+@available(iOS 16.0, *)
+final class SpeakerIntentTests: XCTestCase {
+  private var speaker: FakeSpeaker!
+  private var saved: Any?
+
+  override func setUp() async throws {
+    saved = UserDefaults.standard.object(forKey: SpeakerBook.defaultsKey)
+    speaker = try await FakeSpeaker.start()
+    let host = try XCTUnwrap(FakeSpeaker.lanAddress())
+    let record: [[String: Any]] = [
+      ["host": host, "port": speaker.port, "ids": [idA], "name": "Küche"]
+    ]
+    let json = try JSONSerialization.data(withJSONObject: record)
+    UserDefaults.standard.set(
+      String(decoding: json, as: UTF8.self), forKey: SpeakerBook.defaultsKey)
+  }
+
+  override func tearDown() async throws {
+    UserDefaults.standard.set(saved, forKey: SpeakerBook.defaultsKey)
+    UserDefaults.standard.removeObject(forKey: KeyCache.defaultsKey)
+    speaker.stop()
+  }
+
+  func testPlayKey() async throws {
+    var i = PlayKeyIntent()
+    i.number = .key3
+    _ = try await i.perform()
+    XCTAssertEqual(speaker.commands, ["POST /api/play/3"])
+  }
+
+  func testPlayStation() async throws {
+    let stations = try await StationQuery().suggestedEntities()
+    XCTAssertEqual(stations.map(\.ref.name), ["News", "Jazz"])
+    let found = try await StationQuery().entities(matching: "jazz")
+    let again = try await StationQuery().entities(for: found.map(\.id))
+    var i = PlayStationIntent()
+    i.station = try XCTUnwrap(again.first)
+    _ = try await i.perform()
+    XCTAssertEqual(speaker.commands, ["POST /api/play/9"])
+  }
+
+  func testTheOtherActions() async throws {
+    _ = try await PauseIntent().perform()
+    _ = try await ResumeIntent().perform()
+    _ = try await NextTrackIntent().perform()
+    _ = try await PreviousTrackIntent().perform()
+    _ = try await SwitchOffIntent().perform()
+    _ = try await SwitchOnIntent().perform()
+    var set = SetVolumeIntent()
+    set.volume = 25
+    _ = try await set.perform()
+    _ = try await LouderIntent().perform()
+    _ = try await QuieterIntent().perform()
+    XCTAssertEqual(
+      speaker.commands,
+      [
+        "POST /api/pause", "POST /api/resume", "POST /api/next", "POST /api/prev",
+        #"POST /api/box/power {"on":false}"#, #"POST /api/box/power {"on":true}"#,
+        #"PUT /api/box/volume {"value":25}"#, #"PUT /api/box/volume {"value":25}"#,
+        #"PUT /api/box/volume {"value":15}"#,
+      ])
+  }
+
+  func testASleepingSpeaker() async throws {
+    speaker.source = "STANDBY"
+    _ = try await ResumeIntent().perform()
+    XCTAssertEqual(speaker.commands, [#"POST /api/box/power {"on":true}"#])
+    do {
+      _ = try await NextTrackIntent().perform()
+      XCTFail("nothing to skip on a speaker that is off")
+    } catch { XCTAssertEqual(error as? SpeakerFailure, .switchedOff("Küche")) }
+  }
+
+  func testNoSpeakersYet() async {
+    UserDefaults.standard.removeObject(forKey: SpeakerBook.defaultsKey)
+    do {
+      _ = try await PauseIntent().perform()
+      XCTFail("no speaker to pause")
+    } catch { XCTAssertEqual(error as? SpeakerFailure, .noSpeakers) }
+  }
+
+  func testAnswersAreTranslated() {
+    var r = SpeakerFailure.emptyKey(3, "Küche").localizedStringResource
+    XCTAssertEqual(r.key, "Key %lld on %@ is empty.")
+    r.locale = Locale(identifier: "de")
+    XCTAssertEqual(String(localized: r), "Taste 3 auf Küche ist leer.")
+    r.locale = Locale(identifier: "tr")
+    XCTAssertEqual(String(localized: r), "Küche hoparlöründe tuş 3 boş.")
+  }
+
+  /// Every text in the table, so a wrong %@ or %lld in a key shows up.
+  func testEveryAnswerIsInTheTable() throws {
+    let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
+    let de = try XCTUnwrap(Bundle(path: path))
+    let all: [SpeakerFailure] = [
+      .noSpeakers, .notOnWifi("x"), .localNetworkDenied, .notAnswering("x"), .emptyKey(1, "x"),
+      .needsUpdate("x"), .switchedOff("x"), .stationGone("y", "x"), .pairIncomplete("x"),
+      .chooseInSpotify("x"), .musicServerOff, .refused("x"),
+    ]
+    let answers: [LocalizedStringResource] = [
+      "\("x"), key \(1)", "\("y") starts on \("x").", "Key \(1) starts on \("x").",
+      "\("x") is paused.", "The music on \("x") continues.", "Next track on \("x").",
+      "Previous track on \("x").", "\("x") is off.", "\("x") is on.", "\("x") is at volume \(1).",
+    ]
+    for r in all.map(\.localizedStringResource) + answers {
+      XCTAssertNotEqual(
+        de.localizedString(forKey: r.key, value: "missing", table: nil), "missing", r.key)
+    }
+  }
+}
+
+final class BonjourSearchTests: XCTestCase {
+  func testTxtRecord() {
+    XCTAssertTrue(BonjourSearch.matches(["deviceID": "aa:bb:cc:dd:ee:01"], ids: [idA]))
+    XCTAssertTrue(BonjourSearch.matches(["boxDeviceID": idA], ids: [idA]))
+    XCTAssertFalse(BonjourSearch.matches(["deviceID": idB, "model": idA], ids: [idA]))
+  }
+
+  func testFindsASpeakerThatMoved() async throws {
+    let speaker = try await FakeSpeaker.start(announce: idA)
+    defer { speaker.stop() }
+    let result = await BonjourSearch.find(ids: [idA])
+    if result == .denied { throw XCTSkip("this machine does not allow the local network") }
+    guard case .found(let host, let port) = result else { return XCTFail("\(result)") }
+    XCTAssertEqual(port, speaker.port)
+    XCTAssertFalse(host.isEmpty || host.contains("%"), host)
+    let other = await BonjourSearch.find(ids: [idB])
+    XCTAssertEqual(other, .notFound)
+  }
+}
+
+/// Answers like an STR agent and notes every command.
+private final class FakeSpeaker {
+  private let listener: NWListener
+  private let queue = DispatchQueue(label: "fake.speaker")
+  private var log: [String] = []
+  private var _source = "LOCAL_INTERNET_RADIO"
+
+  var commands: [String] { queue.sync { log } }
+  var port: Int { Int(listener.port?.rawValue ?? 0) }
+  var source: String {
+    get { queue.sync { _source } }
+    set { queue.sync { _source = newValue } }
+  }
+
+  private init(announce id: String?) throws {
+    listener = try NWListener(using: .tcp)
+    if let id = id {
+      listener.service = NWListener.Service(
+        name: "STR Test", type: "_streborn._tcp", txtRecord: NWTXTRecord(["deviceID": id]))
+    }
+  }
+
+  static func start(announce id: String? = nil) async throws -> FakeSpeaker {
+    let s = try FakeSpeaker(announce: id)
+    try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+      s.listener.stateUpdateHandler = { state in
+        switch state {
+        case .ready:
+          s.listener.stateUpdateHandler = nil
+          done.resume()
+        case .failed(let e):
+          s.listener.stateUpdateHandler = nil
+          done.resume(throwing: e)
+        default: break
+        }
+      }
+      s.listener.newConnectionHandler = { [weak s] c in
+        guard let s = s else { return }
+        c.start(queue: s.queue)
+        s.read(c, Data())
+      }
+      s.listener.start(queue: s.queue)
+    }
+    return s
+  }
+
+  func stop() { listener.cancel() }
+
+  private func read(_ c: NWConnection, _ before: Data) {
+    c.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, end, error in
+      let all = before + (data ?? Data())
+      let text = String(decoding: all, as: UTF8.self)
+      let parts = text.components(separatedBy: "\r\n\r\n")
+      let length =
+        parts[0].lowercased().components(separatedBy: "content-length: ").dropFirst().first
+        .flatMap { Int($0.prefix { $0.isNumber }) } ?? 0
+      if parts.count > 1, parts[1].utf8.count >= length {
+        self.answer(c, head: parts[0], body: parts[1])
+      } else if !end, error == nil {
+        self.read(c, all)
+      }
+    }
+  }
+
+  private func answer(_ c: NWConnection, head: String, body: String) {
+    let words = head.split(separator: " ")
+    let method = String(words[0])
+    let path = String(words[1])
+    if method != "GET" { log.append("\(method) \(path)" + (body.isEmpty ? "" : " \(body)")) }
+    let out: String
+    switch (method, path) {
+    case ("GET", "/api/agent/version"):
+      out = #"{"version":"v1.24.0","build":"x","deviceID":"\#(idA)"}"#
+    case ("GET", "/api/presets"):
+      out = #"[{"slot":1,"name":"News"},{"slot":9,"name":"Jazz"}]"#
+    case ("GET", "/api/box/volume"): out = #"{"value":20}"#
+    case ("GET", "/api/status"): out = #"<nowPlaying deviceID="x" source="\#(_source)"/>"#
+    default: out = "{}"
+    }
+    let reply =
+      "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(out.utf8.count)\r\nConnection: close\r\n\r\n\(out)"
+    c.send(content: Data(reply.utf8), completion: .contentProcessed { _ in c.cancel() })
+  }
+
+  /// The machine's own private IPv4 address.
+  static func lanAddress() -> String? {
+    var list: UnsafeMutablePointer<ifaddrs>?
+    guard getifaddrs(&list) == 0 else { return nil }
+    defer { freeifaddrs(list) }
+    var next = list
+    while let i = next {
+      next = i.pointee.ifa_next
+      guard let a = i.pointee.ifa_addr, a.pointee.sa_family == UInt8(AF_INET),
+        String(cString: i.pointee.ifa_name).hasPrefix("en")
+      else { continue }
+      var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+      if getnameinfo(
+        a, socklen_t(a.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0
+      {
+        return String(cString: host)
+      }
+    }
+    return nil
+  }
+}

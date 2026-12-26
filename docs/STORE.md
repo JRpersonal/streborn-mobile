@@ -72,6 +72,12 @@ manifests. `test/platform_config_test.dart` checks that the file stays in
 the build. If App Store Connect still mails an "ITMS-91053: Missing API
 declaration" warning, add the API category it names to that file.
 
+**Siri and Shortcuts.** The answers stay as they are. The App Intents talk to
+the user's own speakers on the local network and send nothing to me; the
+speaker and station names go to iOS on the device, as the choices for a
+phrase. No Siri entitlement and no `NSSiriUsageDescription` is needed: those
+belong to SiriKit, not to App Intents.
+
 ## Content rating
 
 **Google Play (IARC questionnaire)**, App content > Content rating:

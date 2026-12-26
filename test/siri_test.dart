@@ -1,0 +1,193 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+import 'package:streborn_mobile/src/discovery/speaker.dart';
+import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+import 'package:streborn_mobile/src/discovery/stereo_pair.dart';
+import 'package:streborn_mobile/src/platform/device_platform.dart';
+import 'package:streborn_mobile/src/ui/about_screen.dart';
+
+import 'l10n_test.dart' show phonePageLanguages;
+import 'support/fakes.dart';
+
+/// The iPhone's Siri actions (ios/Runner/Siri) run without Flutter. These
+/// tests hold the Dart side to what the Swift side reads, and the 20
+/// languages to each other.
+void main() {
+  const siri = 'ios/Runner/Siri';
+  final fixture = File('ios/RunnerTests/speakers.v1.json').readAsStringSync().trim();
+
+  List<Speaker> speakers() {
+    StereoPair pair() => const StereoPair(
+        name: 'Living Room', masterId: idB, memberIds: {idB, idC});
+    return [
+      Speaker(
+          host: '192.0.2.10', port: 8888, ids: {idA, 'AABBCCDDEE11'},
+          name: 'Küche', model: 'SoundTouch 20', version: 'v1.24.0',
+          lastSeen: DateTime.utc(2026, 12, 24, 18, 30)),
+      Speaker(
+          host: '192.0.2.11', port: 17008, ids: {idB}, name: 'Left',
+          model: 'SoundTouch 10', version: 'v1.24.0',
+          lastSeen: DateTime.utc(2026, 12, 24, 18, 29))
+        ..pair = pair(),
+      Speaker(
+          host: '192.0.2.12', port: 8888, ids: {idC}, name: 'Right',
+          model: 'SoundTouch 10', version: 'v1.24.0',
+          lastSeen: DateTime.utc(2026, 12, 24, 18, 28))
+        ..pair = pair(),
+      Speaker(
+          host: '192.0.2.13', port: 8888, version: 'v0.9.0',
+          lastSeen: DateTime.utc(2026, 12, 24, 18, 27)),
+    ];
+  }
+
+  test('the stored speaker list is what the Swift tests read', () {
+    // A change here means Siri no longer reads the list: update
+    // SpeakerBook.swift and the fixture together.
+    expect(PrefsSpeakerStore.encodeSpeakers(speakers()), fixture);
+    expect(
+        PrefsSpeakerStore.encodeSpeakers(PrefsSpeakerStore.decodeSpeakers(fixture)),
+        fixture,
+        reason: 'a restart must not lose the pair');
+  });
+
+  test('the list lands in UserDefaults under the key Siri reads', () async {
+    // The legacy shared_preferences API writes to UserDefaults.standard under
+    // the prefixed key as it is. The async API would use another key.
+    final legacy = InMemorySharedPreferencesStore.empty();
+    SharedPreferencesStorePlatform.instance = legacy;
+    final newer = InMemorySharedPreferencesAsync.empty();
+    SharedPreferencesAsyncPlatform.instance = newer;
+    await PrefsSpeakerStore().saveSpeakers(speakers());
+    final all = await legacy.getAllWithParameters(GetAllParameters(
+        filter: PreferencesFilter(prefix: '')));
+    final swift = File('$siri/SpeakerBook.swift').readAsStringSync();
+    final key = RegExp(r'defaultsKey = "(flutter\.[^"]+)"').firstMatch(swift)![1]!;
+    expect(all[key], fixture);
+  });
+
+  group('texts', () {
+    final entry = RegExp(r'^"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)";$');
+    Map<String, String> read(String lang, String table) {
+      final dir = const {'zh': 'zh-Hans', 'zh_Hant': 'zh-Hant'}[lang] ?? lang;
+      final out = <String, String>{};
+      for (final line
+          in File('ios/Runner/$dir.lproj/$table.strings').readAsLinesSync()) {
+        if (line.isEmpty || line.startsWith('/*')) continue;
+        final m = entry.firstMatch(line);
+        expect(m, isNotNull, reason: '$dir/$table: $line');
+        expect(out.containsKey(m![1]), isFalse, reason: '$dir twice: ${m[1]}');
+        out[m[1]!] = m[2]!;
+      }
+      return out;
+    }
+
+    /// `${speaker}`, `%@`, `%lld`, with or without a position.
+    List<String> marks(String s) => [
+          for (final m in RegExp(r'\$\{\w+\}|%(?:\d\$)?(@|lld)').allMatches(s))
+            m[1] ?? m[0]!,
+        ]..sort();
+
+    /// The Swift literal as the key iOS looks up.
+    String asKey(String literal) => literal
+        .replaceAll(r'\(.applicationName)', r'${applicationName}')
+        .replaceAllMapped(RegExp(r'\\\(\\\.\$(\w+)\)'), (m) => '\${${m[1]}}');
+
+    for (final table in ['AppShortcuts', 'Localizable']) {
+      test('$table.strings is complete in every language', () {
+        final en = read('en', table);
+        expect(en, isNotEmpty);
+        for (final e in en.entries) {
+          expect(e.value, e.key);
+        }
+        for (final lang in phonePageLanguages) {
+          final own = read(lang, table);
+          expect(own.keys.toSet(), en.keys.toSet(), reason: lang);
+          for (final e in own.entries) {
+            expect(marks(e.value), marks(e.key), reason: '$lang: ${e.key}');
+            expect(e.value, isNot(matches(RegExp('[–—]| - '))),
+                reason: '$lang: ${e.key}');
+          }
+          if (table == 'AppShortcuts') {
+            expect(own.values.toSet().length, own.length,
+                reason: '$lang: two actions share a phrase');
+          }
+        }
+      });
+    }
+
+    test('every phrase in the code has a translation, and no other', () {
+      final code = File('$siri/SpeakerShortcuts.swift').readAsStringSync();
+      final phrases = [
+        for (final m in RegExp(r'^\s+"(.*applicationName\).*)",$', multiLine: true)
+            .allMatches(code))
+          asKey(m[1]!),
+      ];
+      expect(phrases.toSet(), read('en', 'AppShortcuts').keys.toSet());
+      for (final p in phrases) {
+        expect(RegExp(r'\$\{(?!applicationName)').allMatches(p).length,
+            lessThanOrEqualTo(1), reason: p);
+      }
+      expect('AppShortcut('.allMatches(code).length, lessThanOrEqualTo(10));
+    });
+
+    test('every fixed text in the code has a translation, and no other', () {
+      final known = read('en', 'Localizable').keys.toSet();
+      // Interpolated texts turn into %@ or %lld; which one, the count of
+      // marks cannot tell, so both read as the same here.
+      String loose(String s) => s
+          .replaceAllMapped(RegExp(r'\\\((?:[^()]|\([^()]*\))*\)'), (_) => '%')
+          .replaceAll(RegExp('%@|%lld'), '%');
+      final used = <String>{};
+      for (final f in ['SpeakerIntents', 'SpeakerShortcuts']) {
+        for (final line in File('$siri/$f.swift').readAsLinesSync()) {
+          final code = line.trimLeft();
+          if (code.startsWith('//') || code.contains('applicationName')) continue;
+          for (final m in RegExp(r'"((?:[^"\\]|\\.)*)"').allMatches(code)) {
+            used.add(loose(asKey(m[1]!)));
+          }
+        }
+      }
+      expect(known.map(loose).toSet().difference(used), isEmpty,
+          reason: 'translated but not used');
+      final sentence = RegExp('^[A-Z%].*[a-z]');
+      expect(
+          used
+              .where((u) =>
+                  sentence.hasMatch(u) && !known.map(loose).contains(u))
+              .where((u) => !const {'STANDBY', 'INVALID_SOURCE'}.contains(u)),
+          isEmpty,
+          reason: 'used but not translated');
+    });
+  });
+
+  test('the Siri files are part of the app', () {
+    final proj = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    for (final f in Directory(siri).listSync()) {
+      expect(proj, contains('${f.uri.pathSegments.last} in Sources */,'));
+    }
+    expect(proj, contains('Localizable.strings in Resources */,'));
+    expect(proj, contains('AppShortcuts.strings in Resources */,'));
+    for (final lang in phonePageLanguages) {
+      final dir = const {'zh': 'zh-Hans', 'zh_Hant': 'zh-Hant'}[lang] ?? lang;
+      expect(proj, contains('$dir.lproj/Localizable.strings'));
+      expect(proj, contains('$dir.lproj/AppShortcuts.strings'));
+    }
+  });
+
+  test('the about page names Siri only where it works', () {
+    const v = 'Version 27.3 (Build 24D1)';
+    expect(AboutScreen.siriKnowsSpeakers(DeviceKind.iphone, v), isTrue);
+    expect(AboutScreen.siriKnowsSpeakers(DeviceKind.ipad, v), isTrue);
+    expect(AboutScreen.siriKnowsSpeakers(DeviceKind.mac, v), isFalse);
+    expect(AboutScreen.siriKnowsSpeakers(DeviceKind.android, v), isFalse);
+    expect(
+        AboutScreen.siriKnowsSpeakers(
+            DeviceKind.iphone, 'Version 15.8.4 (Build 19H390)'),
+        isFalse);
+  });
+}

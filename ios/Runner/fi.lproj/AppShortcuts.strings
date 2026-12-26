@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Toista ${station} sovelluksella ${applicationName}";
+"Start ${station} with ${applicationName}" = "Käynnistä ${station} sovelluksella ${applicationName}";
+"Play a station with ${applicationName}" = "Toista asema sovelluksella ${applicationName}";
+"Play ${number} with ${applicationName}" = "Toista ${number} sovelluksella ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Toista painike kaiuttimessa ${speaker} sovelluksella ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Keskeytä ${speaker} sovelluksella ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Pysäytä ${speaker} sovelluksella ${applicationName}";
+"Stop the music with ${applicationName}" = "Pysäytä musiikki sovelluksella ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Jatka kaiuttimessa ${speaker} sovelluksella ${applicationName}";
+"Resume the music with ${applicationName}" = "Jatka musiikkia sovelluksella ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Seuraava kappale kaiuttimessa ${speaker} sovelluksella ${applicationName}";
+"Next track with ${applicationName}" = "Seuraava kappale sovelluksella ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Sammuta ${speaker} sovelluksella ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Sammuta kaiutin sovelluksella ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Laita ${speaker} päälle sovelluksella ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Laita kaiutin päälle sovelluksella ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Säädä kaiuttimen ${speaker} äänenvoimakkuutta sovelluksella ${applicationName}";
+"Set the volume with ${applicationName}" = "Säädä äänenvoimakkuutta sovelluksella ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Laita ${speaker} kovemmalle sovelluksella ${applicationName}";
+"Make the music louder with ${applicationName}" = "Laita musiikki kovemmalle sovelluksella ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Laita ${speaker} hiljemmalle sovelluksella ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Laita musiikki hiljemmalle sovelluksella ${applicationName}";

@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Spill ${station} med ${applicationName}";
+"Start ${station} with ${applicationName}" = "Start ${station} med ${applicationName}";
+"Play a station with ${applicationName}" = "Spill en stasjon med ${applicationName}";
+"Play ${number} with ${applicationName}" = "Spill ${number} med ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Spill en knapp på ${speaker} med ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Sett ${speaker} på pause med ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Stopp ${speaker} med ${applicationName}";
+"Stop the music with ${applicationName}" = "Stopp musikken med ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Fortsett ${speaker} med ${applicationName}";
+"Resume the music with ${applicationName}" = "Fortsett musikken med ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Neste låt på ${speaker} med ${applicationName}";
+"Next track with ${applicationName}" = "Neste låt med ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Slå av ${speaker} med ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Slå av høyttaleren med ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Slå på ${speaker} med ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Slå på høyttaleren med ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Still inn volumet på ${speaker} med ${applicationName}";
+"Set the volume with ${applicationName}" = "Still inn volumet med ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Skru opp ${speaker} med ${applicationName}";
+"Make the music louder with ${applicationName}" = "Skru opp musikken med ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Skru ned ${speaker} med ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Skru ned musikken med ${applicationName}";

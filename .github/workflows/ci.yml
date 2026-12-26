@@ -139,6 +139,10 @@ jobs:
       - name: Build iOS (no code signing)
         run: flutter build ios --release --no-codesign
 
+      # Without this data the app builds and runs, but Siri knows nothing.
+      - name: Check the Siri actions in the build
+        run: python3 tool/check_app_intents.py build/ios/iphoneos/Runner.app
+
       - name: Zip Runner.app
         run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
 
@@ -147,3 +151,48 @@ jobs:
           name: st-reborn-ios-runner-app-unsigned
           path: Runner.app.zip
           if-no-files-found: error
+
+  ios-siri:
+    name: iOS (Siri actions, simulator tests)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Prepare the Xcode project
+        run: |
+          flutter pub get
+          flutter build ios --config-only --debug --simulator --no-codesign
+
+      - name: Test
+        run: |
+          set -o pipefail
+          id=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [(r, d["udid"], d["name"]) for r in sorted(devices) if "iOS" in r
+                    for d in devices[r] if d["name"].startswith("iPhone")]
+          print(phones[-1], file=sys.stderr)
+          print(phones[-1][1])')
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
+            -destination "platform=iOS Simulator,id=$id" \
+            -derivedDataPath build/siri-tests \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+            > xcodebuild.log 2>&1 || { tail -150 xcodebuild.log; exit 1; }
+          grep -E "Test (Case|run|Suite)|Executed" xcodebuild.log
+
+      # Xcode reports phrases and texts it cannot use as warnings only.
+      - name: Check what Xcode said about the Siri actions
+        if: always()
+        run: |
+          grep -iE "appintents|appshortcuts|ios/Runner/Siri" xcodebuild.log \
+            | grep -iE "warning|error|note|Extracted|Writing" | sort -u | cut -c1-400 | tee siri.log
+          if grep -iE "(warning|error):" siri.log; then exit 1; fi

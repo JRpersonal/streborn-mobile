@@ -78,6 +78,7 @@
   "aboutTrademark": "\"SoundTouch\" and \"Bose\" are registered trademarks of Bose Corporation.",
   "aboutUnofficial": "ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose.",
   "aboutAsIs": "Provided as-is, without warranty of any kind. You use it at your own risk.",
+  "aboutSiri": "Siri can control your speakers, for example with “Make the music louder with ST Reborn”. The Shortcuts app lists everything Siri can do under ST Reborn.",
   "aboutPrivacy": "The app controls speakers on your local network. Station searches go to the directory radio-browser.info, and some pictures come from the internet. No analytics, no tracking, no ads.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
   "aboutFeedback": "Report a problem",

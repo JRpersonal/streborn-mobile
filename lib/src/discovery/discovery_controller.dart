@@ -531,6 +531,7 @@ class DiscoveryController extends ChangeNotifier {
     final r = await prober.stereoPair(hit.host, hit.port);
     if (gen != _gen || !r.answered) return;
     registry.setPair(hit.host, r.pair);
+    _schedulePersist();
   }
 
   void _track(Future<void> f) {

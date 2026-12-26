@@ -53,6 +53,9 @@ name is "ST Reborn".
   update STR with the desktop app. It never blocks the page and can be
   closed. Versions compare by number only, so `v1.16.1-54-gabc1234` counts as
   1.16.1 and `v1.17.0-dirty` as 1.17.0.
+- **Siri and Shortcuts** (iPhone and iPad, iOS 16 or newer): play a station
+  or a key, pause, resume, skip, switch a speaker on or off and change the
+  volume, without opening the app. See "Siri and Shortcuts" below.
 - **On a TV** (Google TV, Android TV, projectors, Fire TV with Fire OS): the
   same app, started from the TV's home screen. The remote's arrows move a blue
   frame over the speaker's page (`lib/src/ui/remote_nav.dart`, a script the app
@@ -164,6 +167,36 @@ this bug (fixed in PR #2087 of the main repo). So this app:
   return to the foreground, on refresh, and the sweep only when nothing
   answered otherwise. The stock check on `:8090/info` is part of that one
   sweep, never repeated on its own.
+
+## Siri and Shortcuts
+
+`ios/Runner/Siri/` holds App Intents in the app target: no extension, no Siri
+entitlement, no change to the bundle id's capabilities. They run without
+Flutter, in the app's own process, so the app's local network permission and
+ATS setting apply to them.
+
+- `SpeakerBook.swift` reads the speaker list the Dart side stored
+  (`flutter.speakers.v1` in `UserDefaults.standard`, written by
+  `PrefsSpeakerStore`). `ios/RunnerTests/speakers.v1.json` is the contract:
+  `test/siri_test.dart` checks that Dart writes it, `SiriTests.swift` that
+  Swift reads it.
+- `SpeakerClient.swift` makes the same calls as the phone page. It first asks
+  `/api/agent/version` who answers at the stored address; if it is another
+  device or none, one Bonjour search of 3.5 s looks for the speaker's id.
+- `SpeakerIntents.swift` has the actions and error texts,
+  `SpeakerShortcuts.swift` the phrases Siri knows without any setup (ten at
+  most, each with the app's name and at most one parameter).
+- The station names on the keys are read from the speakers when the app comes
+  to the front, and kept in `UserDefaults` (`siri.keys.v1`).
+- Phrases are translated in `AppShortcuts.strings`, everything else in
+  `Localizable.strings`, in all 20 languages. Siri itself does not speak all
+  of them (no Polish, Ukrainian, Lithuanian or Latvian); the Shortcuts app
+  shows them anyway.
+- CI reads the App Intents metadata out of the built app
+  (`tool/check_app_intents.py`) and runs the Swift tests on a simulator.
+
+Starting a saved group is left out: the speaker can take up to 75 s for it,
+and iOS stops an action after about 30 s.
 
 ## Cleartext HTTP
 
