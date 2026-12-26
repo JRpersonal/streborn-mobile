@@ -140,6 +140,28 @@ platform :ios do
     )
   end
 
+  # TestFlight lists every build of a group under "Previous Builds". Once the
+  # new one is out to testers, the older ones leave the group, so everybody
+  # sees only the newest. While Apple still reviews the new build nothing is
+  # taken away. The builds themselves stay and can be added again by hand.
+  def keep_only_newest(number)
+    api = Spaceship::ConnectAPI
+    app = api::App.find(PACKAGE)
+    group = app.get_beta_groups.find { |g| g.name == "Public Beta" }
+    UI.user_error!("No beta group Public Beta") if group.nil?
+    builds = app.get_builds(filter: { betaGroups: group.id }, includes: "buildBetaDetail", limit: 200)
+    newest = builds.find { |b| b.version == number.to_s }
+    unless newest&.build_beta_detail&.external_build_state == "IN_BETA_TESTING"
+      puts("::warning::Build #{number} is not out to testers yet, the older " \
+           "ones stay. Run platform testers with it again later.")
+      return
+    end
+    builds.select { |b| b.version.to_i < number.to_i }.each do |b|
+      api.delete_beta_groups_from_build(build_id: b.id, beta_group_ids: [group.id])
+      UI.success("Build #{b.version} taken out of Public Beta")
+    end
+  end
+
   desc "Hand a TestFlight build to the public beta group"
   lane :testers do
     # Waits until Apple has processed the build. The first build of a version
@@ -158,6 +180,7 @@ platform :ios do
       notify_external_testers: true,
       changelog: "Bug fixes and small improvements.",
     )
+    keep_only_newest(need("STR_BUILD_NUMBER"))
   rescue StandardError => e
     # Apple reviews one build of a version at a time.
     raise unless e.message.include?("Another build is in review")
