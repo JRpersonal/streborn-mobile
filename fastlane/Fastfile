@@ -4,6 +4,7 @@
 #
 #   fastlane android internal   AAB -> Play internal testing
 #   fastlane android testers    a build on internal testing -> closed test
+#   fastlane android apk        the APK Play made from a build -> a file
 #   fastlane android listing    texts, icon, graphic, screenshots -> Play
 #   fastlane ios beta           signed IPA -> TestFlight
 #   fastlane ios testers        a TestFlight build -> public beta group
@@ -56,6 +57,42 @@ platform :android do
       skip_upload_images: true,
       skip_upload_screenshots: true,
     )
+  end
+
+  desc "Download the universal APK that Google Play made and signed from a build"
+  lane :apk do
+    code = ENV["STR_VERSION_CODE"].to_s.strip
+    if code.empty?
+      # The newest build anybody outside internal testing has: closed test,
+      # open test, production.
+      code = %w[alpha beta production].flat_map do |track|
+        google_play_track_version_codes(
+          package_name: PACKAGE,
+          json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
+          track: track,
+        )
+      end.max.to_s
+    end
+    UI.user_error!("No usable build number: '#{code}'") unless code.match?(/\A[1-9]\d*\z/)
+
+    # Right after an upload Play may still be making the APKs.
+    tries = 0
+    begin
+      tries += 1
+      download_universal_apk_from_google_play(
+        package_name: PACKAGE,
+        json_key_data: need("PLAY_SERVICE_ACCOUNT_JSON"),
+        version_code: code.to_i,
+        destination: need("STR_APK"),
+      )
+    rescue StandardError => e
+      raise if tries >= 6
+      UI.important("Build #{code} not available yet (#{e.message}), next try in 30 s")
+      sleep(30)
+      retry
+    end
+    # For the check that follows in the workflow (tool/play_apk.py).
+    File.write(ENV["GITHUB_ENV"], "STR_VERSION_CODE=#{code}\n", mode: "a") if ENV["GITHUB_ENV"]
   end
 
   desc "Upload the Play store listing from fastlane/metadata/android"

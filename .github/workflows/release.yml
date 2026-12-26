@@ -7,6 +7,8 @@ name: Release
 #   listing   store texts (both stores), Play graphics and screenshots
 # Every uploaded build goes on to all beta testers by itself (Play closed
 # test, TestFlight group "Public Beta"); the public stores stay by hand.
+# With the repository variable PUBLISH_ANDROID_APK set to "true" (off by
+# default) an Android upload also becomes an APK release on GitHub (apk.yml).
 # One build number serves both stores; it has to grow with every upload.
 # Secrets and the one-time setup: docs/RELEASING.md. A job whose secrets are
 # missing stops with a message naming them instead of failing half-way.
@@ -50,8 +52,11 @@ jobs:
     if: inputs.platform == 'both' || inputs.platform == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      build_number: ${{ steps.number.outputs.build_number }}
     steps:
       - name: Check secrets
+        id: number
         env:
           PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
           KEY: ${{ secrets.STR_UPLOAD_KEYSTORE_BASE64 != '' }}
@@ -67,6 +72,7 @@ jobs:
           # of the first uploads made by hand from pubspec.yaml.
           n="${BUILD_NUMBER_INPUT:-$((GITHUB_RUN_NUMBER + 100))}"
           echo "STR_BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+          echo "build_number=$n" >> "$GITHUB_OUTPUT"
           echo "Build number: $n"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,6 +154,21 @@ jobs:
           name: st-reborn-${{ env.STR_BUILD_NUMBER }}.aab
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+  # The APK Google Play made from the upload, as a public GitHub release.
+  apk:
+    name: APK on GitHub
+    needs: android
+    if: >-
+      vars.PUBLISH_ANDROID_APK == 'true' && inputs.play_status == 'completed' &&
+      github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/apk.yml
+    with:
+      version_code: ${{ needs.android.outputs.build_number }}
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
 
   ios:
     name: iOS to TestFlight

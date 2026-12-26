@@ -165,6 +165,105 @@ app added to its permissions.
 - Platform `listing` uploads the texts, icon, feature graphic and screenshots
   from `fastlane/metadata/android/` (`fastlane android listing`).
 
+## APK without Google Play
+
+For phones without Google Play (GrapheneOS, asked for in
+[streborn#2798](https://github.com/JRpersonal/streborn/issues/2798)) the app
+is also offered as an APK in the
+[releases](https://github.com/JRpersonal/streborn-mobile/releases) of this
+repository. `.github/workflows/apk.yml` builds nothing for it: Google Play
+makes a universal APK from every uploaded bundle and signs it with the app's
+signing key, and the workflow publishes exactly that file. It uses the
+`PLAY_SERVICE_ACCOUNT_JSON` secret of the uploads. The facts below were
+checked on 2026-12-26.
+
+### Publishing
+
+A build that is already on Google Play (nothing is built or uploaded):
+
+```sh
+gh workflow run apk.yml -R JRpersonal/streborn-mobile                       # the newest one
+gh workflow run apk.yml -R JRpersonal/streborn-mobile -f version_code=123   # this one
+```
+
+"The newest one" is the highest build number in the closed test, the open test
+or production. A build that is only in internal testing needs its number.
+
+Every later release by itself, once the Play upload went through (platform
+`android` or `both`, `play_status` `completed`, from `main`):
+
+```sh
+gh variable set PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile -b true
+gh variable delete PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile        # off again
+```
+
+The result is the public release `android-v<version>-<build>` with
+`ST-Reborn-Android.apk` and its `.sha256`. The file name never changes, so
+`releases/latest/download/ST-Reborn-Android.apk` is a permanent link as long as
+the repository has no other releases. Publishing the same build twice fails
+because the release exists. After a run by hand the tag sits on the newest
+commit of `main`, not on the one the build came from.
+
+### Pinning the certificate (once)
+
+`tool/play_apk.py` checks package name, build number, processor types and the
+signing certificate before anything is published. `PLAY_CERT_SHA256` in it is
+empty at first, so the **first run stops** and prints the certificate it found.
+Compare it with Play Console > Test and release > App integrity > App signing
+key certificate (SHA-256), put it into the script, merge, and run again. From
+then on any other certificate stops the run.
+
+### What users can expect
+
+- **Same key as on Google Play**
+  ([Google describes this way](https://support.google.com/googleplay/android-developer/answer/9842756)
+  of distributing outside Play), so the APK installs over the Play version and
+  the other way round. The upload key plays no part and stays replaceable.
+- **No automatic updates** from the app.
+  [Obtainium](https://github.com/ImranR98/Obtainium) supports GitHub releases.
+  By its source code (not tried on a phone) it compares release tags, so it
+  also sees a new build of the same `x.y.z`: the build number is in the tag
+  for that reason. It skips pre-releases by default, so these are none.
+- **No build attestation.** The file is made by Google, so an attestation
+  would claim a build that did not happen here. The checksum and the
+  certificate are in the release text instead.
+- **No Google Play services needed.** Neither `pubspec.yaml`, the plugins'
+  Gradle files nor the manifest names Play services, Firebase or Play Core,
+  and the `classes.dex` of a CI release APK contains no such class. The app
+  needs Android's own mDNS service and the system web view. It has not been
+  run on GrapheneOS yet.
+- **Play's automatic protection must stay off** (Play Console > App integrity).
+  Its installer check
+  [sends people to Google Play](https://support.google.com/googleplay/android-developer/answer/10183279)
+  when the app was not installed from there. The script looks for it and stops.
+
+### Google's developer verification
+
+- Since 30 September 2026 certified Android devices in Brazil, Indonesia,
+  Singapore and Thailand check installs from seven named stores (Google Play,
+  Galaxy Store and others). Direct downloads are not affected yet. In 2027 the
+  check goes worldwide and covers all apps on certified devices
+  ([guide](https://developer.android.com/developer-verification/guides),
+  [FAQ](https://developer.android.com/developer-verification/guides/faq), the
+  answer on sideloading dated 15 July 2026).
+- What is registered is a package name with its signing keys. Apps that use
+  Play App Signing are registered automatically (FAQ), and this APK carries
+  that key, so nothing more should be needed. Play Console > Android developer
+  verification shows the state.
+- GrapheneOS: the check is for certified devices and comes through Google Play
+  services (FAQ). GrapheneOS is not a certified system, so it should not be
+  affected. That is a conclusion from Google's text; no official GrapheneOS
+  statement was found.
+
+### F-Droid
+
+Possible in principle: the licence is Apache-2.0 and there are no proprietary
+libraries, which is what the
+[inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for. It
+means a build recipe that compiles this Flutter version and app from source, a
+review by F-Droid and usually F-Droid's own signing key, so it is only worth it
+if several people ask.
+
 ## iOS: App Store Connect
 
 Platform `ios` (or `both`) of the same workflow builds the signed IPA on
