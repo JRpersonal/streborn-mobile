@@ -145,6 +145,11 @@ it to everybody in the closed test, and the iPhone build to the TestFlight
 group "Public Beta", without a further step. Platform `testers` with a
 `build_number` does only that, for a build that is already uploaded.
 
+On the iPhone side the older builds then leave the group, so testers see only
+the newest one. That waits until Apple has let the new build through; a run
+that ends before says so, and platform `testers` with the same number later
+catches up. In Play the new release replaces the old one by itself.
+
 It needs one more secret, `PLAY_SERVICE_ACCOUNT_JSON`: the JSON key of a
 Google Cloud service account that is invited in Play Console (Users and
 permissions) with release rights for this app. The service account already
