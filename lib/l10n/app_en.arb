@@ -26,8 +26,10 @@
       "names": { "type": "String" }
     }
   },
+  "guideOnComputer": "On your computer, open st-reborn.de and download the app there. It finds your speakers and puts STR on them. After that they show up here.",
+  "guideSendLink": "Send the link to my computer",
   "guideDownload": "Get the app for Windows, Mac or Linux",
-  "guideDownloadUrl": "https://st-reborn.de/#download",
+  "guideDownloadUrl": "https://st-reborn.de/?from=app#download",
   "@guideDownloadUrl": {
     "description": "The website's download section in the app's language. Not shown, opened in the browser."
   },

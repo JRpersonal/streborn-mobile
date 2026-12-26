@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -396,6 +397,29 @@ class _FirstRunGuide extends StatelessWidget {
   final DiscoveryController controller;
   final Future<void> Function() onSearchAgain;
 
+  void _openDownload(AppLocalizations l) => unawaited(launchUrl(
+      Uri.parse(l.guideDownloadUrl),
+      mode: LaunchMode.externalApplication));
+
+  /// Offers the download link in the system share sheet (mail, messages,
+  /// AirDrop, a note). It opens on the computer, so it goes without the mark
+  /// that tells the website the visitor came from this app.
+  Future<void> _sendLink(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    final url = l.guideDownloadUrl.replaceFirst('?from=app', '');
+    // An iPad anchors the share popover at the button.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null || !box.hasSize
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      await SharePlus.instance.share(
+          ShareParams(text: url, sharePositionOrigin: origin));
+    } catch (_) {
+      _openDownload(l);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -406,6 +430,11 @@ class _FirstRunGuide extends StatelessWidget {
     // The wrong Wi-Fi (or a guest network) looks exactly like a home without
     // STR, so that check comes first. Not when a stock speaker answered (the
     // network is right then), nor without any home network (said below).
+    // STR gets onto a speaker from a computer. On a phone or tablet the link
+    // has to travel there, so sharing it comes before opening it here.
+    final kind = controller.platform.kind;
+    final onComputer = kind == DeviceKind.mac;
+    final canShare = !onComputer && kind != DeviceKind.tv;
     final wifiHintOnTop = stock.isEmpty && !controller.noLanAddress;
     return ListView(
       padding: readable(
@@ -424,6 +453,11 @@ class _FirstRunGuide extends StatelessWidget {
         Text(l.guideTitle, style: t.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 12),
         Text(l.guideBody, style: t.bodyLarge, textAlign: TextAlign.center),
+        if (!onComputer) ...[
+          const SizedBox(height: 12),
+          Text(l.guideOnComputer,
+              style: t.bodyLarge, textAlign: TextAlign.center),
+        ],
         // No home network (mobile data, an IPv6-only network): the guide
         // still explains the app, and this says why nothing could be found.
         if (controller.noLanAddress) ...[
@@ -457,12 +491,26 @@ class _FirstRunGuide extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 24),
-        FilledButton.icon(
-          icon: const Icon(Icons.open_in_new),
-          label: Text(l.guideDownload),
-          onPressed: () => launchUrl(Uri.parse(l.guideDownloadUrl),
-              mode: LaunchMode.externalApplication),
-        ),
+        if (canShare) ...[
+          Builder(
+            builder: (context) => FilledButton.icon(
+              icon: const Icon(Icons.share_outlined),
+              label: Text(l.guideSendLink),
+              onPressed: () => unawaited(_sendLink(context)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            icon: const Icon(Icons.open_in_new),
+            label: Text(l.guideDownload),
+            onPressed: () => _openDownload(l),
+          ),
+        ] else
+          FilledButton.icon(
+            icon: const Icon(Icons.open_in_new),
+            label: Text(l.guideDownload),
+            onPressed: () => _openDownload(l),
+          ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           icon: const Icon(Icons.refresh),
