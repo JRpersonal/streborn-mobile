@@ -215,7 +215,7 @@ platform :ios do
       # Taking back a build Apple is looking at would start the wait again.
       reject_build_waiting_for_review: false,
       notify_external_testers: true,
-      changelog: "Bug fixes and small improvements.",
+      changelog: "New: control your speakers with Siri and the Shortcuts app (iOS 16 or newer). Open the app once, then say for example \"Hey Siri, stop the music with ST Reborn\" or \"Start (your station) with ST Reborn\". Please tell me which sentences Siri does not understand.",
     )
     keep_only_newest(need("STR_BUILD_NUMBER"))
   rescue StandardError => e
