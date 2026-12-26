@@ -47,6 +47,22 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Other names Siri takes for the app: "ST" is easily heard as a word. -->
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>S T Reborn</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Reborn</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>STR</string>
+		</dict>
+	</array>
 	<!-- The app uses no encryption of its own, only the OS's HTTP stack:
 	     exempt from US export documentation, no question on every upload. -->
 	<key>ITSAppUsesNonExemptEncryption</key>

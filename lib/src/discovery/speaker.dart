@@ -33,9 +33,14 @@ class Speaker {
   bool verified;
   DateTime? lastSeen;
 
-  /// The stereo pair this speaker is half of, as it said itself. Not stored:
-  /// a pair may be gone by the next start.
+  /// The stereo pair this speaker is half of, as it said itself in this run.
+  /// A pair may be gone by the next start, so a stored one only comes back as
+  /// [rememberedPair].
   StereoPair? pair;
+
+  /// The pair the speaker reported last, until it is asked again. The list on
+  /// screen ignores it; Siri reads it from the stored record.
+  StereoPair? rememberedPair;
 
   /// A stable key for lists and persistence: the smallest id, or the address
   /// for an agent too old to report one.
@@ -61,6 +66,9 @@ class Speaker {
     return host == other.host;
   }
 
+  /// The iPhone app's Siri actions read this format too
+  /// (ios/Runner/Siri/SpeakerBook.swift): change both sides, and
+  /// ios/RunnerTests/speakers.v1.json with them.
   Map<String, Object?> toJson() => {
         'host': host,
         'port': port,
@@ -69,6 +77,7 @@ class Speaker {
         'model': model,
         'version': version,
         'lastSeen': lastSeen?.toUtc().toIso8601String(),
+        'pair': ?(pair ?? rememberedPair)?.toJson(),
       };
 
   /// Restores a remembered speaker. Returns null for a record that does not
@@ -97,6 +106,6 @@ class Speaker {
       version: str('version'),
       sources: {DiscoverySource.lastKnown},
       lastSeen: seen is String ? DateTime.tryParse(seen) : null,
-    );
+    )..rememberedPair = StereoPair.fromJson(json['pair']);
   }
 }

@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "${applicationName} ile ${station} çal";
+"Start ${station} with ${applicationName}" = "${applicationName} ile ${station} başlat";
+"Play a station with ${applicationName}" = "${applicationName} ile bir istasyon çal";
+"Play ${number} with ${applicationName}" = "${applicationName} ile ${number} çal";
+"Play a key on ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlöründe bir tuş çal";
+"Pause ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlörünü duraklat";
+"Stop ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlörünü durdur";
+"Stop the music with ${applicationName}" = "${applicationName} ile müziği durdur";
+"Resume ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlöründe devam et";
+"Resume the music with ${applicationName}" = "${applicationName} ile müziğe devam et";
+"Next track on ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlöründe sonraki parça";
+"Next track with ${applicationName}" = "${applicationName} ile sonraki parça";
+"Switch off ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlörünü kapat";
+"Switch off the speaker with ${applicationName}" = "${applicationName} ile hoparlörü kapat";
+"Switch on ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlörünü aç";
+"Switch on the speaker with ${applicationName}" = "${applicationName} ile hoparlörü aç";
+"Set the volume of ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} ses düzeyini ayarla";
+"Set the volume with ${applicationName}" = "${applicationName} ile ses düzeyini ayarla";
+"Make ${speaker} louder with ${applicationName}" = "${applicationName} ile ${speaker} sesini yükselt";
+"Make the music louder with ${applicationName}" = "${applicationName} ile müziğin sesini yükselt";
+"Make ${speaker} quieter with ${applicationName}" = "${applicationName} ile ${speaker} sesini kıs";
+"Make the music quieter with ${applicationName}" = "${applicationName} ile müziğin sesini kıs";

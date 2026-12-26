@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Groti ${station} su ${applicationName}";
+"Start ${station} with ${applicationName}" = "Paleisti ${station} su ${applicationName}";
+"Play a station with ${applicationName}" = "Groti stotį su ${applicationName}";
+"Play ${number} with ${applicationName}" = "Groti ${number} su ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Groti mygtuką kolonėlėje ${speaker} su ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Pristabdyti ${speaker} su ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Sustabdyti ${speaker} su ${applicationName}";
+"Stop the music with ${applicationName}" = "Sustabdyti muziką su ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Tęsti ${speaker} su ${applicationName}";
+"Resume the music with ${applicationName}" = "Tęsti muziką su ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Kitas kūrinys kolonėlėje ${speaker} su ${applicationName}";
+"Next track with ${applicationName}" = "Kitas kūrinys su ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Išjungti ${speaker} su ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Išjungti kolonėlę su ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Įjungti ${speaker} su ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Įjungti kolonėlę su ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Nustatyti ${speaker} garsumą su ${applicationName}";
+"Set the volume with ${applicationName}" = "Nustatyti garsumą su ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Pagarsinti ${speaker} su ${applicationName}";
+"Make the music louder with ${applicationName}" = "Pagarsinti muziką su ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Patildyti ${speaker} su ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Patildyti muziką su ${applicationName}";

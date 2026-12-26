@@ -16,6 +16,8 @@ abstract class SpeakerStore {
 /// speaker again is stored: address, ids, name, model, agent version, when
 /// it was last seen. Nothing leaves the phone.
 class PrefsSpeakerStore implements SpeakerStore {
+  // shared_preferences stores this as "flutter.speakers.v1", which is what
+  // Siri reads on the iPhone (ios/Runner/Siri/SpeakerBook.swift).
   static const _speakersKey = 'speakers.v1';
   static const _lastChosenKey = 'lastChosen.v1';
 

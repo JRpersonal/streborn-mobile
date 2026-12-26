@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Увімкни ${station} через ${applicationName}";
+"Start ${station} with ${applicationName}" = "Запусти ${station} через ${applicationName}";
+"Play a station with ${applicationName}" = "Увімкни станцію через ${applicationName}";
+"Play ${number} with ${applicationName}" = "Відтвори ${number} через ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Відтвори кнопку на ${speaker} через ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Постав ${speaker} на паузу через ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Зупини ${speaker} через ${applicationName}";
+"Stop the music with ${applicationName}" = "Зупини музику через ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Продовж ${speaker} через ${applicationName}";
+"Resume the music with ${applicationName}" = "Продовж музику через ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Наступна пісня на ${speaker} через ${applicationName}";
+"Next track with ${applicationName}" = "Наступна пісня через ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Вимкни ${speaker} через ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Вимкни колонку через ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Активуй ${speaker} через ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Активуй колонку через ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Налаштуй гучність ${speaker} через ${applicationName}";
+"Set the volume with ${applicationName}" = "Налаштуй гучність через ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Зроби ${speaker} гучніше через ${applicationName}";
+"Make the music louder with ${applicationName}" = "Зроби музику гучніше через ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Зроби ${speaker} тихіше через ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Зроби музику тихіше через ${applicationName}";

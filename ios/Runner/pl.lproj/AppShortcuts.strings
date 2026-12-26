@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Odtwórz ${station} w ${applicationName}";
+"Start ${station} with ${applicationName}" = "Włącz ${station} w ${applicationName}";
+"Play a station with ${applicationName}" = "Odtwórz stację w ${applicationName}";
+"Play ${number} with ${applicationName}" = "Odtwórz ${number} w ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Odtwórz przycisk na ${speaker} w ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Wstrzymaj ${speaker} w ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Zatrzymaj ${speaker} w ${applicationName}";
+"Stop the music with ${applicationName}" = "Zatrzymaj muzykę w ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Wznów ${speaker} w ${applicationName}";
+"Resume the music with ${applicationName}" = "Wznów muzykę w ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Następny utwór na ${speaker} w ${applicationName}";
+"Next track with ${applicationName}" = "Następny utwór w ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Wyłącz ${speaker} w ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Wyłącz głośnik w ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Uruchom ${speaker} w ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Uruchom głośnik w ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Ustaw głośność ${speaker} w ${applicationName}";
+"Set the volume with ${applicationName}" = "Ustaw głośność w ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Podgłośnij ${speaker} w ${applicationName}";
+"Make the music louder with ${applicationName}" = "Podgłośnij muzykę w ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Ścisz ${speaker} w ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Ścisz muzykę w ${applicationName}";

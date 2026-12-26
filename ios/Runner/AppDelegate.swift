@@ -10,6 +10,9 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    if #available(iOS 16.0, *) {
+      SiriNames.shared.start()
+    }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

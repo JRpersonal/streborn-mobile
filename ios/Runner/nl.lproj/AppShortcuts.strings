@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Speel ${station} met ${applicationName}";
+"Start ${station} with ${applicationName}" = "Start ${station} met ${applicationName}";
+"Play a station with ${applicationName}" = "Speel een zender met ${applicationName}";
+"Play ${number} with ${applicationName}" = "Speel ${number} met ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Speel een toets op ${speaker} met ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Pauzeer ${speaker} met ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Stop ${speaker} met ${applicationName}";
+"Stop the music with ${applicationName}" = "Stop de muziek met ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Hervat ${speaker} met ${applicationName}";
+"Resume the music with ${applicationName}" = "Hervat de muziek met ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Volgend nummer op ${speaker} met ${applicationName}";
+"Next track with ${applicationName}" = "Volgend nummer met ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Zet ${speaker} uit met ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Zet de speaker uit met ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Zet ${speaker} aan met ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Zet de speaker aan met ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Stel het volume van ${speaker} in met ${applicationName}";
+"Set the volume with ${applicationName}" = "Stel het volume in met ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Zet ${speaker} harder met ${applicationName}";
+"Make the music louder with ${applicationName}" = "Zet de muziek harder met ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Zet ${speaker} zachter met ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Zet de muziek zachter met ${applicationName}";

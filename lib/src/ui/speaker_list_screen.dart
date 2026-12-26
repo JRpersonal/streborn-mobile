@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -182,7 +183,9 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                 onPressed: () {
                   _userActed = true;
                   Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const AboutScreen()));
+                      builder: (_) => AboutScreen(
+                          showSiri: AboutScreen.siriKnowsSpeakers(_c.platform.kind,
+                              Platform.operatingSystemVersion))));
                 },
               ),
             ],

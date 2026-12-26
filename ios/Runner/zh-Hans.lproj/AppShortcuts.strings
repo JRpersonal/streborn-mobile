@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "用${applicationName}播放${station}";
+"Start ${station} with ${applicationName}" = "用${applicationName}打开${station}";
+"Play a station with ${applicationName}" = "用${applicationName}播放电台";
+"Play ${number} with ${applicationName}" = "用${applicationName}播放${number}";
+"Play a key on ${speaker} with ${applicationName}" = "用${applicationName}播放${speaker}的预设键";
+"Pause ${speaker} with ${applicationName}" = "用${applicationName}暂停${speaker}";
+"Stop ${speaker} with ${applicationName}" = "用${applicationName}停止${speaker}";
+"Stop the music with ${applicationName}" = "用${applicationName}停止音乐";
+"Resume ${speaker} with ${applicationName}" = "用${applicationName}继续播放${speaker}";
+"Resume the music with ${applicationName}" = "用${applicationName}继续播放音乐";
+"Next track on ${speaker} with ${applicationName}" = "用${applicationName}在${speaker}上播放下一首";
+"Next track with ${applicationName}" = "用${applicationName}播放下一首";
+"Switch off ${speaker} with ${applicationName}" = "用${applicationName}关闭${speaker}";
+"Switch off the speaker with ${applicationName}" = "用${applicationName}关闭音箱";
+"Switch on ${speaker} with ${applicationName}" = "用${applicationName}开启${speaker}";
+"Switch on the speaker with ${applicationName}" = "用${applicationName}开启音箱";
+"Set the volume of ${speaker} with ${applicationName}" = "用${applicationName}设置${speaker}的音量";
+"Set the volume with ${applicationName}" = "用${applicationName}设置音量";
+"Make ${speaker} louder with ${applicationName}" = "用${applicationName}调高${speaker}的音量";
+"Make the music louder with ${applicationName}" = "用${applicationName}调高音乐音量";
+"Make ${speaker} quieter with ${applicationName}" = "用${applicationName}调低${speaker}的音量";
+"Make the music quieter with ${applicationName}" = "用${applicationName}调低音乐音量";

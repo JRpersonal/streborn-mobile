@@ -6,12 +6,24 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
+import '../platform/device_platform.dart';
 import 'readable_width.dart';
 
 /// The legal notice. Its trademark and "unofficial" lines are required in
 /// every STR client (README, website footer, app About); do not remove them.
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  const AboutScreen({super.key, this.showSiri = false});
+
+  /// Whether Siri can control speakers on this device (ios/Runner/Siri).
+  final bool showSiri;
+
+  /// App Intents came with iOS 16. [osVersion] is what
+  /// `Platform.operatingSystemVersion` says, e.g. "Version 27.3 (Build ...)".
+  static bool siriKnowsSpeakers(DeviceKind kind, String osVersion) {
+    if (kind != DeviceKind.iphone && kind != DeviceKind.ipad) return false;
+    final major = RegExp(r'\d+').firstMatch(osVersion)?[0];
+    return (int.tryParse(major ?? '') ?? 0) >= 16;
+  }
 
   static final websiteUrl = Uri.parse('https://st-reborn.de/?from=app');
 
@@ -60,6 +72,7 @@ class AboutScreen extends StatelessWidget {
         children: [
           para('${l.appTitle} $appVersion', t.headlineSmall),
           para(l.aboutWhat),
+          if (showSiri) para(l.aboutSiri),
           para(l.aboutTrademark),
           para(l.aboutUnofficial),
           para(l.aboutAsIs),

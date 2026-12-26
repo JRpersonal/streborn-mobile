@@ -1,0 +1,23 @@
+/* What people say to Siri (ios/Runner/Siri/SpeakerShortcuts.swift). */
+"Play ${station} with ${applicationName}" = "Joue ${station} avec ${applicationName}";
+"Start ${station} with ${applicationName}" = "Lance ${station} avec ${applicationName}";
+"Play a station with ${applicationName}" = "Joue une station avec ${applicationName}";
+"Play ${number} with ${applicationName}" = "Joue ${number} avec ${applicationName}";
+"Play a key on ${speaker} with ${applicationName}" = "Joue une touche sur ${speaker} avec ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Mets ${speaker} en pause avec ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Arrête ${speaker} avec ${applicationName}";
+"Stop the music with ${applicationName}" = "Arrête la musique avec ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Reprends ${speaker} avec ${applicationName}";
+"Resume the music with ${applicationName}" = "Reprends la musique avec ${applicationName}";
+"Next track on ${speaker} with ${applicationName}" = "Titre suivant sur ${speaker} avec ${applicationName}";
+"Next track with ${applicationName}" = "Titre suivant avec ${applicationName}";
+"Switch off ${speaker} with ${applicationName}" = "Éteins ${speaker} avec ${applicationName}";
+"Switch off the speaker with ${applicationName}" = "Éteins l'enceinte avec ${applicationName}";
+"Switch on ${speaker} with ${applicationName}" = "Allume ${speaker} avec ${applicationName}";
+"Switch on the speaker with ${applicationName}" = "Allume l'enceinte avec ${applicationName}";
+"Set the volume of ${speaker} with ${applicationName}" = "Règle le volume de ${speaker} avec ${applicationName}";
+"Set the volume with ${applicationName}" = "Règle le volume avec ${applicationName}";
+"Make ${speaker} louder with ${applicationName}" = "Monte le son de ${speaker} avec ${applicationName}";
+"Make the music louder with ${applicationName}" = "Monte le son avec ${applicationName}";
+"Make ${speaker} quieter with ${applicationName}" = "Baisse le son de ${speaker} avec ${applicationName}";
+"Make the music quieter with ${applicationName}" = "Baisse le son avec ${applicationName}";
