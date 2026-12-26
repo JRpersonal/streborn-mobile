@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'address.dart';
 import 'agent_info.dart';
+import 'stereo_pair.dart';
 import 'stock.dart';
 
 /// An STR agent that answered at [host]:[port].
@@ -107,6 +108,19 @@ class Prober {
     final body = await _get(
         Uri(scheme: 'http', host: host, port: port, path: '/api/peers'), timeout);
     return body == null ? const [] : PeerLink.parseList(body);
+  }
+
+  /// Asks the agent whether its speaker is half of a stereo pair. [answered]
+  /// is false when it did not say, so an old answer can stand.
+  Future<({bool answered, StereoPair? pair})> stereoPair(String host, int port,
+      {Duration timeout = const Duration(seconds: 5)}) async {
+    final body = await _get(
+        Uri(scheme: 'http', host: host, port: port, path: '/api/box/zone'),
+        timeout);
+    return (
+      answered: body != null,
+      pair: body == null ? null : StereoPair.parseZone(body)
+    );
   }
 
   /// Asks [host] for the speaker firmware's own `GET :8090/info`. Returns

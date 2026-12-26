@@ -1,3 +1,5 @@
+import 'stereo_pair.dart';
+
 /// How a speaker came onto the list. A speaker can carry several.
 enum DiscoverySource { mdns, peer, scan, lastKnown, manual }
 
@@ -30,6 +32,10 @@ class Speaker {
   final Set<DiscoverySource> sources;
   bool verified;
   DateTime? lastSeen;
+
+  /// The stereo pair this speaker is half of, as it said itself. Not stored:
+  /// a pair may be gone by the next start.
+  StereoPair? pair;
 
   /// A stable key for lists and persistence: the smallest id, or the address
   /// for an agent too old to report one.

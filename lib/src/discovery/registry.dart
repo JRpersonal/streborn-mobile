@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'agent_info.dart';
 import 'speaker.dart';
+import 'stereo_pair.dart';
 
 /// The merged speaker list. Every discovery mechanism reports into it; it
 /// de-duplicates by the agent's identity so a speaker found by mDNS, named by
@@ -31,6 +32,44 @@ class SpeakerRegistry extends ChangeNotifier {
       return a.address.compareTo(b.address);
     });
     return out;
+  }
+
+  /// [speakers] for the list on screen: of a stereo pair only the half that
+  /// takes the commands. The other half stays out only while both answered in
+  /// this run, so a speaker never disappears because its partner is off.
+  List<Speaker> get entries =>
+      [for (final s in speakers) if (!_isFollower(s)) s];
+
+  /// The other half of [s]'s stereo pair, when both answered in this run.
+  Speaker? partnerOf(Speaker s) {
+    if (!s.verified) return null;
+    for (final o in _items) {
+      if (identical(o, s) || !o.verified) continue;
+      final p = s.pair ?? o.pair;
+      if (p != null &&
+          s.ids.any(p.memberIds.contains) &&
+          o.ids.any(p.memberIds.contains)) {
+        return o;
+      }
+    }
+    return null;
+  }
+
+  bool _isFollower(Speaker s) {
+    final other = partnerOf(s);
+    final p = s.pair ?? other?.pair;
+    return other != null && p != null && !s.ids.contains(p.masterId);
+  }
+
+  /// Notes what the speaker at [host] said about being in a stereo pair.
+  void setPair(String host, StereoPair? pair) {
+    for (final s in _items) {
+      if (s.host != host || !s.verified) continue;
+      if (s.pair == null && pair == null) return;
+      s.pair = pair;
+      notifyListeners();
+      return;
+    }
   }
 
   bool get isEmpty => _items.isEmpty;
