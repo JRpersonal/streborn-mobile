@@ -166,7 +166,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([_c, _c.registry]),
       builder: (context, _) {
-        final speakers = _c.registry.speakers;
+        final speakers = _c.registry.entries;
         return Scaffold(
           appBar: AppBar(
             title: Text(l.speakersTitle),
@@ -213,6 +213,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                       for (final (i, s) in speakers.indexed)
                         _SpeakerTile(
                           speaker: s,
+                          partner: _c.registry.partnerOf(s),
                           // A remote needs a place to start.
                           autofocus:
                               i == 0 && _c.platform.kind == DeviceKind.tv,
@@ -229,9 +230,15 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
 
 class _SpeakerTile extends StatelessWidget {
   const _SpeakerTile(
-      {required this.speaker, required this.onTap, this.autofocus = false});
+      {required this.speaker,
+      required this.onTap,
+      this.partner,
+      this.autofocus = false});
 
   final Speaker speaker;
+
+  /// The other half of a stereo pair: the tile then stands for both.
+  final Speaker? partner;
   final bool autofocus;
   final VoidCallback onTap;
 
@@ -240,7 +247,15 @@ class _SpeakerTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final s = speaker;
+    final p = partner;
+    final pairName = (s.pair ?? p?.pair)?.name ?? '';
+    final title = p == null
+        ? s.displayName
+        : pairName.isNotEmpty
+            ? pairName
+            : '${s.displayName} + ${p.displayName}';
     final lines = <String>[
+      if (p != null) l.stereoPair(s.displayName, p.displayName),
       [if (s.model.isNotEmpty) s.model, s.address].join(' · '),
       if (!s.verified)
         s.lastSeen == null
@@ -255,7 +270,7 @@ class _SpeakerTile extends StatelessWidget {
       child: ListTile(
         autofocus: autofocus,
         leading: Icon(Icons.speaker, color: dim ? null : theme.colorScheme.primary),
-        title: Text(s.displayName),
+        title: Text(title),
         subtitle: Text(lines.join('\n')),
         isThreeLine: lines.length > 1,
         trailing: Icon(dim ? Icons.history : Icons.chevron_right),

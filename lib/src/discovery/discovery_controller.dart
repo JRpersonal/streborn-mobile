@@ -124,6 +124,9 @@ class DiscoveryController extends ChangeNotifier {
   final Map<String, Future<AgentHit?>> _probes = {};
   final Set<String> _expanded = {};
 
+  /// Hosts asked in this run whether they are half of a stereo pair.
+  final Set<String> _pairAsked = {};
+
   /// Stock speakers of this run by [StockSpeaker.key], and the hosts already
   /// checked for being one (at most once per run).
   final Map<String, StockSpeaker> _stock = {};
@@ -196,6 +199,7 @@ class DiscoveryController extends ChangeNotifier {
     _roundDone = false;
     _probes.clear();
     _expanded.clear();
+    _pairAsked.clear();
     _stock.clear();
     _stockChecked.clear();
     registry.markAllUnverified();
@@ -516,6 +520,17 @@ class DiscoveryController extends ChangeNotifier {
         fallbackName: fallbackName);
     _schedulePersist();
     _track(_expandPeers(gen, hit));
+    // Only the SoundTouch 10 can pair, no other speaker needs the question.
+    if (hit.info.model.contains('SoundTouch 10')) {
+      _track(_askPair(gen, hit));
+    }
+  }
+
+  Future<void> _askPair(int gen, AgentHit hit) async {
+    if (!_pairAsked.add(hit.host)) return;
+    final r = await prober.stereoPair(hit.host, hit.port);
+    if (gen != _gen || !r.answered) return;
+    registry.setPair(hit.host, r.pair);
   }
 
   void _track(Future<void> f) {

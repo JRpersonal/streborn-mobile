@@ -17,6 +17,14 @@
   "@noLanAddress": {
     "placeholders": { "device": { "type": "String" } }
   },
+  "stereoPair": "Stereo pair: {left} + {right}",
+  "@stereoPair": {
+    "description": "Second line of a list entry that stands for two speakers joined as left and right.",
+    "placeholders": {
+      "left": { "type": "String" },
+      "right": { "type": "String" }
+    }
+  },
   "guideTitle": "Set up your speakers first",
   "guideBody": "ST Reborn controls speakers that already run STR. You put STR onto your speakers once, with the free ST Reborn app for Windows, Mac or Linux.",
   "guideStockFound": "{count, plural, =1{I found one SoundTouch speaker that doesn't run STR yet: {names}} other{I found {count} SoundTouch speakers that don't run STR yet: {names}}}",

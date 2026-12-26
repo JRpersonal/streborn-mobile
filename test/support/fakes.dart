@@ -40,6 +40,9 @@ class FakeLan {
   final Map<String, List<Object?>> peers = {};
   final Map<String, String> rawVersionBodies = {};
 
+  /// Answers of `GET /api/box/zone`, keyed by "host:port".
+  final Map<String, Object?> zones = {};
+
   /// Bodies of the speaker firmware's own `GET :8090/info`, keyed by host.
   final Map<String, String> stockInfo = {};
   final List<String> requests = [];
@@ -82,6 +85,9 @@ class FakeLan {
         }
         if (req.url.path == '/api/peers' && agents.containsKey(key)) {
           return http.Response(jsonEncode(peers[key] ?? const []), 200);
+        }
+        if (req.url.path == '/api/box/zone' && zones.containsKey(key)) {
+          return http.Response(jsonEncode(zones[key]), 200);
         }
         throw http.ClientException('connection refused', req.url);
       });

@@ -240,6 +240,71 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  Map<String, Object?> pairZone({String status = 'GROUP_OK', String name = ''}) => {
+        'members': <Object?>[],
+        'stereo': {
+          'id': '1',
+          'name': name,
+          'masterDeviceID': idA,
+          'status': status,
+          'members': [
+            {'deviceID': idA, 'ip': '192.0.2.10', 'role': 'LEFT'},
+            {'deviceID': idB, 'ip': '192.0.2.11', 'role': 'RIGHT'},
+          ],
+        },
+      };
+
+  FakeLan pairLan(Map<String, Object?> zone) => FakeLan()
+    ..agent('192.0.2.10:8888', agentVersion(name: 'Patio', deviceId: idA))
+    ..agent('192.0.2.11:8888', agentVersion(name: 'Den', deviceId: idB))
+    ..zones['192.0.2.10:8888'] = zone
+    ..zones['192.0.2.11:8888'] = zone;
+
+  testWidgets('a stereo pair is one entry', (tester) async {
+    await pumpApp(tester, pairLan(pairZone()), onWifi: true);
+    await finishRound(tester);
+    expect(find.text('Patio + Den'), findsOneWidget);
+    expect(find.textContaining('Stereo pair: Patio + Den'), findsOneWidget);
+    expect(find.text('Den'), findsNothing);
+    expect(find.byType(ListTile), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a named pair carries its own name', (tester) async {
+    await pumpApp(tester, pairLan(pairZone(name: 'Garden')), onWifi: true);
+    await finishRound(tester);
+    expect(find.text('Garden'), findsOneWidget);
+    expect(find.byType(ListTile), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a broken pair shows both halves', (tester) async {
+    await pumpApp(tester, pairLan(pairZone(status: 'GROUP_ERROR')), onWifi: true);
+    await finishRound(tester);
+    expect(find.text('Patio'), findsOneWidget);
+    expect(find.text('Den'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('half a pair stays on the list while the other is off',
+      (tester) async {
+    final lan = FakeLan()
+      ..agent('192.0.2.11:8888', agentVersion(name: 'Den', deviceId: idB))
+      ..zones['192.0.2.11:8888'] = pairZone();
+    await pumpApp(tester, lan, onWifi: true);
+    await finishRound(tester);
+    expect(find.text('Den'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('German guide', (tester) async {
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
