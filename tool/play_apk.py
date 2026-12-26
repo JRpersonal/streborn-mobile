@@ -29,9 +29,8 @@ PACKAGE = "de.streborn.app"
 # SHA-256 of the certificate Google Play signs the app with (public; Play
 # Console > Test and release > App integrity > App signing key certificate).
 # Phones take an update only with the same certificate, so it must never
-# change. Empty = not known yet: the script then stops and prints the one it
-# found.
-PLAY_CERT_SHA256 = ""
+# change. Read from the Play Console on 2026-12-26.
+PLAY_CERT_SHA256 = "2e723656f1ac652f284b8d1c12926239e43365e7b245b4f878763af448dcbe18"
 
 # The upload key's certificate. An APK that carries it did not come from Play.
 UPLOAD_CERT_SHA256 = "6ba1e1bcb47847658232b01f3ebef579fc4a30eec250add8cdf58e17381f5a02"
