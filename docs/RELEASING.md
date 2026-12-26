@@ -204,14 +204,14 @@ the repository has no other releases. Publishing the same build twice fails
 because the release exists. After a run by hand the tag sits on the newest
 commit of `main`, not on the one the build came from.
 
-### Pinning the certificate (once)
+### The pinned certificates
 
-`tool/play_apk.py` checks package name, build number, processor types and the
-signing certificate before anything is published. `PLAY_CERT_SHA256` in it is
-empty at first, so the **first run stops** and prints the certificate it found.
-Compare it with Play Console > Test and release > App integrity > App signing
-key certificate (SHA-256), put it into the script, merge, and run again. From
-then on any other certificate stops the run.
+The workflow downloads what Google Play signed, and `tool/play_apk.py` checks the
+signing certificates before anything is published. `PLAY_CERTS_SHA256` in it
+holds the three the app carries: the first key, the current key (Google changed
+it on the first day) and the post-quantum key. Any other set stops the run. The
+values come from Play Console > Protected with Play > App signing. Only change
+them after a key change that shows up there.
 
 ### What users can expect
 

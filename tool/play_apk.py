@@ -26,11 +26,16 @@ import zipfile
 
 PACKAGE = "de.streborn.app"
 
-# SHA-256 of the certificate Google Play signs the app with (public; Play
-# Console > Test and release > App integrity > App signing key certificate).
-# Phones take an update only with the same certificate, so it must never
-# change. Read from the Play Console on 2026-12-26.
-PLAY_CERT_SHA256 = "2e723656f1ac652f284b8d1c12926239e43365e7b245b4f878763af448dcbe18"
+# SHA-256 of the certificates Google Play signs the app with (public; Play
+# Console > Protected with Play > App signing, compared on 2026-12-26). Google
+# changed the key on the app's first day, so an APK carries all of them:
+# older Android versions check the first one, newer ones the current one.
+# Phones take an update only with the same certificates.
+PLAY_CERTS_SHA256 = {
+    "first": "266e350b48440c07695004e645b44b927461ce3cb8ae6751055b308dd20a2727",
+    "current": "2e723656f1ac652f284b8d1c12926239e43365e7b245b4f878763af448dcbe18",
+    "post-quantum": "02663f24d0b52789b9fd0c1d158657f0b118d2ed3c5cfbc65a858b53ab287fcd",
+}
 
 # The upload key's certificate. An APK that carries it did not come from Play.
 UPLOAD_CERT_SHA256 = "6ba1e1bcb47847658232b01f3ebef579fc4a30eec250add8cdf58e17381f5a02"
@@ -64,7 +69,7 @@ Es ist dieselbe App wie bei Google Play, von Google mit demselben Schlüssel sig
 ---
 
 SHA-256 of the file: `{sha256}`
-SHA-256 of the signing certificate: `{cert}`
+SHA-256 of the signing certificates: `{first}` (older Android versions), `{current}` (newer ones)
 
 "SoundTouch" and "Bose" are registered trademarks of Bose Corporation. ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose. It is provided as-is, without warranty of any kind.
 """
@@ -106,21 +111,15 @@ def parse_certs(text: str) -> set[str]:
     return set(re.findall(r"certificate SHA-256 digest: *([0-9a-f]{64})", "\n".join(lines)))
 
 
-def check_cert(certs: set[str]) -> str:
-    if len(certs) != 1:
-        fail(f"Expected one signing certificate, found {sorted(certs)}")
-    cert = next(iter(certs))
-    if cert == UPLOAD_CERT_SHA256:
+def check_certs(certs: set[str]) -> None:
+    if UPLOAD_CERT_SHA256 in certs:
         fail("The APK carries the upload key, so it is not the one Google Play signed")
-    expected = PLAY_CERT_SHA256.replace(":", "").lower()
-    if not expected:
+    expected = set(PLAY_CERTS_SHA256.values())
+    if certs != expected:
         fail(
-            f"Play signing certificate not pinned yet. Found {cert}. Compare it with Play Console > App integrity > "
-            "App signing key certificate, put it into PLAY_CERT_SHA256 in tool/play_apk.py and run again"
+            f"Wrong signing certificates: found {sorted(certs)}, expected {sorted(expected)}. "
+            "Phones could refuse the update; compare with Play Console > App signing"
         )
-    if cert != expected:
-        fail(f"Wrong signing certificate: found {cert}, expected {expected}. Phones would refuse it as an update")
-    return cert
 
 
 def check_contents(apk: pathlib.Path) -> None:
@@ -156,7 +155,7 @@ def main() -> None:
     if min_sdk not in ANDROID:
         fail(f"No Android version known for minSdkVersion {min_sdk}; add it to ANDROID in tool/play_apk.py")
     check_contents(args.apk)
-    cert = check_cert(parse_certs(run(sdk_tool("apksigner"), "verify", "--print-certs", str(args.apk))))
+    check_certs(parse_certs(run(sdk_tool("apksigner"), "verify", "--print-certs", str(args.apk))))
 
     args.out.mkdir(parents=True, exist_ok=True)
     target = args.out / APK_NAME
@@ -164,11 +163,12 @@ def main() -> None:
     sha256 = hashlib.sha256(target.read_bytes()).hexdigest()
     (args.out / f"{APK_NAME}.sha256").write_text(f"{sha256}  {APK_NAME}\n", encoding="utf-8", newline="\n")
     notes = NOTES.format(
-        version=version, code=code, android=ANDROID[min_sdk], apk=APK_NAME, sha256=sha256, cert=cert,
+        version=version, code=code, android=ANDROID[min_sdk], apk=APK_NAME, sha256=sha256,
+        first=PLAY_CERTS_SHA256["first"], current=PLAY_CERTS_SHA256["current"],
         repo=os.environ.get("GITHUB_REPOSITORY", "JRpersonal/streborn-mobile"),
     )
     (args.out / "notes.md").write_text(notes, encoding="utf-8", newline="\n")
-    print(f"certificate {cert}\nsha256 {sha256}")
+    print(f"sha256 {sha256}")
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8", newline="\n") as f:
             # The build number is in the tag because two builds can have the
