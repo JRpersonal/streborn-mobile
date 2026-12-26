@@ -413,10 +413,9 @@ enum NetworkState {
   static func onLocalNetwork() async -> Bool {
     await withCheckedContinuation { done in
       let monitor = NWPathMonitor()
-      var answered = false
       monitor.pathUpdateHandler = { path in
-        guard !answered else { return }
-        answered = true
+        // Only the first answer counts; the continuation takes one.
+        monitor.pathUpdateHandler = nil
         monitor.cancel()
         done.resume(
           returning: path.availableInterfaces.contains {
