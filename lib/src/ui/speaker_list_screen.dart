@@ -427,14 +427,14 @@ class _FirstRunGuide extends StatelessWidget {
     final t = theme.textTheme;
     final stock = controller.stockSpeakers;
     final device = deviceArg(controller.platform.kind);
-    // The wrong Wi-Fi (or a guest network) looks exactly like a home without
-    // STR, so that check comes first. Not when a stock speaker answered (the
-    // network is right then), nor without any home network (said below).
     // STR gets onto a speaker from a computer. On a phone or tablet the link
     // has to travel there, so sharing it comes before opening it here.
     final kind = controller.platform.kind;
     final onComputer = kind == DeviceKind.mac;
     final canShare = !onComputer && kind != DeviceKind.tv;
+    // The wrong Wi-Fi (or a guest network) looks exactly like a home without
+    // STR, so that check comes first. Not when a stock speaker answered (the
+    // network is right then), nor without any home network (said below).
     final wifiHintOnTop = stock.isEmpty && !controller.noLanAddress;
     return ListView(
       padding: readable(
