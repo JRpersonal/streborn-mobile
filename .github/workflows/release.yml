@@ -8,8 +8,7 @@ name: Release
 # Every uploaded build goes on to all beta testers by itself (Play closed
 # test, TestFlight group "Public Beta"); the public stores stay by hand.
 # With the repository variable PUBLISH_ANDROID_APK set to "true" (off by
-# default) an Android run also publishes the APK as a GitHub release, for
-# phones without Google Play (docs/RELEASING.md, "APK without Google Play").
+# default) an Android upload also becomes an APK release on GitHub (apk.yml).
 # One build number serves both stores; it has to grow with every upload.
 # Secrets and the one-time setup: docs/RELEASING.md. A job whose secrets are
 # missing stops with a message naming them instead of failing half-way.
@@ -53,17 +52,11 @@ jobs:
     if: inputs.platform == 'both' || inputs.platform == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      # Off unless the owner sets the variable. A draft run (play_status) and
-      # a run from another branch never publish an APK.
-      WITH_APK: ${{ vars.PUBLISH_ANDROID_APK == 'true' && inputs.play_status == 'completed' && github.ref == 'refs/heads/main' }}
     outputs:
-      # All empty when no APK was built.
-      build_number: ${{ steps.apk.outputs.build_number }}
-      app_version: ${{ steps.apk.outputs.app_version }}
-      cert_sha256: ${{ steps.apk.outputs.cert_sha256 }}
+      build_number: ${{ steps.number.outputs.build_number }}
     steps:
       - name: Check secrets
+        id: number
         env:
           PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
           KEY: ${{ secrets.STR_UPLOAD_KEYSTORE_BASE64 != '' }}
@@ -79,6 +72,7 @@ jobs:
           # of the first uploads made by hand from pubspec.yaml.
           n="${BUILD_NUMBER_INPUT:-$((GITHUB_RUN_NUMBER + 100))}"
           echo "STR_BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+          echo "build_number=$n" >> "$GITHUB_OUTPUT"
           echo "Build number: $n"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -144,48 +138,6 @@ jobs:
             *) echo "::error::The bundle is not signed with the ST Reborn upload key"; exit 1 ;;
           esac
 
-      # One APK for every processor type (about 55 MB): nobody has to know
-      # which one their phone needs. Built before the Play upload, so that a
-      # failure here stops the run before anything has gone out.
-      - name: Build APK
-        if: env.WITH_APK == 'true'
-        env:
-          STR_UPLOAD_STORE_PASSWORD: ${{ secrets.STR_UPLOAD_STORE_PASSWORD }}
-          STR_UPLOAD_KEY_ALIAS: ${{ secrets.STR_UPLOAD_KEY_ALIAS }}
-          STR_UPLOAD_KEY_PASSWORD: ${{ secrets.STR_UPLOAD_KEY_PASSWORD }}
-        run: flutter build apk --release --build-number="$STR_BUILD_NUMBER"
-
-      # Android accepts an update only with the same certificate, so a
-      # debug-signed APK must never reach a phone.
-      - name: Check the APK signature and write its checksum
-        id: apk
-        if: env.WITH_APK == 'true'
-        run: |
-          set -euo pipefail
-          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n1)
-          mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/ST-Reborn-Android.apk
-          certs=$("$apksigner" verify --print-certs dist/ST-Reborn-Android.apk)
-          echo "$certs"
-          case "$certs" in
-            *"CN=ST Reborn"*) ;;
-            *) echo "::error::The APK is not signed with the ST Reborn upload key"; exit 1 ;;
-          esac
-          apk_cert=$(sed -nE 's/.*certificate SHA-256 digest: *([0-9a-f]{64}).*/\1/p' <<<"$certs" | sort -u)
-          aab_cert=$(keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab \
-            | sed -nE 's/^[[:space:]]*SHA-?256: *([0-9A-F:]{95}).*/\1/p' | tr -d ':' | tr 'A-F' 'a-f' | sort -u)
-          if [ -z "$apk_cert" ] || [ "$apk_cert" != "$aab_cert" ]; then
-            echo "::error::APK and app bundle do not carry the same single certificate"
-            exit 1
-          fi
-          (cd dist && sha256sum ST-Reborn-Android.apk > ST-Reborn-Android.apk.sha256)
-          cat dist/ST-Reborn-Android.apk.sha256
-          {
-            echo "cert_sha256=$apk_cert"
-            echo "build_number=$STR_BUILD_NUMBER"
-            echo "app_version=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Upload to Play
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -203,68 +155,20 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.WITH_APK == 'true'
-        with:
-          name: st-reborn-android-apk-release
-          path: dist/
-          if-no-files-found: error
-
-  # Its own job: the right to write releases stays away from the steps that
-  # hold the signing key, and this job sees no secret.
-  apk-release:
-    name: APK as a GitHub release
+  # The APK Google Play made from the upload, as a public GitHub release.
+  apk:
+    name: APK on GitHub
     needs: android
-    if: needs.android.outputs.cert_sha256 != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: >-
+      vars.PUBLISH_ANDROID_APK == 'true' && inputs.play_status == 'completed' &&
+      github.ref == 'refs/heads/main'
     permissions:
       contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: st-reborn-android-apk-release
-          path: dist
-
-      - name: Sigstore attestation
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: dist/ST-Reborn-Android.apk
-
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APP_VERSION: ${{ needs.android.outputs.app_version }}
-          BUILD: ${{ needs.android.outputs.build_number }}
-          CERT: ${{ needs.android.outputs.cert_sha256 }}
-        run: |
-          set -euo pipefail
-          tag="android-v$APP_VERSION-$BUILD"
-          if ! [[ "$tag" =~ ^android-v[0-9]+(\.[0-9]+)*-[0-9]+$ ]]; then
-            echo "::error::Unexpected version or build number: $tag"
-            exit 1
-          fi
-          (cd dist && sha256sum -c ST-Reborn-Android.apk.sha256)
-          cat > notes.md <<EOF
-          ST Reborn $APP_VERSION (build $BUILD) for Android phones, tablets and TVs without Google Play. If you have Google Play, use the version from there: it updates by itself.
-
-          **Install:** download \`ST-Reborn-Android.apk\`, open it and allow the installation when Android asks.
-
-          **Updates:** this version does not update itself. [Obtainium](https://github.com/ImranR98/Obtainium) can do that: add \`https://github.com/$GITHUB_REPOSITORY\` there. Or install the next APK over this one.
-
-          **Changing from or to the Google Play version:** the two are signed with different keys. Uninstall one before you install the other. The app then searches for your speakers again.
-
-          **Check the download:**
-          - Signing certificate (SHA-256): \`$CERT\`
-          - Build origin: \`gh attestation verify ST-Reborn-Android.apk --repo $GITHUB_REPOSITORY\`
-
-          "SoundTouch" and "Bose" are registered trademarks of Bose Corporation. ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose. It is provided as-is, without warranty of any kind.
-          EOF
-          gh release create "$tag" dist/ST-Reborn-Android.apk dist/ST-Reborn-Android.apk.sha256 \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "ST Reborn for Android $APP_VERSION (build $BUILD)" --notes-file notes.md
+    uses: ./.github/workflows/apk.yml
+    with:
+      version_code: ${{ needs.android.outputs.build_number }}
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
 
   ios:
     name: iOS to TestFlight

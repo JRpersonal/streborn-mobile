@@ -168,99 +168,92 @@ app added to its permissions.
 ## APK without Google Play
 
 For phones without Google Play (GrapheneOS, asked for in
-[streborn#2798](https://github.com/JRpersonal/streborn/issues/2798)) the
-release workflow can also publish the APK as a GitHub release of this
-repository. **It is off** until the owner switches it on. The facts below were
+[streborn#2798](https://github.com/JRpersonal/streborn/issues/2798)) the app
+is also offered as an APK in the
+[releases](https://github.com/JRpersonal/streborn-mobile/releases) of this
+repository. `.github/workflows/apk.yml` builds nothing for it: Google Play
+makes a universal APK from every uploaded bundle and signs it with the app's
+signing key, and the workflow publishes exactly that file. It uses the
+`PLAY_SERVICE_ACCOUNT_JSON` secret of the uploads. The facts below were
 checked on 2026-12-26.
 
-### Switching it on and off
+### Publishing
+
+A build that is already on Google Play (nothing is built or uploaded):
+
+```sh
+gh workflow run apk.yml -R JRpersonal/streborn-mobile                       # the newest one
+gh workflow run apk.yml -R JRpersonal/streborn-mobile -f version_code=123   # this one
+```
+
+"The newest one" is the highest build number in the closed test, the open test
+or production. A build that is only in internal testing needs its number.
+
+Every later release by itself, once the Play upload went through (platform
+`android` or `both`, `play_status` `completed`, from `main`):
 
 ```sh
 gh variable set PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile -b true
-gh variable delete PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile   # off again
+gh variable delete PUBLISH_ANDROID_APK -R JRpersonal/streborn-mobile        # off again
 ```
 
-(or Settings > Secrets and variables > Actions > Variables). From then on
-every Release run from `main` with platform `android` or `both` and
-`play_status` `completed` also builds the APK, checks that it carries the same
-certificate as the app bundle, and, once the Play upload went through,
-publishes the release `android-v<version>-<build>`:
+The result is the public release `android-v<version>-<build>` with
+`ST-Reborn-Android.apk` and its `.sha256`. The file name never changes, so
+`releases/latest/download/ST-Reborn-Android.apk` is a permanent link as long as
+the repository has no other releases. Publishing the same build twice fails
+because the release exists. After a run by hand the tag sits on the newest
+commit of `main`, not on the one the build came from.
 
-- `ST-Reborn-Android.apk`, one file for all processor types (about 55 MB; the
-  name never changes, so `releases/latest/download/ST-Reborn-Android.apk` is
-  a permanent link),
-- `ST-Reborn-Android.apk.sha256`,
-- a Sigstore attestation
-  (`gh attestation verify ST-Reborn-Android.apk --repo JRpersonal/streborn-mobile`).
+### Pinning the certificate (once)
 
-It is a normal, public release: the same build the beta testers get, at the
-same time. Without the variable a run does what it did before. If the Play
-upload fails, no APK is published. If only the last job fails, the files are
-in the run's artifact `st-reborn-android-apk-release`.
+`tool/play_apk.py` checks package name, build number, processor types and the
+signing certificate before anything is published. `PLAY_CERT_SHA256` in it is
+empty at first, so the **first run stops** and prints the certificate it found.
+Compare it with Play Console > Test and release > App integrity > App signing
+key certificate (SHA-256), put it into the script, merge, and run again. From
+then on any other certificate stops the run.
 
-### Decide the key before the first release
+### What users can expect
 
-Android updates an app only when the certificate stays the same, so the key of
-the first public APK stays for good.
-
-- **Upload key (what the workflow does).** Google Play signs with Google's
-  key, this APK carries the upload key. Changing between the two needs an
-  uninstall, and the app forgets its remembered speakers. The upload key also
-  stops being replaceable: after a reset in Play Console, everybody with the
-  APK has to uninstall and install again, and whoever steals the key can sign
-  updates for these phones.
-- **Google's key (alternative, not built).** Play makes a universal APK signed
-  with the app signing key from every uploaded bundle. Google
-  [names downloading it](https://support.google.com/googleplay/android-developer/answer/9842756)
-  as a way to distribute the same app elsewhere, and fastlane has
-  [`download_universal_apk_from_google_play`](https://docs.fastlane.tools/actions/download_universal_apk_from_google_play/)
-  for it. Both versions could then replace each other, the upload key would
-  stay replaceable, and the key is the one Play registers for developer
-  verification (below). The price: the APK comes from Google, so the
-  attestation would only say that this workflow published it, not that it was
-  built from this source.
-
-### Updates
-
-The app has no updater, and this APK gets none from Play.
-[Obtainium](https://github.com/ImranR98/Obtainium) supports GitHub releases;
-the user adds the repository address. By its source code (read on 2026-12-26,
-not tried on a phone) it compares release tags, so it also sees a new build
-of the same `x.y.z`: the build number is in the tag for that reason. It skips
-pre-releases by default, so these releases are not marked as such.
+- **Same key as on Google Play**
+  ([Google describes this way](https://support.google.com/googleplay/android-developer/answer/9842756)
+  of distributing outside Play), so the APK installs over the Play version and
+  the other way round. The upload key plays no part and stays replaceable.
+- **No automatic updates** from the app.
+  [Obtainium](https://github.com/ImranR98/Obtainium) supports GitHub releases.
+  By its source code (not tried on a phone) it compares release tags, so it
+  also sees a new build of the same `x.y.z`: the build number is in the tag
+  for that reason. It skips pre-releases by default, so these are none.
+- **No build attestation.** The file is made by Google, so an attestation
+  would claim a build that did not happen here. The checksum and the
+  certificate are in the release text instead.
+- **No Google Play services needed.** Neither `pubspec.yaml`, the plugins'
+  Gradle files nor the manifest names Play services, Firebase or Play Core,
+  and the `classes.dex` of a CI release APK contains no such class. The app
+  needs Android's own mDNS service and the system web view. It has not been
+  run on GrapheneOS yet.
+- **Play's automatic protection must stay off** (Play Console > App integrity).
+  Its installer check
+  [sends people to Google Play](https://support.google.com/googleplay/android-developer/answer/10183279)
+  when the app was not installed from there. The script looks for it and stops.
 
 ### Google's developer verification
 
 - Since 30 September 2026 certified Android devices in Brazil, Indonesia,
   Singapore and Thailand check installs from seven named stores (Google Play,
-  Galaxy Store and others). Direct downloads are not affected yet. In 2027
-  the check goes worldwide and covers all apps on certified devices
+  Galaxy Store and others). Direct downloads are not affected yet. In 2027 the
+  check goes worldwide and covers all apps on certified devices
   ([guide](https://developer.android.com/developer-verification/guides),
-  [FAQ](https://developer.android.com/developer-verification/guides/faq),
-  the answer on sideloading dated 15 July 2026).
-- What is registered is a package name together with its signing keys. Play
-  registers its apps by itself; the upload key would have to be added to
-  `de.streborn.app` in Play Console (Android developer verification >
-  Add key), which can ask for a signed proof APK. If another key has more than
-  half of the installs, adding one
-  [takes a request to Google](https://support.google.com/googleplay/android-developer/answer/16984799).
-  Do this before the 2027 rollout.
-- Without it, people on certified phones would need Google's "advanced flow"
-  (developer mode, restart, one day of waiting) or `adb`.
+  [FAQ](https://developer.android.com/developer-verification/guides/faq), the
+  answer on sideloading dated 15 July 2026).
+- What is registered is a package name with its signing keys. Apps that use
+  Play App Signing are registered automatically (FAQ), and this APK carries
+  that key, so nothing more should be needed. Play Console > Android developer
+  verification shows the state.
 - GrapheneOS: the check is for certified devices and comes through Google Play
-  services (FAQ). GrapheneOS is not a certified system and runs without Play
-  services, or with them as an ordinary sandboxed app, so it should not be
+  services (FAQ). GrapheneOS is not a certified system, so it should not be
   affected. That is a conclusion from Google's text; no official GrapheneOS
   statement was found.
-
-### Google Play services
-
-The app does not use them. Neither `pubspec.yaml`, the plugins' Gradle files
-nor the manifest names Play services, Firebase or Play Core, and the
-`classes.dex` of a CI release APK contains no such class. It needs Android's
-own mDNS service and the system web view (Vanadium on GrapheneOS). It has not
-been run on GrapheneOS yet. If GrapheneOS asks, the app needs the Network
-permission.
 
 ### F-Droid
 
@@ -268,8 +261,8 @@ Possible in principle: the licence is Apache-2.0 and there are no proprietary
 libraries, which is what the
 [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for. It
 means a build recipe that compiles this Flutter version and app from source, a
-review by F-Droid and usually F-Droid's own signing key (a third one), so it
-is only worth it if several people ask.
+review by F-Droid and usually F-Droid's own signing key, so it is only worth it
+if several people ask.
 
 ## iOS: App Store Connect
 
