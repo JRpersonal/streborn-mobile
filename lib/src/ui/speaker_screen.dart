@@ -14,6 +14,7 @@ import '../discovery/speaker.dart';
 import '../platform/device_platform.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
+import 'page_layout.dart';
 import 'remote_nav.dart';
 
 /// Hands a file from the page to the user (the system share sheet). Returns
@@ -56,6 +57,7 @@ class SpeakerScreen extends StatefulWidget {
     this.shareFile = shareWithSystem,
     this.platform,
     this.answers,
+    this.layouts,
   });
 
   final Speaker speaker;
@@ -75,6 +77,9 @@ class SpeakerScreen extends StatefulWidget {
   /// could not be loaded this is asked every few seconds, and the page loads
   /// by itself once the speaker (or the phone's Wi-Fi) is back.
   final Future<bool> Function(Uri page)? answers;
+
+  /// Carries the page's layout from speaker to speaker.
+  final PageLayoutStore? layouts;
 
   @override
   State<SpeakerScreen> createState() => _SpeakerScreenState();
@@ -203,6 +208,12 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     await _quietly(() => _web.setOnJavaScriptTextInputDialog(_onPrompt));
     await _quietly(() => _web.addJavaScriptChannel(pageBridgeChannel,
         onMessageReceived: (m) => unawaited(_onBridgeMessage(m.message))));
+    await _quietly(() async {
+      final layout = await widget.layouts?.load();
+      if (layout != null) {
+        _resumeUrl = _resumeUrl.replace(fragment: layout.fragment);
+      }
+    });
     // Hidden meanwhile: _resume loads the page when the app is shown again.
     if (!mounted || _blanked) return;
     await _web.loadRequest(_resumeUrl);
@@ -381,6 +392,8 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     switch (msg) {
+      case LayoutPicked(:final layout):
+        await _quietly(() async => widget.layouts?.save(layout));
       case SaveFileFailed():
         messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
       case SaveFileRequest():

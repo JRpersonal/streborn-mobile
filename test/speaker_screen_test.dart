@@ -9,7 +9,9 @@ import 'package:streborn_mobile/l10n/app_localizations.dart';
 import 'package:streborn_mobile/src/app_version.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
 import 'package:streborn_mobile/src/platform/device_platform.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:streborn_mobile/src/ui/page_bridge.dart';
+import 'package:streborn_mobile/src/ui/page_layout.dart';
 import 'package:streborn_mobile/src/ui/speaker_screen.dart';
 import 'package:webview_flutter/webview_flutter.dart' show WebViewWidget;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
@@ -37,6 +39,7 @@ void main() {
       Locale? locale,
       DevicePlatform? device,
       Future<bool> Function(Uri)? answers,
+      PageLayoutStore? layouts,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -57,6 +60,7 @@ void main() {
             shareFile: shareFile ?? (_, _) async => true,
             platform: device,
             answers: answers,
+            layouts: layouts,
           ),
         ),
       );
@@ -85,6 +89,29 @@ void main() {
         lessThan(c.calls.indexOf('loadRequest')),
       );
       expect(c.loaded, 'http://192.0.2.10:8888/');
+    });
+
+    testWidgets('the layout picked on one speaker opens on the next', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      const layouts = PageLayoutStore();
+      await pumpScreen(tester, layouts: layouts);
+      await settle(tester);
+      var c = platform.controller!;
+      expect(c.loaded, 'http://192.0.2.10:8888/');
+      c.channels['STRebornApp']!('{"type":"layout","value":"0"}');
+      await settle(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpScreen(
+        tester,
+        layouts: layouts,
+        speaker: Speaker(host: '192.0.2.11', port: 17008, name: 'Bath'),
+      );
+      await settle(tester);
+      c = platform.controller!;
+      expect(c.loaded, 'http://192.0.2.11:17008/#classic');
     });
 
     testWidgets('the volume keys step the speaker and show the level', (

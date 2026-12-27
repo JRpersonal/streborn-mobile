@@ -6,6 +6,8 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'page_layout.dart';
+
 /// Name of the JavaScript channel. The page (or the injected script) calls
 /// `STRebornApp.postMessage(json)` with one of the messages [parseBridgeMessage]
 /// understands.
@@ -101,6 +103,8 @@ const donationHidingCss =
 ///    a programmatic `a.click()` on a detached link), reads the blob and posts
 ///    it as `{"type":"save","name":…,"mime":…,"data":<base64>}`; the app then
 ///    offers the system share sheet.
+///  * Reports the picked layout as `{"type":"layout","value":"0"|"1"}`, at
+///    the load and whenever a tap changed it.
 String pageScript() => '''
 (function(){
   if (window.__strAppInjected) return;
@@ -149,6 +153,16 @@ String pageScript() => '''
     var a = t && t.closest ? t.closest('a[download]') : null;
     if (a && save(a)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  var layout = null;
+  function tellLayout() {
+    var v = null;
+    try { v = localStorage.getItem('str.ui2Preview'); } catch (e) {}
+    if (v === layout || (v !== '0' && v !== '1')) return;
+    layout = v;
+    post({type: 'layout', value: v});
+  }
+  tellLayout();
+  document.addEventListener('click', function(){ setTimeout(tellLayout, 0); }, true);
 })();
 ''';
 
@@ -170,6 +184,12 @@ class SaveFileFailed extends BridgeMessage {
   const SaveFileFailed();
 }
 
+/// The layout in use on the page, when the user has picked one.
+class LayoutPicked extends BridgeMessage {
+  const LayoutPicked(this.layout);
+  final PageLayout layout;
+}
+
 /// Parses one channel message. Accepts the file either as base64 (`data`,
 /// what the injected script sends) or as plain text (`text`, the simplest
 /// thing for the page to send itself). Returns null for anything else.
@@ -184,6 +204,10 @@ BridgeMessage? parseBridgeMessage(String raw) {
   if (m is! Map) return null;
   final type = m['type'];
   if (type == 'saveFailed') return const SaveFileFailed();
+  if (type == 'layout') {
+    final layout = PageLayout.of(m['value']);
+    return layout == null ? null : LayoutPicked(layout);
+  }
   if (type != 'save') return null;
   final mime = m['mime'] is String && (m['mime'] as String).isNotEmpty
       ? m['mime'] as String

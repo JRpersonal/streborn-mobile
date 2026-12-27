@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streborn_mobile/src/ui/navigation_policy.dart';
 import 'package:streborn_mobile/src/ui/page_bridge.dart';
+import 'package:streborn_mobile/src/ui/page_layout.dart';
 
 void main() {
   group('parseBridgeMessage', () {
@@ -93,6 +94,18 @@ void main() {
       expect(pageBackScript, contains("typeof window.strBack === 'function'"));
       expect(pageBackScript, contains('catch'));
     });
+  });
+
+  test('the picked layout comes over the channel, anything else is ignored', () {
+    PageLayout? layout(String v) => switch (
+        parseBridgeMessage('{"type":"layout","value":$v}')) {
+      LayoutPicked(:final layout) => layout,
+      _ => null,
+    };
+    expect(layout('"0"'), PageLayout.classic);
+    expect(layout('"1"'), PageLayout.ui2);
+    expect(layout('"2"'), isNull);
+    expect(layout('null'), isNull);
   });
 
   test('the page script hides the donation card and posts to the channel', () {
