@@ -1,9 +1,12 @@
 package de.streborn.app
 
 import android.app.UiModeManager
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,6 +27,12 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         crashReports.start()
         super.onCreate(savedInstanceState)
+        // For tool/android_crash_check.sh; a release build ignores it.
+        if (intent.getBooleanExtra("testHang", false) &&
+            applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        ) {
+            Handler(Looper.getMainLooper()).postDelayed({ Thread.sleep(60_000) }, 2_000)
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

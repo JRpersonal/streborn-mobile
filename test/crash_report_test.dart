@@ -94,6 +94,9 @@ void main() {
       }
       return null;
     });
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async => false);
     final reports = _Reports('signal: 11 at 192.0.2.7');
     await pumpApp(tester, reports);
     await tester.tap(find.text('Send'));
