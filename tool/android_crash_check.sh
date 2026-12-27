@@ -11,6 +11,9 @@ report() { adb shell run-as "$app" cat "$file" 2>/dev/null || true; }
 gone() { for _ in $(seq 40); do adb shell pidof "$app" > /dev/null || return 0; sleep 1; done; return 1; }
 want() { grep -qE "$1" <<< "$text" || { echo "::error::$kind: no line like $1"; exit 1; }; }
 
+# Without its dialogs Android closes an app that hangs by itself, the way
+# "Close app" does.
+adb shell settings put global hide_error_dialogs 1
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 start
 [ -z "$(report)" ] || { echo "::error::a report without a crash"; exit 1; }
@@ -25,9 +28,6 @@ for kind in kotlin native hung; do
       adb shell am start -W -n "$app/.MainActivity" --ez testHang true > /dev/null || true
       sleep 4
       for _ in 1 2 3; do adb shell input keyevent KEYCODE_TAB & sleep 3; done
-      sleep 12
-      # What the "app is not responding" dialog does on "Close app".
-      adb shell am force-stop "$app"
       ;;
   esac
   gone
