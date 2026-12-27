@@ -12,6 +12,7 @@ import '../discovery/speaker.dart';
 import '../platform/device_platform.dart';
 import 'about_screen.dart';
 import 'add_speaker_dialog.dart';
+import 'page_layout.dart';
 import 'readable_width.dart';
 import 'speaker_screen.dart';
 
@@ -113,7 +114,8 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
           speaker: s,
           onSwitched: _switchedTo,
           platform: _c.platform,
-          answers: (page) => _c.answers(page.host, page.port)),
+          answers: (page) => _c.answers(page.host, page.port),
+          layouts: const PageLayoutStore()),
     ));
     _onSpeaker = false;
     if (mounted) unawaited(_c.start());
