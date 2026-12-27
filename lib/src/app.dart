@@ -6,7 +6,9 @@ import 'discovery/mdns.dart';
 import 'discovery/prober.dart';
 import 'discovery/registry.dart';
 import 'discovery/speaker_store.dart';
+import 'platform/crash_report.dart';
 import 'platform/device_platform.dart';
+import 'ui/crash_notice.dart';
 import 'ui/remote_focus_ring.dart';
 import 'ui/speaker_list_screen.dart';
 
@@ -24,6 +26,7 @@ class AppServices {
     Duration mdnsFallbackDelay = const Duration(seconds: 4),
     bool requirePrivateLan = true,
     DevicePlatform? platform,
+    this.crashReports = const ChannelCrashReports(),
   }) : controller = DiscoveryController(
           registry: SpeakerRegistry(),
           prober: prober ?? Prober(),
@@ -36,6 +39,7 @@ class AppServices {
         );
 
   final DiscoveryController controller;
+  final CrashReports crashReports;
 }
 
 class StRebornApp extends StatefulWidget {
@@ -71,9 +75,11 @@ class _StRebornAppState extends State<StRebornApp> {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      // A TV has no mail app, so there is nothing to offer after a crash.
       builder: widget.services.controller.platform.kind == DeviceKind.tv
           ? (_, child) => RemoteFocusRing(child: child!)
-          : null,
+          : (_, child) => CrashNotice(
+              reports: widget.services.crashReports, child: child!),
       home: SpeakerListScreen(controller: widget.services.controller),
     );
   }

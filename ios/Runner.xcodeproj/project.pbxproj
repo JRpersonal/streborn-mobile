@@ -24,6 +24,9 @@
 		5AB100000000000000000113 /* SpeakerShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000103 /* SpeakerShortcuts.swift */; };
 		5AB100000000000000000201 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000200 /* Localizable.strings */; };
 		5AB100000000000000000301 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000300 /* AppShortcuts.strings */; };
+		5AB100000000000000000410 /* CrashCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000400 /* CrashCatcher.m */; };
+		5AB100000000000000000411 /* CrashReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000401 /* CrashReports.swift */; };
+		5AB100000000000000000413 /* CrashTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000403 /* CrashTests.swift */; };
 		5AB100000000000000000121 /* SiriTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000120 /* SiriTests.swift */; };
 		5AB100000000000000000123 /* speakers.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000122 /* speakers.v1.json */; };
 /* End PBXBuildFile section */
@@ -134,6 +137,10 @@
 		5AB100000000000000000327 /* nb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nb; path = nb.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		5AB100000000000000000328 /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = fi.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		5AB100000000000000000329 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		5AB100000000000000000400 /* CrashCatcher.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CrashCatcher.m; sourceTree = "<group>"; };
+		5AB100000000000000000401 /* CrashReports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReports.swift; sourceTree = "<group>"; };
+		5AB100000000000000000402 /* CrashCatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CrashCatcher.h; sourceTree = "<group>"; };
+		5AB100000000000000000403 /* CrashTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashTests.swift; sourceTree = "<group>"; };
 		5AB100000000000000000120 /* SiriTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriTests.swift; sourceTree = "<group>"; };
 		5AB100000000000000000122 /* speakers.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = speakers.v1.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -155,6 +162,7 @@
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 				5AB100000000000000000120 /* SiriTests.swift */,
+				5AB100000000000000000403 /* CrashTests.swift */,
 				5AB100000000000000000122 /* speakers.v1.json */,
 			);
 			path = RunnerTests;
@@ -207,9 +215,20 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				5AB100000000000000000130 /* Siri */,
+				5AB100000000000000000430 /* Crash */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		5AB100000000000000000430 /* Crash */ = {
+			isa = PBXGroup;
+			children = (
+				5AB100000000000000000402 /* CrashCatcher.h */,
+				5AB100000000000000000400 /* CrashCatcher.m */,
+				5AB100000000000000000401 /* CrashReports.swift */,
+			);
+			path = Crash;
 			sourceTree = "<group>";
 		};
 		5AB100000000000000000130 /* Siri */ = {
@@ -394,6 +413,7 @@
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
 				5AB100000000000000000121 /* SiriTests.swift in Sources */,
+				5AB100000000000000000413 /* CrashTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -408,6 +428,8 @@
 				5AB100000000000000000111 /* SpeakerClient.swift in Sources */,
 				5AB100000000000000000112 /* SpeakerIntents.swift in Sources */,
 				5AB100000000000000000113 /* SpeakerShortcuts.swift in Sources */,
+				5AB100000000000000000410 /* CrashCatcher.m in Sources */,
+				5AB100000000000000000411 /* CrashReports.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -772,6 +794,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = de.streborn.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

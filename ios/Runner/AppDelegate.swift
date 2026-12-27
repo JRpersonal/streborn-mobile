@@ -10,6 +10,10 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    CrashReports.shared.start()
+    #if DEBUG
+      CrashReports.crashForTest(ProcessInfo.processInfo.environment["STR_TEST_CRASH"])
+    #endif
     if #available(iOS 16.0, *) {
       SiriNames.shared.start()
     }
@@ -55,6 +59,11 @@ final class StrPlatform: NSObject, FlutterPlugin {
       result(ProcessInfo.processInfo.isiOSAppOnMac)
     case "isTablet":
       result(UIDevice.current.userInterfaceIdiom == .pad)
+    case "crashReport":
+      result(CrashReports.shared.pending)
+    case "clearCrashReport":
+      CrashReports.shared.clear()
+      result(nil)
     case "openSettings":
       guard let url = URL(string: UIApplication.openSettingsURLString) else {
         result(false)

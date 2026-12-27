@@ -246,12 +246,17 @@ could trust.
 
 ## Privacy
 
-No analytics, no tracking, no crash reporter, no ads. The app talks to
+No analytics, no tracking, no ads. The app talks to
 addresses on your local network and nothing else; the only internet links it
 opens (in the browser) are st-reborn.de from the About screen and the
 website's download section from the first-run guide. "Send feedback by
 mail" on the About screen opens the mail app with the app version and the
 system filled in; nothing is sent until the user sends it.
+
+After a crash the app keeps a short report on the device (where in the code it
+happened, app version, system, device model) and offers once, at the next
+start, to put it into a mail. Saying no deletes it. `docs/CRASHES.md` says how
+to read one.
 
 ## App Store note (guideline 4.2)
 
