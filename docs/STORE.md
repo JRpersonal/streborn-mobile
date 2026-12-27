@@ -43,7 +43,8 @@ words the user typed. Logos and covers may also load from the internet, but
 carry no data beyond the request itself. Everything else stays between the
 phone and the user's own speakers, and the remembered speakers stay in the
 app's local storage. No SDKs for analytics, crash reports or ads are included
-(see the dependency table in README.md).
+(see the dependency table in README.md). After a crash the app offers to put
+its own report into a mail; the user reads it there and sends it, or not.
 
 Related declarations in App content:
 

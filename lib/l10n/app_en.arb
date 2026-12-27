@@ -87,6 +87,13 @@
   "@mailAddressCopied": {
     "placeholders": { "address": { "type": "String" } }
   },
+  "crashNotice": "ST Reborn crashed the last time. Would you send me the report by mail? It helps me find the cause.",
+  "crashNo": "No",
+  "crashSend": "Send",
+  "crashCopied": "No mail app opened. The report was copied. Please paste it into a mail to {address}.",
+  "@crashCopied": {
+    "placeholders": { "address": { "type": "String" } }
+  },
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Open-source licenses",
   "fileCopied": "The share menu did not open, so the file's content was copied to the clipboard. Paste it into your message.",

@@ -1,0 +1,19 @@
+# Reading a crash report
+
+After a crash the app offers to mail a report. A line of its stack is
+`image +0xoffset`; below the stack stands the build id of every image in it.
+
+**iPhone, iPad, Mac.** The release run keeps the symbols as the artifact
+`st-reborn-<build>-dSYMs` (90 days). On any machine with LLVM:
+
+    llvm-symbolizer --obj=Runner.app.dSYM/Contents/Resources/DWARF/Runner \
+      --relative-address 0x1234
+
+`Runner` is the app's own Swift code and the plugins, `App` the Dart code,
+`Flutter` the engine. Images of iOS itself need no symbols to be useful: their
+names say which part of the system it was. `reported by: system` marks a
+report from MetricKit, for crashes the app could not see itself.
+
+**Android.** A crash in Kotlin or Java carries its names already. For one in
+`libapp.so` (Dart) or `libflutter.so` (the engine) the symbols are in the
+release run's `.aab`, under `BUNDLE-METADATA/com.android.tools.build.debugsymbols`.
