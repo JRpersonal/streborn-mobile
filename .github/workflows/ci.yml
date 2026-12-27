@@ -265,10 +265,19 @@ jobs:
           data=$(xcrun simctl get_app_container "$id" de.streborn.app data)
           dir="$data/Library/Application Support/crash"
           for kind in memory trap exception; do
+            # The tests before may have left the app running, and a start would
+            # only bring that one to the front.
+            xcrun simctl terminate "$id" de.streborn.app || true
             rm -rf "$dir"
-            SIMCTL_CHILD_STR_TEST_CRASH=$kind xcrun simctl launch "$id" de.streborn.app
-            for _ in $(seq 30); do [ -s "$dir/current.txt" ] && break; sleep 1; done
-            sleep 2
+            pid=$(SIMCTL_CHILD_STR_TEST_CRASH=$kind xcrun simctl launch "$id" de.streborn.app | sed 's/.*: //')
+            # Processes of the simulator are processes of this Mac.
+            for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "::error::$kind: the app is still running"
+              cat "$dir/current.txt" || true
+              sample "$pid" 2 -mayDie | head -80 || true
+              exit 1
+            fi
             xcrun simctl launch "$id" de.streborn.app
             for _ in $(seq 20); do [ -s "$dir/pending.txt" ] && break; sleep 1; done
             echo "== $kind"
