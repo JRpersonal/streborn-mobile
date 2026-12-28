@@ -616,6 +616,31 @@ void main() {
       });
     });
 
+    testWidgets('the strip under the page continues its bar', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.reset);
+      final strip = find.byKey(const ValueKey('bar-strip'));
+      for (final (mode, color) in [
+        (ThemeMode.dark, pageBarDark),
+        (ThemeMode.light, pageBarLight),
+      ]) {
+        await pumpScreen(tester, themeMode: mode);
+        await settle(tester);
+        final web = tester.getRect(find.byType(WebViewWidget));
+        final below = tester.getRect(strip);
+        expect(below.top, web.bottom);
+        expect(below.height, 34);
+        expect(below.width, web.width);
+        expect(tester.widget<ColoredBox>(strip).color, color);
+      }
+      // The keyboard covers the strip.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      tester.view.padding = FakeViewPadding.zero;
+      await tester.pump();
+      expect(tester.getRect(strip).height, 0);
+    });
+
     testWidgets('the web view sits in a SafeArea on the page colour', (
       tester,
     ) async {

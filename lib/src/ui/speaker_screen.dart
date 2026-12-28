@@ -43,6 +43,14 @@ const pageBackgroundDark = Color(0xFF1A1A1A);
 Color pageBackground(Brightness b) =>
     b == Brightness.dark ? pageBackgroundDark : pageBackgroundLight;
 
+/// The page's bar at the bottom (its `--card`). The strip under the page, by
+/// the home indicator or the gesture bar, continues it.
+const pageBarLight = Color(0xFFFFFFFF);
+const pageBarDark = Color(0xFF242424);
+
+Color pageBar(Brightness b) =>
+    b == Brightness.dark ? pageBarDark : pageBarLight;
+
 /// Shows the speaker's own phone page (served by the agent at `/`).
 ///
 /// Power rule: the phone page polls its speaker while it is open. A page
@@ -671,30 +679,46 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         // The app bar covers the top inset; this keeps the page clear of the
         // gesture bar, the home indicator and side cut-outs (Android 15+
         // draws edge to edge at target 35 and up).
-        body: SafeArea(
-          key: _bodyKey,
-          top: _tv,
-          child: Column(
-            children: [
-              if (_tv && _loading) const LinearProgressIndicator(minHeight: 2),
-              if (_showOutdated)
-                _OutdatedBanner(onClose: _tv ? null : _closeOutdated),
-              Expanded(
-                child: _failed
-                    ? _LoadFailed(
-                        onRetry: _reload,
-                        onSwitch: () => Navigator.of(context).pop(),
-                      )
-                    : Stack(
-                        children: [
-                          _page(),
-                          if (_volumeShown case final v?)
-                            _VolumeLevel(level: v),
-                        ],
-                      ),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (!_failed)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: MediaQuery.paddingOf(context).bottom,
+                child: ColoredBox(
+                  key: const ValueKey('bar-strip'),
+                  color: pageBar(Theme.of(context).brightness),
+                ),
               ),
-            ],
-          ),
+            SafeArea(
+              key: _bodyKey,
+              top: _tv,
+              child: Column(
+                children: [
+                  if (_tv && _loading) const LinearProgressIndicator(minHeight: 2),
+                  if (_showOutdated)
+                    _OutdatedBanner(onClose: _tv ? null : _closeOutdated),
+                  Expanded(
+                    child: _failed
+                        ? _LoadFailed(
+                            onRetry: _reload,
+                            onSwitch: () => Navigator.of(context).pop(),
+                          )
+                        : Stack(
+                            children: [
+                              _page(),
+                              if (_volumeShown case final v?)
+                                _VolumeLevel(level: v),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
