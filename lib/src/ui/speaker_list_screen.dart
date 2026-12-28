@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 import '../discovery/discovery_controller.dart';
 import '../discovery/speaker.dart';
+import '../discovery/stock.dart';
 import '../platform/device_platform.dart';
 import 'about_screen.dart';
 import 'add_speaker_dialog.dart';
@@ -224,6 +225,10 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                               i == 0 && _c.platform.kind == DeviceKind.tv,
                           onTap: () => _tap(s),
                         ),
+                      // Only once nobody is being asked any more: a speaker
+                      // with STR may answer as its firmware first.
+                      if (!_c.busy && _c.stockSpeakers.isNotEmpty)
+                        _StockLine(controller: _c),
                     ],
                   ),
           ),
@@ -406,114 +411,63 @@ class _HintCard extends StatelessWidget {
   }
 }
 
-/// Shown when a full discovery round found no STR speaker and none is
-/// remembered: most likely the app was installed before STR was put on any
-/// speaker. Sends the user to the desktop app, names the stock SoundTouch
-/// speakers the round saw, and keeps "Search again" and (through the
-/// screen's button) "Add speaker" in reach.
-class _FirstRunGuide extends StatelessWidget {
-  const _FirstRunGuide({required this.controller, required this.onSearchAgain});
+void _openDownload(AppLocalizations l) => unawaited(
+  launchUrl(
+    Uri.parse(l.guideDownloadUrl),
+    mode: LaunchMode.externalApplication,
+  ),
+);
 
-  final DiscoveryController controller;
-  final Future<void> Function() onSearchAgain;
-
-  void _openDownload(AppLocalizations l) => unawaited(launchUrl(
-      Uri.parse(l.guideDownloadUrl),
-      mode: LaunchMode.externalApplication));
-
-  /// Offers the download link in the system share sheet (mail, messages,
-  /// AirDrop, a note). It opens on the computer, so it goes without the mark
-  /// that tells the website the visitor came from this app.
-  Future<void> _sendLink(BuildContext context) async {
-    final l = AppLocalizations.of(context);
-    final url = l.guideDownloadUrl.replaceFirst('?from=app', '');
-    // An iPad anchors the share popover at the button.
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null || !box.hasSize
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      await SharePlus.instance.share(
-          ShareParams(text: url, sharePositionOrigin: origin));
-    } catch (_) {
-      _openDownload(l);
-    }
+/// Offers the download link in the system share sheet (mail, messages,
+/// AirDrop, a note). It opens on the computer, so it goes without the mark
+/// that tells the website the visitor came from this app.
+Future<void> _sendLink(BuildContext context) async {
+  final l = AppLocalizations.of(context);
+  final url = l.guideDownloadUrl.replaceFirst('?from=app', '');
+  // An iPad anchors the share popover at the button.
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null || !box.hasSize
+      ? null
+      : box.localToGlobal(Offset.zero) & box.size;
+  try {
+    await SharePlus.instance.share(
+      ShareParams(text: url, sharePositionOrigin: origin),
+    );
+  } catch (_) {
+    _openDownload(l);
   }
+}
+
+String _namesOf(List<StockSpeaker> stock) =>
+    stock.map((s) => s.displayName).join(', ');
+
+/// How STR gets onto a speaker, and the buttons for it. That happens on a
+/// computer: on a phone or tablet the link has to travel there, so sharing it
+/// comes before opening it here.
+class _GetStr extends StatelessWidget {
+  const _GetStr({required this.kind});
+  final DeviceKind kind;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final t = theme.textTheme;
-    final stock = controller.stockSpeakers;
-    final device = deviceArg(controller.platform.kind);
-    // STR gets onto a speaker from a computer. On a phone or tablet the link
-    // has to travel there, so sharing it comes before opening it here.
-    final kind = controller.platform.kind;
     final onComputer = kind == DeviceKind.mac;
-    final canShare = !onComputer && kind != DeviceKind.tv;
-    // The wrong Wi-Fi (or a guest network) looks exactly like a home without
-    // STR, so that check comes first. Not when a stock speaker answered (the
-    // network is right then), nor without any home network (said below).
-    final wifiHintOnTop = stock.isEmpty && !controller.noLanAddress;
-    return ListView(
-      padding: readable(
-          context, EdgeInsets.fromLTRB(24, wifiHintOnTop ? 16 : 48, 24, 96)),
+    final download = Text(l.guideDownload);
+    // Two lines in a long language or a narrow dialog keep off the edge.
+    final roomy = FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (wifiHintOnTop) ...[
-          _HintCard(
-            icon: Icons.wifi_find_outlined,
-            text: '${l.guideAlreadySetUp(device)}\n\n${l.guestNetworkHint}',
-          ),
-          const SizedBox(height: 24),
-        ],
-        Icon(Icons.computer_outlined,
-            size: 64, color: theme.colorScheme.primary),
+        Text(
+          onComputer ? l.guideBody : l.guideOnComputer,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
         const SizedBox(height: 16),
-        Text(l.guideTitle, style: t.titleLarge, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        Text(l.guideBody, style: t.bodyLarge, textAlign: TextAlign.center),
-        if (!onComputer) ...[
-          const SizedBox(height: 12),
-          Text(l.guideOnComputer,
-              style: t.bodyLarge, textAlign: TextAlign.center),
-        ],
-        // No home network (mobile data, an IPv6-only network): the guide
-        // still explains the app, and this says why nothing could be found.
-        if (controller.noLanAddress) ...[
-          const SizedBox(height: 16),
-          _HintCard(icon: Icons.lan_outlined, text: l.noLanAddress(device)),
-        ],
-        if (controller.vpnActive) ...[
-          const SizedBox(height: 16),
-          _HintCard(icon: Icons.vpn_lock_outlined, text: l.vpnHint),
-        ],
-        if (stock.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.speaker, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l.guideStockFound(stock.length,
-                          stock.map((s) => s.displayName).join(', ')),
-                      style: t.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 24),
-        if (canShare) ...[
+        if (!onComputer && kind != DeviceKind.tv) ...[
           Builder(
             builder: (context) => FilledButton.icon(
+              style: roomy,
               icon: const Icon(Icons.share_outlined),
               label: Text(l.guideSendLink),
               onPressed: () => unawaited(_sendLink(context)),
@@ -522,26 +476,127 @@ class _FirstRunGuide extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton.icon(
             icon: const Icon(Icons.open_in_new),
-            label: Text(l.guideDownload),
+            label: download,
             onPressed: () => _openDownload(l),
           ),
         ] else
           FilledButton.icon(
+            style: roomy,
             icon: const Icon(Icons.open_in_new),
-            label: Text(l.guideDownload),
+            label: download,
             onPressed: () => _openDownload(l),
           ),
+      ],
+    );
+  }
+}
+
+/// Under the list: speakers on this network that do not run STR yet. A tap
+/// says how it gets onto them.
+class _StockLine extends StatelessWidget {
+  const _StockLine({required this.controller});
+  final DiscoveryController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final title = l.guideStockTitle(_namesOf(controller.stockSpeakers));
+    return ListTile(
+      leading: Icon(Icons.speaker_outlined, color: muted),
+      title: Text(title, style: TextStyle(color: muted)),
+      trailing: Icon(Icons.help_outline, color: muted),
+      onTap: () => unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            scrollable: true,
+            content: _GetStr(kind: controller.platform.kind),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when a full discovery round found no STR speaker and none is
+/// remembered: most likely the app was installed before STR was put on any
+/// speaker. A SoundTouch speaker without STR on the network is the
+/// answer, so its name is the heading. Otherwise the two cases stand below
+/// each other: STR is not on the speaker yet, or it is and the network hides
+/// it. "Search again" and (through the screen's button) "Add speaker" stay in
+/// reach.
+class _FirstRunGuide extends StatelessWidget {
+  const _FirstRunGuide({required this.controller, required this.onSearchAgain});
+
+  final DiscoveryController controller;
+  final Future<void> Function() onSearchAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final t = theme.textTheme;
+    final stock = controller.stockSpeakers;
+    final kind = controller.platform.kind;
+    final device = deviceArg(kind);
+    final heading = t.titleLarge;
+    return ListView(
+      padding: readable(context, const EdgeInsets.fromLTRB(24, 24, 24, 96)),
+      children: [
+        Icon(
+          stock.isEmpty ? Icons.speaker_group_outlined : Icons.speaker,
+          size: 56,
+          color: theme.colorScheme.primary,
+        ),
+        const SizedBox(height: 16),
+        // No home network (mobile data, an IPv6-only network): the guide
+        // still explains the app, and this says why nothing could be found.
+        if (controller.noLanAddress) ...[
+          _HintCard(icon: Icons.lan_outlined, text: l.noLanAddress(device)),
+          const SizedBox(height: 16),
+        ],
+        if (controller.vpnActive) ...[
+          _HintCard(icon: Icons.vpn_lock_outlined, text: l.vpnHint),
+          const SizedBox(height: 16),
+        ],
+        Text(
+          stock.isEmpty
+              ? l.guideNotYetTitle
+              : l.guideStockTitle(_namesOf(stock)),
+          style: heading,
+        ),
         const SizedBox(height: 8),
+        _GetStr(kind: kind),
+        const SizedBox(height: 16),
+        const Divider(),
+        const SizedBox(height: 16),
+        Text(l.guideAlreadyTitle, style: heading),
+        const SizedBox(height: 8),
+        // A stock speaker answered: then the wrong Wi-Fi is not the question.
+        if (stock.isEmpty) ...[
+          Text(
+            controller.noLanAddress
+                ? l.guideAlreadySetUp(device)
+                : '${l.guideAlreadySetUp(device)} ${l.guestNetworkHint}',
+            style: t.bodyLarge,
+          ),
+          const SizedBox(height: 8),
+        ],
+        Text(l.guideByAddress(l.addSpeaker), style: t.bodyLarge),
+        const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.refresh),
           label: Text(l.refresh),
           onPressed: onSearchAgain,
         ),
-        if (!wifiHintOnTop) ...[
-          const SizedBox(height: 24),
-          Text(l.guideAlreadySetUp(device),
-              style: t.bodySmall, textAlign: TextAlign.center),
-        ],
       ],
     );
   }

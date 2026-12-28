@@ -5,6 +5,7 @@ import 'package:streborn_mobile/src/app.dart';
 import 'package:streborn_mobile/src/discovery/address.dart';
 import 'package:streborn_mobile/src/discovery/prober.dart';
 import 'package:streborn_mobile/src/discovery/speaker_store.dart';
+import 'package:streborn_mobile/src/discovery/stock.dart';
 import 'package:streborn_mobile/src/platform/device_platform.dart';
 
 import 'discovery_controller_test.dart' show sighting;
@@ -113,32 +114,41 @@ void main() {
     }
   }
 
-  testWidgets('first run with no STR speaker sends the user to the desktop app',
-      (tester) async {
-    final mdns = await pumpApp(tester, FakeLan(), onWifi: true);
-    // Still searching: no guide yet.
-    expect(find.text('Set up your speakers first'), findsNothing);
-    expect(find.text('Looking for speakers…'), findsOneWidget);
+  testWidgets(
+    'first run with no STR speaker sends the user to the desktop app',
+    (tester) async {
+      final mdns = await pumpApp(tester, FakeLan(), onWifi: true);
+      // Still searching: no guide yet.
+      expect(find.text("STR isn't on your speaker yet?"), findsNothing);
+      expect(find.text('Looking for speakers…'), findsOneWidget);
 
-    await finishRound(tester);
-    expect(find.text('Set up your speakers first'), findsOneWidget);
-    expect(find.textContaining('free ST Reborn app for Windows, Mac or Linux'),
-        findsOneWidget);
-    await tester.scrollUntilVisible(
-        find.widgetWithText(OutlinedButton, 'Search again'), 100);
-    expect(find.text('Get the app for Windows, Mac or Linux'), findsOneWidget);
-    expect(find.textContaining("doesn't run STR yet"), findsNothing);
-    expect(find.textContaining("don't run STR yet"), findsNothing);
-    // Adding a speaker by hand stays reachable.
-    expect(find.text('Add speaker'), findsOneWidget);
+      await finishRound(tester);
+      expect(find.text("STR isn't on your speaker yet?"), findsOneWidget);
+      expect(
+        find.textContaining('On your computer, open st-reborn.de'),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.widgetWithText(OutlinedButton, 'Search again'),
+        100,
+      );
+      expect(
+        find.text('Get the app for Windows, Mac or Linux'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('STR is still missing'), findsNothing);
+      // Adding a speaker by hand stays reachable.
+      expect(find.text('Add speaker'), findsOneWidget);
 
-    // Search again runs one new round (the fake network answers at once, so
-    // the round is over before the next frame).
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Search again'));
-    await finishRound(tester);
-    expect(mdns.starts, 2);
-    await tester.scrollUntilVisible(
-        find.text('Set up your speakers first'), -100);
+      // Search again runs one new round (the fake network answers at once, so
+      // the round is over before the next frame).
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Search again'));
+      await finishRound(tester);
+      expect(mdns.starts, 2);
+      await tester.scrollUntilVisible(
+        find.text("STR isn't on your speaker yet?"),
+        -100,
+      );
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -190,33 +200,81 @@ void main() {
     });
   }
 
-  testWidgets('nothing found: the Wi-Fi check stands above the guide',
-      (tester) async {
+  testWidgets('nothing found: STR not on the speaker yet, or already on it', (
+    tester,
+  ) async {
     await pumpApp(tester, FakeLan(), onWifi: true);
     await finishRound(tester);
-    final wifi = find.textContaining('same Wi-Fi as your speakers');
-    expect(wifi, findsOneWidget);
+    final notYet = find.text("STR isn't on your speaker yet?");
+    final already = find.text('STR is already on your speaker?');
+    expect(
+      tester.getTopLeft(notYet).dy,
+      lessThan(tester.getTopLeft(already).dy),
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(OutlinedButton, 'Search again'),
+      100,
+    );
+    expect(find.textContaining('same Wi-Fi as your speakers'), findsOneWidget);
     expect(find.textContaining('guest network does not work'), findsOneWidget);
-    expect(tester.getTopLeft(wifi).dy,
-        lessThan(tester.getTopLeft(find.text('Set up your speakers first')).dy));
+    // The way out names the button as it is labelled.
+    expect(
+      find.textContaining('Tap “Add speaker” and type in'),
+      findsOneWidget,
+    );
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('the guide names stock speakers that do not run STR yet',
-      (tester) async {
+  testWidgets('speakers without STR are the heading of the guide', (
+    tester,
+  ) async {
     final lan = FakeLan()
       ..stock('192.0.2.20', name: 'Kitchen')
       ..stock('192.0.2.21', name: 'Living room', type: 'SoundTouch 30');
     await pumpApp(tester, lan, onWifi: true);
     await finishRound(tester);
 
-    expect(find.text('Set up your speakers first'), findsOneWidget);
     expect(
-        find.text("I found 2 SoundTouch speakers that don't run STR yet: "
-            'Kitchen, Living room'),
-        findsOneWidget);
+      find.text('STR is still missing on Kitchen, Living room'),
+      findsOneWidget,
+    );
+    expect(find.text("STR isn't on your speaker yet?"), findsNothing);
+    expect(find.text('Send the link to my computer'), findsOneWidget);
+    // They answered, so the Wi-Fi is the right one.
+    expect(find.textContaining('same Wi-Fi as your speakers'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a speaker without STR stands under the list, and a tap helps', (
+    tester,
+  ) async {
+    final lan = FakeLan()
+      ..agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA))
+      ..stock('192.0.2.10', name: 'Kitchen', deviceId: idA)
+      ..stock('192.0.2.21', name: 'Living room');
+    final mdns = await pumpApp(tester, lan, onWifi: true);
+    mdns.emit(sighting('192.0.2.10'));
+    mdns.emit(sighting('192.0.2.10', type: stockServiceType));
+    mdns.emit(sighting('192.0.2.21', type: stockServiceType));
+    await finishRound(tester);
+
+    expect(find.text('Kitchen'), findsOneWidget);
+    final line = find.text('STR is still missing on Living room');
+    expect(line, findsOneWidget);
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('On your computer, open st-reborn.de'),
+      findsOneWidget,
+    );
+    expect(find.text('Send the link to my computer'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -233,8 +291,9 @@ void main() {
     await finishRound(tester);
 
     expect(find.text('Kitchen'), findsOneWidget);
-    expect(find.text('Set up your speakers first'), findsNothing);
-    expect(find.textContaining('run STR yet'), findsNothing);
+    expect(find.text("STR isn't on your speaker yet?"), findsNothing);
+    // Only the one that really has no STR.
+    expect(find.text('STR is still missing on Living room'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -311,11 +370,7 @@ void main() {
     await pumpApp(tester, FakeLan()..stock('192.0.2.20', name: 'Küche'),
         onWifi: true);
     await finishRound(tester);
-    expect(find.text('Richte zuerst deine Lautsprecher ein'), findsOneWidget);
-    expect(
-        find.text('Ich habe einen SoundTouch-Lautsprecher gefunden, auf dem STR '
-            'noch nicht läuft: Küche'),
-        findsOneWidget);
+    expect(find.text('Auf Küche fehlt noch STR'), findsOneWidget);
     await tester.scrollUntilVisible(
         find.widgetWithText(OutlinedButton, 'Neu suchen'), 100);
 
@@ -339,9 +394,11 @@ void main() {
     await pumpApp(tester, FakeLan(),
         extra: const [LocalAddress('pdp_ip0', '198.51.100.7')]);
     await finishRound(tester);
-    expect(find.text('Set up your speakers first'), findsOneWidget);
-    expect(find.textContaining('This phone is not on a home network'),
-        findsOneWidget);
+    expect(find.text("STR isn't on your speaker yet?"), findsOneWidget);
+    expect(
+      find.textContaining('This phone is not on a home network'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Wi-Fi address'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
@@ -373,7 +430,7 @@ void main() {
     await pumpApp(tester, FakeLan(), onWifi: true, platform: p);
     p.report(LocalNetworkAccess.denied);
     await finishRound(tester);
-    expect(find.text('Set up your speakers first'), findsNothing);
+    expect(find.text("STR isn't on your speaker yet?"), findsNothing);
     expect(
         find.textContaining(
             'Allow it in Settings > Privacy & Security > Local Network'),
