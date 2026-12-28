@@ -25,15 +25,19 @@
       "right": { "type": "String" }
     }
   },
-  "guideTitle": "Set up your speakers first",
-  "guideBody": "ST Reborn controls speakers that already run STR. You put STR onto your speakers once, with the free ST Reborn app for Windows, Mac or Linux.",
-  "guideStockFound": "{count, plural, =1{I found one SoundTouch speaker that doesn't run STR yet: {names}} other{I found {count} SoundTouch speakers that don't run STR yet: {names}}}",
-  "@guideStockFound": {
-    "placeholders": {
-      "count": { "type": "int" },
-      "names": { "type": "String" }
-    }
+  "guideStockTitle": "STR is still missing on {names}",
+  "@guideStockTitle": {
+    "description": "Heading of the first-run guide, and a line under the list: SoundTouch speakers on the network that do not run STR.",
+    "placeholders": { "names": { "type": "String" } }
   },
+  "guideNotYetTitle": "STR isn't on your speaker yet?",
+  "guideAlreadyTitle": "STR is already on your speaker?",
+  "guideByAddress": "Still not found? Tap “{button}” and type in the speaker's address. ST Reborn on your computer shows it.",
+  "@guideByAddress": {
+    "description": "button is the text of addSpeaker.",
+    "placeholders": { "button": { "type": "String" } }
+  },
+  "guideBody": "ST Reborn controls speakers that already run STR. You put STR onto your speakers once, with the free ST Reborn app for Windows, Mac or Linux.",
   "guideOnComputer": "On your computer, open st-reborn.de and download the app there. It finds your speakers and puts STR on them. After that they show up here.",
   "guideSendLink": "Send the link to my computer",
   "guideDownload": "Get the app for Windows, Mac or Linux",
@@ -41,7 +45,7 @@
   "@guideDownloadUrl": {
     "description": "The website's download section in the app's language. Not shown, opened in the browser."
   },
-  "guideAlreadySetUp": "{device, select, tv{Already set up? Make sure this TV is on the same home network as your speakers.} mac{Already set up? Make sure this Mac is on the same network as your speakers. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Already set up? Make sure this iPhone is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} ipad{Already set up? Make sure this iPad is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} tablet{Already set up? Make sure this tablet is on the same Wi-Fi as your speakers.} other{Already set up? Make sure this phone is on the same Wi-Fi as your speakers.}}",
+  "guideAlreadySetUp": "{device, select, tv{Make sure this TV is on the same home network as your speakers.} mac{Make sure this Mac is on the same network as your speakers. ST Reborn also needs local network access (System Settings > Privacy & Security > Local Network).} iphone{Make sure this iPhone is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} ipad{Make sure this iPad is on the same Wi-Fi as your speakers. ST Reborn also needs local network access (Settings > Privacy & Security > Local Network).} tablet{Make sure this tablet is on the same Wi-Fi as your speakers.} other{Make sure this phone is on the same Wi-Fi as your speakers.}}",
   "@guideAlreadySetUp": {
     "placeholders": { "device": { "type": "String" } }
   },
