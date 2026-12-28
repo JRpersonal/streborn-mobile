@@ -199,7 +199,14 @@ jobs:
 
       # AppDelegate's WebViewKeeper finds this field by name in the release app.
       - name: Check that the web view plugin's registrar can be found
-        run: grep -aq proxyApiRegistrar build/ios/iphoneos/Runner.app/Runner
+        run: |
+          python3 - <<'EOF'
+          import struct
+          d = open("build/ios/iphoneos/Runner.app/Runner", "rb").read()
+          i = d.index(b"__swift5_reflstr")
+          size, off = struct.unpack("<QI", d[i + 40:i + 52])
+          assert b"proxyApiRegistrar" in d[off:off + size].split(b"\0")
+          EOF
 
       - name: Zip Runner.app
         run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
