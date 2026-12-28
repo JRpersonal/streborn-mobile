@@ -197,6 +197,10 @@ jobs:
       - name: Check the Siri actions in the build
         run: python3 tool/check_app_intents.py build/ios/iphoneos/Runner.app
 
+      # AppDelegate's WebViewKeeper finds this field by name in the release app.
+      - name: Check that the web view plugin's registrar can be found
+        run: grep -aq proxyApiRegistrar build/ios/iphoneos/Runner.app/Runner
+
       - name: Zip Runner.app
         run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Runner.app.zip
 
