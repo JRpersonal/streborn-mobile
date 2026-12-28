@@ -21,10 +21,41 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    Self.registerPlugins(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "StrPlatform") {
       StrPlatform.register(with: registrar)
     }
+  }
+
+  static func registerPlugins(with registry: FlutterPluginRegistry) {
+    GeneratedPluginRegistrant.register(with: registry)
+    WebViewKeeper.keep(registry)
+  }
+}
+
+/// Keeps the web view plugin's registrar alive for as long as the app runs.
+///
+/// When iOS closes the app's scene in the background, webview_flutter_wkwebview
+/// lets go of its registrar, but a web view that still loads goes on reporting
+/// its address and progress through `unowned` references to it, and that read
+/// ends the app. A registrar that stays answers those late calls by ignoring
+/// them, which is what the plugin sets it up for before letting go. The plugin
+/// does not hand it out, hence the look inside; RunnerTests/WebViewTests.swift
+/// and the CI check of the release build fail when a new version hides it.
+enum WebViewKeeper {
+  private static var kept: [Any] = []
+
+  static func keep(_ registry: FlutterPluginRegistry) {
+    guard let plugin = registry.valuePublished(byPlugin: "WebViewFlutterPlugin"),
+      let field = Mirror(reflecting: plugin).children.first(where: {
+        $0.label == "proxyApiRegistrar"
+      }),
+      let registrar = Mirror(reflecting: field.value).children.first?.value
+    else {
+      assertionFailure("webview_flutter_wkwebview has no proxyApiRegistrar any more")
+      return
+    }
+    kept.append(registrar)
   }
 }
 

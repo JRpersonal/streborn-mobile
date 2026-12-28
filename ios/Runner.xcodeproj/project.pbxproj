@@ -27,6 +27,7 @@
 		5AB100000000000000000410 /* CrashCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000400 /* CrashCatcher.m */; };
 		5AB100000000000000000411 /* CrashReports.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000401 /* CrashReports.swift */; };
 		5AB100000000000000000413 /* CrashTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000403 /* CrashTests.swift */; };
+		5AB100000000000000000423 /* WebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000405 /* WebViewTests.swift */; };
 		5AB100000000000000000121 /* SiriTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000120 /* SiriTests.swift */; };
 		5AB100000000000000000123 /* speakers.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 5AB100000000000000000122 /* speakers.v1.json */; };
 /* End PBXBuildFile section */
@@ -141,6 +142,7 @@
 		5AB100000000000000000401 /* CrashReports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReports.swift; sourceTree = "<group>"; };
 		5AB100000000000000000402 /* CrashCatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CrashCatcher.h; sourceTree = "<group>"; };
 		5AB100000000000000000403 /* CrashTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashTests.swift; sourceTree = "<group>"; };
+		5AB100000000000000000405 /* WebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewTests.swift; sourceTree = "<group>"; };
 		5AB100000000000000000120 /* SiriTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriTests.swift; sourceTree = "<group>"; };
 		5AB100000000000000000122 /* speakers.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = speakers.v1.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -163,6 +165,7 @@
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
 				5AB100000000000000000120 /* SiriTests.swift */,
 				5AB100000000000000000403 /* CrashTests.swift */,
+				5AB100000000000000000405 /* WebViewTests.swift */,
 				5AB100000000000000000122 /* speakers.v1.json */,
 			);
 			path = RunnerTests;
@@ -414,6 +417,7 @@
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
 				5AB100000000000000000121 /* SiriTests.swift in Sources */,
 				5AB100000000000000000413 /* CrashTests.swift in Sources */,
+				5AB100000000000000000423 /* WebViewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
