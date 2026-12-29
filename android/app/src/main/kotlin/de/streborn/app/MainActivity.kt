@@ -52,6 +52,7 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                     "isTv" -> result.success(isTv())
+                    "fromStore" -> result.success(isFromPlay())
                     // 600 dp on the short side is Android's own line for a tablet.
                     "isTablet" -> result.success(resources.configuration.smallestScreenWidthDp >= 600)
                     else -> result.notImplemented()
@@ -59,6 +60,11 @@ class MainActivity : FlutterActivity() {
             }
         }
     }
+
+    /** The APK from GitHub has no page in Play that would take its review. */
+    @Suppress("DEPRECATION")
+    private fun isFromPlay(): Boolean =
+        packageManager.getInstallerPackageName(packageName) == "com.android.vending"
 
     /** Some projectors run a TV system without saying "television". */
     private fun isTv(): Boolean {

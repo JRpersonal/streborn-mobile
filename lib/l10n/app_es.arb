@@ -46,6 +46,7 @@
   "aboutSiri": "Siri puede controlar tus altavoces, por ejemplo con «Sube el volumen con ST Reborn». La app Atajos muestra en ST Reborn todo lo que Siri puede hacer.",
   "aboutPrivacy": "La aplicación controla altavoces de tu red local. La búsqueda de emisoras consulta el directorio radio-browser.info y algunas imágenes vienen de internet. Sin análisis, sin seguimiento, sin publicidad.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Con licencia Apache License 2.0.",
+  "aboutRate": "Valorar ST Reborn",
   "aboutFeedback": "Informar de un problema",
   "aboutFeedbackMail": "Enviar comentarios por correo",
   "mailAddressCopied": "No se abrió ninguna app de correo. Se copió la dirección {address}.",

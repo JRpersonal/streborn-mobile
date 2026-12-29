@@ -46,6 +46,7 @@
   "aboutSiri": "يستطيع Siri التحكم في سمّاعاتك، مثلًا بعبارة «ارفع صوت الموسيقى باستخدام ST Reborn». يعرض تطبيق الاختصارات كل ما يستطيع Siri فعله ضمن ST Reborn.",
   "aboutPrivacy": "يتحكم التطبيق في السمّاعات في شبكتك المحلية. يُرسل البحث عن المحطات إلى دليل radio-browser.info، وتأتي بعض الصور من الإنترنت. لا تحليلات ولا تتبّع ولا إعلانات.",
   "aboutCopyright": "STR (SoundTouch Reborn)، حقوق النشر 2026 Jens Roggenfelder (JRpersonal). مرخّص بموجب Apache License 2.0.",
+  "aboutRate": "تقييم ST Reborn",
   "aboutFeedback": "الإبلاغ عن مشكلة",
   "aboutFeedbackMail": "إرسال ملاحظات بالبريد الإلكتروني",
   "mailAddressCopied": "لم يُفتح أي تطبيق بريد. تم نسخ العنوان {address}.",

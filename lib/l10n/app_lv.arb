@@ -46,6 +46,7 @@
   "aboutSiri": "Siri var vadīt jūsu skaļruņus, piemēram, angliski “Make the music louder with ST Reborn”. Visu, ko Siri prot, rāda lietotne Shortcuts pie ST Reborn.",
   "aboutPrivacy": "Lietotne vada skaļruņus jūsu lokālajā tīklā. Staciju meklēšana vēršas pie kataloga radio-browser.info, un daži attēli nāk no interneta. Nekādas analītikas, nekādas izsekošanas, nekādu reklāmu.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licencēts saskaņā ar Apache License 2.0.",
+  "aboutRate": "Novērtēt ST Reborn",
   "aboutFeedback": "Ziņot par problēmu",
   "aboutFeedbackMail": "Sūtīt atsauksmi pa e-pastu",
   "mailAddressCopied": "Neatvērās neviena e-pasta lietotne. Adrese {address} ir nokopēta.",

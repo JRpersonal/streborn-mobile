@@ -46,6 +46,7 @@
   "aboutSiri": "Siri kan styre dine højttalere, for eksempel med ”Skru op for musikken med ST Reborn”. Appen Genveje viser alt, hvad Siri kan, under ST Reborn.",
   "aboutPrivacy": "Appen styrer højttalere på dit lokale netværk. Stationssøgninger går til kataloget radio-browser.info, og nogle billeder kommer fra internettet. Ingen analyse, ingen sporing, ingen reklamer.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licenseret under Apache License 2.0.",
+  "aboutRate": "Bedøm ST Reborn",
   "aboutFeedback": "Rapportér et problem",
   "aboutFeedbackMail": "Send feedback via mail",
   "mailAddressCopied": "Der åbnede ingen mailapp. Adressen {address} er kopieret.",

@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../discovery/discovery_controller.dart';
 import '../discovery/speaker.dart';
 import '../discovery/stock.dart';
+import '../platform/app_review.dart';
 import '../platform/device_platform.dart';
 import 'about_screen.dart';
 import 'add_speaker_dialog.dart';
@@ -24,9 +25,13 @@ import 'speaker_screen.dart';
 /// foreground. Opening a speaker or sending the app to the background stops
 /// it; coming back starts one fresh run.
 class SpeakerListScreen extends StatefulWidget {
-  const SpeakerListScreen({super.key, required this.controller});
+  const SpeakerListScreen(
+      {super.key,
+      required this.controller,
+      this.reviews = const SystemStoreReviews()});
 
   final DiscoveryController controller;
+  final StoreReviews reviews;
 
   @override
   State<SpeakerListScreen> createState() => _SpeakerListScreenState();
@@ -45,6 +50,11 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   Timer? _autoOpenTimer;
 
   DiscoveryController get _c => widget.controller;
+
+  /// A TV has no review dialog.
+  late final ReviewAsker? _review = _c.platform.kind == DeviceKind.tv
+      ? null
+      : ReviewAsker(widget.reviews);
 
   @override
   void initState() {
@@ -116,7 +126,8 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
           onSwitched: _switchedTo,
           platform: _c.platform,
           answers: (page) => _c.answers(page.host, page.port),
-          layouts: const PageLayoutStore()),
+          layouts: const PageLayoutStore(),
+          review: _review),
     ));
     _onSpeaker = false;
     if (mounted) unawaited(_c.start());
@@ -187,6 +198,9 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                   _userActed = true;
                   Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => AboutScreen(
+                          reviews: _c.platform.kind == DeviceKind.tv
+                              ? null
+                              : widget.reviews,
                           showSiri: AboutScreen.siriKnowsSpeakers(_c.platform.kind,
                               Platform.operatingSystemVersion))));
                 },
