@@ -271,7 +271,7 @@ playback controls or preset buttons using the agent's API).
 
 ## Building
 
-Requirements: Flutter stable (built with Flutter 3.50.1 / Dart 3.14.0), JDK
+Requirements: Flutter stable (built with Flutter 3.50.4 / Dart 3.14.4), JDK
 17 and the Android SDK for Android; a Mac with Xcode for iOS.
 
 ```sh
