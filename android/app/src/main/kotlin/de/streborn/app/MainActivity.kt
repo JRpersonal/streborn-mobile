@@ -1,12 +1,15 @@
 package de.streborn.app
 
 import android.app.UiModeManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -16,12 +19,16 @@ import io.flutter.plugin.common.MethodChannel
  * The Android side of the app's platform channel
  * (lib/src/platform/device_platform.dart): while a speaker's page is on
  * screen, the volume keys control the speaker instead of the phone. It also
- * tells whether this is a TV, where a remote's arrows steer the app.
+ * tells whether this is a TV, where a remote's arrows steer the app, and which
+ * networks the phone is on.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var captureVolume = false
     private var lastStep = 0L
+    private val networks by lazy {
+        Networks(applicationContext) { channel?.invokeMethod("networks", it) }
+    }
     private val crashReports by lazy { CrashReports(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +58,8 @@ class MainActivity : FlutterActivity() {
                         crashReports.clear()
                         result.success(null)
                     }
+                    "networks" -> result.success(networks.start())
+                    "openWifiSettings" -> result.success(openWifiSettings())
                     "isTv" -> result.success(isTv())
                     "fromStore" -> result.success(isFromPlay())
                     // 600 dp on the short side is Android's own line for a tablet.
@@ -60,6 +69,24 @@ class MainActivity : FlutterActivity() {
             }
         }
     }
+
+    /** The app asks again when it is back in front (HomeNetwork.check). */
+    override fun onStop() {
+        networks.stop()
+        super.onStop()
+    }
+
+    private fun openWifiSettings(): Boolean =
+        listOf(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS).any {
+            try {
+                startActivity(Intent(it))
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+        }
 
     /** The APK from GitHub has no page in Play that would take its review. */
     @Suppress("DEPRECATION")
@@ -78,6 +105,7 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         captureVolume = false
+        networks.stop()
         channel?.setMethodCallHandler(null)
         channel = null
         super.cleanUpFlutterEngine(flutterEngine)

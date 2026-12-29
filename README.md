@@ -235,9 +235,19 @@ could trust.
   means refused, and the list then names the settings path (with an "Open
   Settings" button on an iPhone); a later "ready" or a result means the user
   just allowed it, and discovery starts again by itself.
+- Wi-Fi hint: on mobile data only, or on no network, the list and a speaker's
+  page say so at once and offer Android's Wi-Fi settings (Apple has no public
+  way there, so the text names the path). Wi-Fi, a cable, a VPN (also over
+  mobile data), the phone's own hotspot and anything unclear mean no hint, and
+  so does a speaker that answers. Whether there is internet does not matter.
+  Android's `NetworkCallback` (`Networks.kt`) and iOS' `NWPathMonitor` report
+  changes; `lib/src/platform/home_network.dart` decides. No permission beyond
+  the ones above. On Apple systems a VPN is a tunnel interface with an IPv4
+  address: the tunnels iOS keeps for itself normally carry none.
 - Empty states: on a device without a private IPv4 address on Wi-Fi or
   Ethernet (mobile data only, Apple's IPv6-only review network) the
-  first-run guide still shows, with a neutral "not on a home network" note.
+  first-run guide still shows, with the Wi-Fi hint, or a neutral "not on a
+  home network" note where that does not apply.
   A VPN interface with an IPv4 address adds a VPN hint.
 - iPad app on a Mac: the same channel reports
   `ProcessInfo.isiOSAppOnMac`, and the hints then say "this Mac", "network"
@@ -326,12 +336,14 @@ lib/
     speaker.dart                  speaker model
     speaker_store.dart            shared_preferences persistence
   src/platform/
-    device_platform.dart          iPhone / Mac / Android, local network
+    home_network.dart             on a network a speaker can be on?
+    device_platform.dart          iPhone / Mac / Android, networks, local network
                                   permission, the app's own channel
     discovery_controller.dart     runs the five mechanisms
   src/ui/
     speaker_list_screen.dart      native list, refresh, manual add, auto-open
     speaker_screen.dart           web view, lifecycle blank-out, JS dialogs
+    wifi_hint.dart                "This phone is not on Wi-Fi"
     page_bridge.dart              injected script, file channel, donations
     navigation_policy.dart        what stays in the web view
     add_speaker_dialog.dart

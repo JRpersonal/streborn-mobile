@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../discovery/discovery_controller.dart';
 import '../discovery/speaker.dart';
+import 'wifi_hint.dart';
 
 /// Manual entry: an address (host or host:port), checked with the same probe
 /// as every other mechanism before it is accepted. Pops with the speaker.
@@ -44,7 +45,9 @@ class _AddSpeakerDialogState extends State<AddSpeakerDialog> {
       case ManualAddOutcome.notAnAgent:
         setState(() {
           _busy = false;
-          _error = l.manualNotFound;
+          _error = widget.controller.network.missing
+              ? l.noWifiTitle(deviceArg(widget.controller.platform.kind))
+              : l.manualNotFound;
         });
       case ManualAddOutcome.added:
         Navigator.of(context).pop<Speaker>(r.speaker);

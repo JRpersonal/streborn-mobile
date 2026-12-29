@@ -9,6 +9,7 @@ import 'package:streborn_mobile/l10n/app_localizations.dart';
 import 'package:streborn_mobile/src/app_version.dart';
 import 'package:streborn_mobile/src/discovery/speaker.dart';
 import 'package:streborn_mobile/src/platform/device_platform.dart';
+import 'package:streborn_mobile/src/platform/home_network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:streborn_mobile/src/ui/page_bridge.dart';
 import 'package:streborn_mobile/src/ui/page_layout.dart';
@@ -23,10 +24,10 @@ const _platformUa =
 
 void main() {
   group('SpeakerScreen', () {
-    late _FakePlatform platform;
+    late FakeWebViewPlatform platform;
 
     setUp(() {
-      platform = _FakePlatform();
+      platform = FakeWebViewPlatform();
       WebViewPlatform.instance = platform;
     });
 
@@ -40,6 +41,7 @@ void main() {
       DevicePlatform? device,
       Future<bool> Function(Uri)? answers,
       PageLayoutStore? layouts,
+      HomeNetwork? network,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -61,6 +63,7 @@ void main() {
             platform: device,
             answers: answers,
             layouts: layouts,
+            network: network,
           ),
         ),
       );
@@ -489,6 +492,93 @@ void main() {
       expect(find.byIcon(Icons.wifi_off), findsNothing);
     });
 
+    group('without Wi-Fi', () {
+      const wifi = [NetworkLink(NetworkKind.wifi, 'wlan0')];
+      const mobile = [NetworkLink(NetworkKind.mobile, 'rmnet_data0')];
+      final hint = find.text('This phone is not on Wi-Fi');
+
+      Future<(StaticDevicePlatform, HomeNetwork)> onWifi(
+          WidgetTester tester, Future<bool> Function(HomeNetwork) answers,
+          {DeviceKind kind = DeviceKind.android}) async {
+        final device = StaticDevicePlatform(kind)..links = wifi;
+        final network = HomeNetwork(device, () async => const []);
+        addTearDown(network.dispose);
+        await network.check();
+        await pumpScreen(tester,
+            device: device, network: network, answers: (_) => answers(network));
+        return (device, network);
+      }
+
+      int loads() =>
+          platform.controller!.calls.where((x) => x == 'loadRequest').length;
+
+      testWidgets('the hint covers the page, which then goes on by itself', (
+        tester,
+      ) async {
+        final (device, _) = await onWifi(tester, (_) async => false);
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        final before = loads();
+        device.changeNetworks(mobile);
+        await settle(tester);
+        expect(hint, findsOneWidget);
+        await tester.tap(find.text('Wi-Fi settings'));
+        expect(device.wifiSettingsOpened, 1);
+        device.changeNetworks(wifi);
+        await settle(tester);
+        expect(hint, findsNothing);
+        expect(loads(), before);
+      });
+
+      testWidgets('a page that did not load says why, and loads with Wi-Fi', (
+        tester,
+      ) async {
+        final (device, _) = await onWifi(tester, (_) async => false);
+        device.changeNetworks(const []);
+        platform.delegate!.failed!(const WebResourceError(
+            errorCode: -2, description: 'offline', isForMainFrame: true));
+        await settle(tester);
+        expect(hint, findsOneWidget);
+        expect(find.text("The speaker's page did not load."), findsNothing);
+        final before = loads();
+        device.changeNetworks(wifi);
+        await settle(tester);
+        expect(hint, findsNothing);
+        expect(loads(), before + 1);
+      });
+
+      testWidgets('a speaker that answers anyway keeps its page', (
+        tester,
+      ) async {
+        final (device, _) = await onWifi(tester, (n) async {
+          n.speakerAnswered();
+          return true;
+        });
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        device.changeNetworks(mobile);
+        await settle(tester);
+        expect(hint, findsNothing);
+        expect(find.byType(WebViewWidget), findsOneWidget);
+      });
+
+      testWidgets('on a TV the remote reaches the button', (tester) async {
+        final (device, _) =
+            await onWifi(tester, (_) async => false, kind: DeviceKind.tv);
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        device.changeNetworks(const []);
+        await settle(tester);
+        expect(find.text('This TV is not on a network'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+        await settle(tester);
+        expect(device.wifiSettingsOpened, 1);
+        final before = loads();
+        device.changeNetworks(wifi);
+        await settle(tester);
+        expect(loads(), before + 1);
+      });
+    });
+
     testWidgets('title follows a speaker switch made on the page', (
       tester,
     ) async {
@@ -657,20 +747,20 @@ void main() {
 
 // ---- a web view that records what the screen asks of it --------------------
 
-class _FakePlatform extends WebViewPlatform {
-  _FakeController? controller;
-  _FakeNavigationDelegate? delegate;
+class FakeWebViewPlatform extends WebViewPlatform {
+  FakeWebViewController? controller;
+  FakeNavigationDelegate? delegate;
   bool uaFails = false;
 
   @override
   PlatformWebViewController createPlatformWebViewController(
     PlatformWebViewControllerCreationParams params,
-  ) => controller = _FakeController(params, uaFails: uaFails);
+  ) => controller = FakeWebViewController(params, uaFails: uaFails);
 
   @override
   PlatformNavigationDelegate createPlatformNavigationDelegate(
     PlatformNavigationDelegateCreationParams params,
-  ) => delegate = _FakeNavigationDelegate(params);
+  ) => delegate = FakeNavigationDelegate(params);
 
   @override
   PlatformWebViewWidget createPlatformWebViewWidget(
@@ -678,8 +768,8 @@ class _FakePlatform extends WebViewPlatform {
   ) => _FakeWebViewWidget(params);
 }
 
-class _FakeController extends PlatformWebViewController {
-  _FakeController(super.params, {required this.uaFails})
+class FakeWebViewController extends PlatformWebViewController {
+  FakeWebViewController(super.params, {required this.uaFails})
     : super.implementation();
 
   final bool uaFails;
@@ -791,8 +881,8 @@ class _FakeController extends PlatformWebViewController {
   }
 }
 
-class _FakeNavigationDelegate extends PlatformNavigationDelegate {
-  _FakeNavigationDelegate(super.params) : super.implementation();
+class FakeNavigationDelegate extends PlatformNavigationDelegate {
+  FakeNavigationDelegate(super.params) : super.implementation();
 
   PageEventCallback? finished;
   WebResourceErrorCallback? failed;

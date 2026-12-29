@@ -13,10 +13,12 @@ import '../discovery/agent_version.dart';
 import '../discovery/speaker.dart';
 import '../platform/app_review.dart';
 import '../platform/device_platform.dart';
+import '../platform/home_network.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
 import 'page_layout.dart';
 import 'remote_nav.dart';
+import 'wifi_hint.dart';
 
 /// Hands a file from the page to the user (the system share sheet). Returns
 /// false when that did not work. [origin] is where an iPad or Mac anchors
@@ -66,6 +68,7 @@ class SpeakerScreen extends StatefulWidget {
     this.shareFile = shareWithSystem,
     this.platform,
     this.answers,
+    this.network,
     this.layouts,
     this.review,
   });
@@ -87,6 +90,10 @@ class SpeakerScreen extends StatefulWidget {
   /// could not be loaded this is asked every few seconds, and the page loads
   /// by itself once the speaker (or the phone's Wi-Fi) is back.
   final Future<bool> Function(Uri page)? answers;
+
+  /// Tells when the phone has left the Wi-Fi, which no page of a speaker
+  /// survives.
+  final HomeNetwork? network;
 
   /// Carries the page's layout from speaker to speaker.
   final PageLayoutStore? layouts;
@@ -136,6 +143,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   bool _retrying = false;
   bool _loading = true;
   bool _failed = false;
+  late bool _offline = widget.network?.missing ?? false;
   Color? _bg;
   String _switchingTo = '';
   final _bodyKey = GlobalKey();
@@ -188,10 +196,30 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
           ])));
     }
     unawaited(_start());
+    widget.network?.addListener(_onNetwork);
+    if (_offline) unawaited(_askAnyway());
     _volumeSub = widget.platform?.volumeKeys.listen(_onVolumeKey);
     unawaited(widget.platform?.captureVolumeKeys(true));
     _life = AppLifecycleListener(onHide: _pause, onShow: _resume);
   }
+
+  /// Without Wi-Fi the hint covers the page. With Wi-Fi back a page that was
+  /// loaded goes on by itself, one that was not loads again.
+  void _onNetwork() {
+    final offline = widget.network!.missing;
+    if (offline == _offline || !mounted) return;
+    setState(() => _offline = offline);
+    if (offline) {
+      unawaited(_askAnyway());
+    } else if (!_blanked && (_failed || _loading || _tv)) {
+      unawaited(_reload());
+    }
+  }
+
+  /// One question to the speaker, in case the hint is wrong: an answer takes
+  /// it away ([HomeNetwork.speakerAnswered]).
+  Future<void> _askAnyway() =>
+      _quietly(() async => widget.answers?.call(_resumeUrl));
 
   @override
   void didChangeDependencies() {
@@ -243,6 +271,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   @override
   void dispose() {
     widget.review?.pageGone();
+    widget.network?.removeListener(_onNetwork);
     unawaited(widget.platform?.captureVolumeKeys(false));
     unawaited(_volumeSub?.cancel());
     _volumeTimer?.cancel();
@@ -480,7 +509,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
 
   KeyEventResult _onRemoteKey(FocusNode _, KeyEvent e) {
     final key = _remoteKeys[e.logicalKey];
-    if (key == null || _failed) return KeyEventResult.ignored;
+    if (key == null || _failed || _offline) return KeyEventResult.ignored;
     // A held arrow repeats, a held OK does not press again.
     if (e is KeyDownEvent ||
         (e is KeyRepeatEvent && key.index < RemoteKey.ok.index)) {
@@ -556,6 +585,13 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     );
   }
 
+  Widget _hint() => Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: WifiHint.page(platform: widget.platform!),
+        ),
+      );
+
   // ---- lifecycle -----------------------------------------------------------
 
   Future<void> _pause() async {
@@ -625,7 +661,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   /// left it goes to the speaker shown before, then to the speaker list.
   Future<void> _back() async {
     if (_askingPage) return;
-    if (!_blanked && !_failed) {
+    if (!_blanked && !_failed && !_offline) {
       _askingPage = true;
       var handled = false;
       try {
@@ -679,7 +715,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(2),
-            child: _loading
+            child: _loading && !_offline
                 ? const LinearProgressIndicator(minHeight: 2)
                 : const SizedBox(height: 2),
           ),
@@ -690,7 +726,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (!_failed)
+            if (!_failed && !_offline)
               Positioned(
                 left: 0,
                 right: 0,
@@ -706,18 +742,29 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
               top: _tv,
               child: Column(
                 children: [
-                  if (_tv && _loading) const LinearProgressIndicator(minHeight: 2),
+                  if (_tv && _loading && !_offline) const LinearProgressIndicator(minHeight: 2),
                   if (_showOutdated)
                     _OutdatedBanner(onClose: _tv ? null : _closeOutdated),
                   Expanded(
-                    child: _failed
-                        ? _LoadFailed(
-                            onRetry: _reload,
-                            onSwitch: () => Navigator.of(context).pop(),
-                          )
+                    // A remote reaches the hint's button only without the page.
+                    child: _failed || (_tv && _offline)
+                        ? (_offline
+                            ? _hint()
+                            : _LoadFailed(
+                                onRetry: _reload,
+                                onSwitch: () => Navigator.of(context).pop(),
+                              ))
                         : Stack(
                             children: [
                               _page(),
+                              if (_offline)
+                                Positioned.fill(
+                                  child: ColoredBox(
+                                    color: pageBackground(
+                                        Theme.of(context).brightness),
+                                    child: _hint(),
+                                  ),
+                                ),
                               if (_volumeShown case final v?)
                                 _VolumeLevel(level: v),
                             ],

@@ -349,6 +349,17 @@ void main() {
     });
   });
 
+  test('two starts at once make one run, and a stop wins over a start', () async {
+    // Back from the Wi-Fi settings: the app is shown and Wi-Fi is back.
+    final r = Rig();
+    await Future.wait([r.controller.start(), r.controller.start()]);
+    expect(r.mdns.starts, 1);
+    expect(r.controller.active, isTrue);
+    await Future.wait([r.controller.start(), r.controller.stop()]);
+    expect(r.mdns.starts, 1);
+    expect(r.controller.active, isFalse);
+  });
+
   group('network state', () {
     test('no home network still ends with the guide, flagged', () async {
       final r = Rig(locals: const [LocalAddress('pdp_ip0', '198.51.100.7')]);

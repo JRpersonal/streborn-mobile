@@ -60,14 +60,17 @@ enum WebViewKeeper {
 }
 
 /// The app's own platform channel (lib/src/platform/device_platform.dart):
-/// whether the iPhone app runs on a Mac, the local network permission, and
-/// opening the app's settings page.
+/// whether the iPhone app runs on a Mac, the networks it is on, the local
+/// network permission, and opening the app's settings page.
 final class StrPlatform: NSObject, FlutterPlugin {
   private let channel: FlutterMethodChannel
   private var browser: NWBrowser?
   private var stopTimer: Timer?
   private var lastState: String?
   private let volumeKeys = VolumeKeys()
+  private var networkMonitor: NWPathMonitor?
+  private var networks: [[String: String]]?
+  private var networksAsked: [FlutterResult] = []
 
   init(channel: FlutterMethodChannel) {
     self.channel = channel
@@ -107,6 +110,8 @@ final class StrPlatform: NSObject, FlutterPlugin {
         return
       }
       UIApplication.shared.open(url, options: [:]) { ok in result(ok) }
+    case "networks":
+      askNetworks(result)
     case "startLocalNetworkCheck":
       startCheck()
       result(nil)
@@ -123,6 +128,41 @@ final class StrPlatform: NSObject, FlutterPlugin {
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  /// The networks this device is on, for the Wi-Fi hint
+  /// (lib/src/platform/home_network.dart), and from then on every change. A
+  /// VPN is not told apart here: the Dart side knows it by its address.
+  private func askNetworks(_ result: @escaping FlutterResult) {
+    if let networks = networks {
+      result(networks)
+      return
+    }
+    networksAsked.append(result)
+    guard networkMonitor == nil else { return }
+    let monitor = NWPathMonitor()
+    monitor.pathUpdateHandler = { [weak self] path in
+      guard let self = self else { return }
+      let now: [[String: String]] = path.availableInterfaces.compactMap {
+        (interface: NWInterface) -> [String: String]? in
+        switch interface.type {
+        case .wifi: return ["kind": "wifi", "interface": interface.name]
+        case .wiredEthernet: return ["kind": "wired", "interface": interface.name]
+        case .cellular: return ["kind": "mobile", "interface": interface.name]
+        default: return nil
+        }
+      }
+      self.networks = now
+      let asked = self.networksAsked
+      self.networksAsked = []
+      asked.forEach { $0(now) }
+      // Also when the list is the same: a VPN may have come or gone.
+      if asked.isEmpty {
+        self.channel.invokeMethod("networks", arguments: now)
+      }
+    }
+    monitor.start(queue: .main)
+    networkMonitor = monitor
   }
 
   private func report(_ state: String) {

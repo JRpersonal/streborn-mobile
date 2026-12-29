@@ -33,8 +33,46 @@ enum DeviceKind {
 /// local network privacy).
 enum LocalNetworkAccess { denied, granted }
 
+/// What a network the device is on can be, as far as reaching speakers goes.
+enum NetworkKind {
+  wifi,
+
+  /// Ethernet, USB or Bluetooth tethering.
+  wired,
+
+  /// A VPN the user (or their company) set up, over whatever it runs on.
+  vpn,
+
+  /// Mobile data. No speaker is ever on it.
+  mobile,
+
+  /// Something this app does not know. Counts as a home network.
+  other,
+}
+
+/// One network the system reports, with its interface when it says so.
+class NetworkLink {
+  const NetworkLink(this.kind, [this.interfaceName = '']);
+  final NetworkKind kind;
+  final String interfaceName;
+}
+
+/// The native side sends a list of `{kind, interface}`. Null when it does not
+/// know, which is not the same as an empty list (no network at all).
+List<NetworkLink>? parseNetworkLinks(Object? raw) {
+  if (raw is! List) return null;
+  return [
+    for (final m in raw)
+      if (m is Map)
+        NetworkLink(
+            NetworkKind.values.asNameMap()[m['kind']] ?? NetworkKind.other,
+            m['interface'] is String ? m['interface'] as String : ''),
+  ];
+}
+
 /// The few things the app needs from the platform beyond the plugins: what
-/// it runs on, the local network permission state, and opening its settings.
+/// it runs on, the networks it is on, the local network permission state, and
+/// opening settings.
 abstract class DevicePlatform {
   DeviceKind get kind;
 
@@ -51,6 +89,17 @@ abstract class DevicePlatform {
   /// Opens the app's page in the system settings. False when not possible.
   Future<bool> openSettings();
 
+  /// The networks the device is on, after each change. Null: unknown.
+  Stream<List<NetworkLink>?> get networks;
+
+  /// The networks right now, null when the platform cannot say. From this
+  /// call on [networks] reports, until the app leaves the screen.
+  Future<List<NetworkLink>?> currentNetworks();
+
+  /// Opens the system's Wi-Fi settings. False when not possible: Apple has no
+  /// public way there.
+  Future<bool> openWifiSettings();
+
   /// Presses of the phone's own volume keys while [captureVolumeKeys] is on:
   /// +1 for up, -1 for down. A held key repeats, at a bounded rate.
   Stream<int> get volumeKeys;
@@ -62,8 +111,8 @@ abstract class DevicePlatform {
 
 /// [DevicePlatform] over the app's own method channel
 /// (`ios/Runner/AppDelegate.swift`, class `StrPlatform`, and Android's
-/// `MainActivity`). Android only does the volume keys and says whether it is a
-/// TV or a tablet: there is no local network permission before Android 17.
+/// `MainActivity`). Android does not report the local network permission: there
+/// is none before Android 17.
 class ChannelDevicePlatform implements DevicePlatform {
   ChannelDevicePlatform._(this.kind) {
     _channel.setMethodCallHandler(_onCall);
@@ -106,12 +155,36 @@ class ChannelDevicePlatform implements DevicePlatform {
 
   final _access = StreamController<LocalNetworkAccess>.broadcast();
   final _volume = StreamController<int>.broadcast();
+  final _networks = StreamController<List<NetworkLink>?>.broadcast();
 
   @override
   Stream<LocalNetworkAccess> get localNetwork => _access.stream;
 
   @override
   Stream<int> get volumeKeys => _volume.stream;
+
+  @override
+  Stream<List<NetworkLink>?> get networks => _networks.stream;
+
+  @override
+  Future<List<NetworkLink>?> currentNetworks() async {
+    try {
+      return parseNetworkLinks(
+          await _channel.invokeMethod<Object?>('networks'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> openWifiSettings() async {
+    if (kind.isApple) return false;
+    try {
+      return await _channel.invokeMethod<bool>('openWifiSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<void> captureVolumeKeys(bool on) async {
@@ -124,6 +197,8 @@ class ChannelDevicePlatform implements DevicePlatform {
     if (call.method == 'localNetwork') {
       final a = parseLocalNetworkAccess(call.arguments);
       if (a != null) _access.add(a);
+    } else if (call.method == 'networks') {
+      _networks.add(parseNetworkLinks(call.arguments));
     } else if (call.method == 'volumeKey') {
       final d = call.arguments;
       if (d == 1 || d == -1) _volume.add(d as int);
@@ -173,7 +248,28 @@ class StaticDevicePlatform implements DevicePlatform {
   int checksStarted = 0;
   int checksStopped = 0;
   int settingsOpened = 0;
+  int wifiSettingsOpened = 0;
   bool volumeKeysCaptured = false;
+
+  /// What [currentNetworks] answers. Null, as here, means unknown.
+  List<NetworkLink>? links;
+  final _networks = StreamController<List<NetworkLink>?>.broadcast();
+
+  /// Pretends the device is on [now] from here on.
+  void changeNetworks(List<NetworkLink>? now) => _networks.add(links = now);
+
+  @override
+  Stream<List<NetworkLink>?> get networks => _networks.stream;
+
+  @override
+  Future<List<NetworkLink>?> currentNetworks() async => links;
+
+  @override
+  Future<bool> openWifiSettings() async {
+    wifiSettingsOpened++;
+    return !kind.isApple;
+  }
+
   final _volume = StreamController<int>.broadcast();
 
   /// Pretends a volume key was pressed.

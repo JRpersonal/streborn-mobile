@@ -178,6 +178,23 @@ String? pickLanAddress(Iterable<LocalAddress> addresses,
   return fallback;
 }
 
+/// True when an interface that is neither mobile data nor a tunnel carries a
+/// private IPv4 address: Wi-Fi, a cable, or the hotspot the device runs
+/// itself, whatever its interface is called. [except] are interfaces known to
+/// be mobile data, in lower case.
+bool hasLocalInterface(Iterable<LocalAddress> addresses,
+    {Set<String> except = const {}, bool requirePrivate = true}) {
+  const skip = ['rmnet', 'v4-', 'pdp', 'ccmni', 'ccinet', 'wwan', 'tun',
+      'utun', 'ppp', 'ipsec', 'wg', 'epdg', 'dummy', 'lo'];
+  for (final a in addresses) {
+    if (parseIPv4(a.address) == null) continue;
+    if (requirePrivate && !isPrivateIPv4(a.address)) continue;
+    final name = a.interfaceName.toLowerCase();
+    if (!except.contains(name) && !skip.any(name.startsWith)) return true;
+  }
+  return false;
+}
+
 /// True when an interface that looks like a VPN tunnel (`tun*`, `utun*`,
 /// `ppp*`, `ipsec*`, `wg*`) carries an IPv4 address. iOS keeps a few `utun`
 /// interfaces for its own services, but those carry no IPv4 address.

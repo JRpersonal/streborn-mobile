@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../platform/device_platform.dart';
+import '../platform/home_network.dart';
 import 'address.dart';
 import 'agent_info.dart';
 import 'mdns.dart';
@@ -80,6 +81,9 @@ class DiscoveryController extends ChangeNotifier {
   })  : _localAddresses = localAddresses ?? listLocalIPv4,
         platform = platform ?? StaticDevicePlatform() {
     _accessSub = this.platform.localNetwork.listen(_onAccess);
+    network = HomeNetwork(this.platform, _localAddresses,
+        requirePrivate: requirePrivateLan)
+      ..addListener(_onNetwork);
   }
 
   final SpeakerRegistry registry;
@@ -90,6 +94,10 @@ class DiscoveryController extends ChangeNotifier {
 
   /// What the app runs on, and the local network permission (Apple only).
   final DevicePlatform platform;
+
+  /// Whether the device is on a network a speaker can be on at all.
+  late final HomeNetwork network;
+  HomeNetworkState _networkState = HomeNetworkState.unknown;
 
   /// How long mDNS gets before the subnet sweep starts when nothing answered.
   final Duration mdnsFallbackDelay;
@@ -148,12 +156,14 @@ class DiscoveryController extends ChangeNotifier {
 
   /// The last sweep found no private IPv4 address on a Wi-Fi or Ethernet
   /// interface: the device is on no home network (mobile data only, or an
-  /// IPv6-only network such as Apple's review network).
-  bool get noLanAddress => _noLan;
+  /// IPv6-only network such as Apple's review network). Not with a VPN: that
+  /// may well lead home.
+  bool get noLanAddress => _noLan && !_vpn;
 
   /// The last sweep saw a VPN interface with an IPv4 address. A VPN often
-  /// routes the home network away, so the speakers stay invisible.
-  bool get vpnActive => _vpn;
+  /// routes the home network away, so the speakers stay invisible. Not over
+  /// mobile data, where it is the only way home.
+  bool get vpnActive => _vpn && !_noLan;
 
   /// The OS refused local network access (iOS / macOS local network
   /// privacy). Nothing on the LAN can be reached until the user allows it.
@@ -196,7 +206,12 @@ class DiscoveryController extends ChangeNotifier {
   /// subnet right away instead of waiting for mDNS to come up empty (pull to
   /// refresh).
   Future<void> start({bool forceScan = false}) async {
-    await stop();
+    final stopped = stop();
+    final asked = _gen;
+    await stopped;
+    // Started again or stopped meanwhile: that call has the say. Two runs at
+    // once would leave a browse behind that nobody ends.
+    if (asked != _gen) return;
     final gen = ++_gen;
     _active = true;
     _noLan = false;
@@ -278,6 +293,7 @@ class DiscoveryController extends ChangeNotifier {
     final hit = await prober.probe(hp.host,
         preferredPort: hp.port, timeout: Prober.verifyTimeout);
     if (hit == null) return const ManualAddResult(ManualAddOutcome.notAnAgent);
+    network.speakerAnswered();
     final s = registry.recordVerified(
         host: hit.host,
         port: hit.port,
@@ -294,6 +310,7 @@ class DiscoveryController extends ChangeNotifier {
     final hit = await prober.probe(s.host,
         preferredPort: s.port, timeout: Prober.verifyTimeout);
     if (hit == null) return null;
+    network.speakerAnswered();
     final probe = Speaker(host: hit.host, port: hit.port, ids: hit.info.ids);
     if (!probe.sameSpeaker(s)) return null;
     final v = registry.recordVerified(
@@ -306,10 +323,12 @@ class DiscoveryController extends ChangeNotifier {
   }
 
   /// Asks the speaker at this address now, whatever the list knows.
-  Future<bool> answers(String host, int port) async =>
-      await prober.probe(host,
-          preferredPort: port, timeout: Prober.verifyTimeout) !=
-      null;
+  Future<bool> answers(String host, int port) async {
+    final hit = await prober.probe(host,
+        preferredPort: port, timeout: Prober.verifyTimeout);
+    if (hit != null) network.speakerAnswered();
+    return hit != null;
+  }
 
   /// The speaker whose phone page is at [host]:[port]: the user moved there
   /// through the page's own speaker switcher. A verified entry on the list
@@ -328,6 +347,7 @@ class DiscoveryController extends ChangeNotifier {
       hit = null;
     }
     if (hit != null) {
+      network.speakerAnswered();
       final s = registry.recordVerified(
           host: hit.host,
           port: hit.port,
@@ -483,6 +503,7 @@ class DiscoveryController extends ChangeNotifier {
     }
     info ??= await prober.stockInfo(host, timeout: Prober.verifyTimeout);
     if (gen != _gen || (info == null && fallbackName.isEmpty)) return;
+    if (info != null) network.speakerAnswered();
     // The firmware answers, so the speaker is there. A busy speaker's agent
     // can take longer than the first question allowed (streborn #2890).
     final late = await _probeAgain(host, null);
@@ -512,6 +533,21 @@ class DiscoveryController extends ChangeNotifier {
     _lanDenied = a == LocalNetworkAccess.denied;
     if (wasDenied != _lanDenied) _notify();
     if (wasDenied && !_lanDenied && _active) unawaited(refresh());
+  }
+
+  /// Wi-Fi came or went: what the run has seen so far is no longer true. The
+  /// first answer after the start only says how things are.
+  void _onNetwork() {
+    final before = _networkState;
+    _networkState = network.state;
+    if (before != _networkState &&
+        before != HomeNetworkState.unknown &&
+        _networkState != HomeNetworkState.unknown &&
+        _active) {
+      unawaited(start());
+    } else {
+      _notify();
+    }
   }
 
   static Future<void> _quietly(Future<void> Function() f) async {
@@ -545,6 +581,7 @@ class DiscoveryController extends ChangeNotifier {
   void _accept(int gen, AgentHit hit, DiscoverySource source,
       {TxtRecord txt = TxtRecord.empty, String fallbackName = ''}) {
     if (gen != _gen) return;
+    network.speakerAnswered();
     _probes.putIfAbsent(hit.host, () => Future.value(hit));
     registry.recordVerified(
         host: hit.host,
@@ -595,6 +632,7 @@ class DiscoveryController extends ChangeNotifier {
     _disposed = true;
     _gen++;
     unawaited(_accessSub.cancel());
+    network.dispose();
     _fallbackTimer?.cancel();
     _mdnsTimer?.cancel();
     _persistTimer?.cancel();

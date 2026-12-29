@@ -17,6 +17,7 @@ import 'add_speaker_dialog.dart';
 import 'page_layout.dart';
 import 'readable_width.dart';
 import 'speaker_screen.dart';
+import 'wifi_hint.dart';
 
 /// The native speaker list: what discovery found, merged, with refresh,
 /// manual add and About.
@@ -48,6 +49,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   bool _userActed = false;
   Speaker? _lastChosen;
   Timer? _autoOpenTimer;
+  bool _wasOffline = false;
 
   DiscoveryController get _c => widget.controller;
 
@@ -66,7 +68,11 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       onShow: () {
         if (!_onSpeaker && mounted) unawaited(_c.start());
       },
+      // Also after a look at the quick settings, which hide nothing.
+      onResume: () => unawaited(_c.network.check()),
     );
+    _c.network.addListener(_onNetwork);
+    unawaited(_c.network.check());
     unawaited(_boot());
   }
 
@@ -82,10 +88,26 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       // Make sure it is on the list (and so re-verified) even if the
       // remembered list lost it.
       _c.registry.addRemembered([last]);
-      _c.registry.addListener(_checkAutoOpen);
-      _autoOpenTimer = Timer(_autoOpenWindow, _endAutoOpen);
+      _startAutoOpen();
     }
     await _c.start();
+  }
+
+  void _startAutoOpen() {
+    _endAutoOpen();
+    _c.registry.addListener(_checkAutoOpen);
+    _autoOpenTimer = Timer(_autoOpenWindow, _endAutoOpen);
+  }
+
+  /// Wi-Fi is back: carry on where the hint stood in the way, with the
+  /// speaker tapped meanwhile or the last one.
+  void _onNetwork() {
+    final offline = _c.network.missing;
+    if (_wasOffline && !offline && mounted) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      if (_lastChosen != null && !_userActed && !_onSpeaker) _startAutoOpen();
+    }
+    _wasOffline = offline;
   }
 
   void _checkAutoOpen() {
@@ -109,6 +131,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   @override
   void dispose() {
     _endAutoOpen();
+    _c.network.removeListener(_onNetwork);
     _life.dispose();
     super.dispose();
   }
@@ -126,6 +149,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
           onSwitched: _switchedTo,
           platform: _c.platform,
           answers: (page) => _c.answers(page.host, page.port),
+          network: _c.network,
           layouts: const PageLayoutStore(),
           review: _review),
     ));
@@ -147,6 +171,10 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       await _open(s);
       return;
     }
+    if (_c.network.missing) {
+      await _tapOffline(s);
+      return;
+    }
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(SnackBar(content: Text(l.checking(s.displayName))));
@@ -159,6 +187,27 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       messenger.showSnackBar(
           SnackBar(content: Text(l.speakerNotAnswering(s.displayName))));
     }
+  }
+
+  /// A tap while the Wi-Fi hint is up says so again right away. The speaker is
+  /// still asked, in case the hint is wrong, and opens once Wi-Fi is back.
+  Future<void> _tapOffline(Speaker s) async {
+    _userActed = false;
+    _lastChosen = s;
+    final l = AppLocalizations.of(context);
+    final kind = _c.platform.kind;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(l.noWifiTitle(deviceArg(kind))),
+        action: canOpenWifiSettings(kind)
+            ? SnackBarAction(
+                label: wifiSettingsLabel(l, kind),
+                onPressed: () => unawaited(_c.platform.openWifiSettings()))
+            : null,
+      ));
+    final v = await _c.verifyOne(s);
+    if (v != null && mounted && !_userActed && !_onSpeaker) await _open(v);
   }
 
   Future<void> _refresh() {
@@ -182,6 +231,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       listenable: Listenable.merge([_c, _c.registry]),
       builder: (context, _) {
         final speakers = _c.registry.entries;
+        final offline = _c.network.missing;
         return Scaffold(
           appBar: AppBar(
             title: Text(l.speakersTitle),
@@ -208,7 +258,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
             ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(4),
-              child: _c.busy
+              child: _c.busy && !offline
                   ? const LinearProgressIndicator(minHeight: 4)
                   : const SizedBox(height: 4),
             ),
@@ -227,16 +277,23 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                 : ListView(
                     padding: readable(context, const EdgeInsets.only(bottom: 96)),
                     children: [
-                      if (_c.localNetworkDenied)
+                      if (offline)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                          child: WifiHint.card(platform: _c.platform),
+                        )
+                      else if (_c.localNetworkDenied)
                         _LocalNetworkDenied(controller: _c),
-                      if (_c.scanning) _StatusLine(text: l.scanning),
+                      if (_c.scanning && !offline) _StatusLine(text: l.scanning),
                       for (final (i, s) in speakers.indexed)
                         _SpeakerTile(
                           speaker: s,
                           partner: _c.registry.partnerOf(s),
                           // A remote needs a place to start.
                           autofocus:
-                              i == 0 && _c.platform.kind == DeviceKind.tv,
+                              i == 0 &&
+                              !offline &&
+                              _c.platform.kind == DeviceKind.tv,
                           onTap: () => _tap(s),
                         ),
                       // Only once nobody is being asked any more: a speaker
@@ -315,23 +372,18 @@ class _StatusLine extends StatelessWidget {
       );
 }
 
-/// The value of the `device` select in the strings that word a hint for
-/// the device the app runs on.
-String deviceArg(DeviceKind k) => switch (k) {
-      DeviceKind.android => 'android',
-      DeviceKind.tablet => 'tablet',
-      DeviceKind.iphone => 'iphone',
-      DeviceKind.ipad => 'ipad',
-      DeviceKind.mac => 'mac',
-      DeviceKind.tv => 'tv',
-    };
-
 class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.controller});
   final DiscoveryController controller;
 
   @override
   Widget build(BuildContext context) {
+    if (controller.network.missing) {
+      return ListView(
+        padding: readable(context, const EdgeInsets.fromLTRB(24, 64, 24, 96)),
+        children: [WifiHint.page(platform: controller.platform)],
+      );
+    }
     final l = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final device = deviceArg(controller.platform.kind);
@@ -573,7 +625,10 @@ class _FirstRunGuide extends StatelessWidget {
         const SizedBox(height: 16),
         // No home network (mobile data, an IPv6-only network): the guide
         // still explains the app, and this says why nothing could be found.
-        if (controller.noLanAddress) ...[
+        if (controller.network.missing) ...[
+          WifiHint.card(platform: controller.platform),
+          const SizedBox(height: 16),
+        ] else if (controller.noLanAddress) ...[
           _HintCard(icon: Icons.lan_outlined, text: l.noLanAddress(device)),
           const SizedBox(height: 16),
         ],
