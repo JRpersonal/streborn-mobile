@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "Увімкни ${station} через ${applicationName}";
 "Start ${station} with ${applicationName}" = "Запусти ${station} через ${applicationName}";
 "Play a station with ${applicationName}" = "Увімкни станцію через ${applicationName}";
+"Start the radio with ${applicationName}" = "Увімкни радіо через ${applicationName}";
+"Start the radio station with ${applicationName}" = "Увімкни радіостанцію через ${applicationName}";
 "Play ${number} with ${applicationName}" = "Відтвори ${number} через ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Відтвори кнопку на ${speaker} через ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "Постав ${speaker} на паузу через ${applicationName}";

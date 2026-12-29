@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "Atskaņot ${station} ar ${applicationName}";
 "Start ${station} with ${applicationName}" = "Palaist ${station} ar ${applicationName}";
 "Play a station with ${applicationName}" = "Atskaņot staciju ar ${applicationName}";
+"Start the radio with ${applicationName}" = "Ieslēgt radio ar ${applicationName}";
+"Start the radio station with ${applicationName}" = "Palaist radiostaciju ar ${applicationName}";
 "Play ${number} with ${applicationName}" = "Atskaņot ${number} ar ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Atskaņot pogu skaļrunī ${speaker} ar ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "Pauzēt ${speaker} ar ${applicationName}";

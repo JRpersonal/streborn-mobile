@@ -15,6 +15,8 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Play \(\.$station) with \(.applicationName)",
         "Start \(\.$station) with \(.applicationName)",
         "Play a station with \(.applicationName)",
+        "Start the radio with \(.applicationName)",
+        "Start the radio station with \(.applicationName)",
       ],
       shortTitle: "Play station or playlist", systemImageName: "radio")
     AppShortcut(

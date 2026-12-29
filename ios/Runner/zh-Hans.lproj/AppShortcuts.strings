@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "用${applicationName}播放${station}";
 "Start ${station} with ${applicationName}" = "用${applicationName}打开${station}";
 "Play a station with ${applicationName}" = "用${applicationName}播放电台";
+"Start the radio with ${applicationName}" = "用${applicationName}打开收音机";
+"Start the radio station with ${applicationName}" = "用${applicationName}打开广播电台";
 "Play ${number} with ${applicationName}" = "用${applicationName}播放${number}";
 "Play a key on ${speaker} with ${applicationName}" = "用${applicationName}播放${speaker}的预设键";
 "Pause ${speaker} with ${applicationName}" = "用${applicationName}暂停${speaker}";
