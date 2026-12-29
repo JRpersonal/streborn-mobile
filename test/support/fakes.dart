@@ -47,6 +47,9 @@ class FakeLan {
   final Map<String, String> stockInfo = {};
   final List<String> requests = [];
 
+  /// How long the agent on "host:port" takes to answer.
+  final Map<String, Duration> slow = {};
+
   void agent(String hostPort, Map<String, String> version,
       {List<Object?>? peerList}) {
     agents[hostPort] = version;
@@ -70,6 +73,7 @@ class FakeLan {
         requests.add('$key${req.url.path}');
         if (req.url.path == '/api/agent/version') {
           if (agents.containsKey(key)) {
+            if (slow[key] case final d?) await Future<void>.delayed(d);
             return http.Response(jsonEncode(agents[key]), 200,
                 headers: {'content-type': 'application/json'});
           }
