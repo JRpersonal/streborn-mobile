@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "Groti ${station} su ${applicationName}";
 "Start ${station} with ${applicationName}" = "Paleisti ${station} su ${applicationName}";
 "Play a station with ${applicationName}" = "Groti stotį su ${applicationName}";
+"Start the radio with ${applicationName}" = "Įjungti radiją su ${applicationName}";
+"Start the radio station with ${applicationName}" = "Paleisti radijo stotį su ${applicationName}";
 "Play ${number} with ${applicationName}" = "Groti ${number} su ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Groti mygtuką kolonėlėje ${speaker} su ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "Pristabdyti ${speaker} su ${applicationName}";

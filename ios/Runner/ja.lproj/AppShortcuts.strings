@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "${applicationName}で${station}を再生";
 "Start ${station} with ${applicationName}" = "${applicationName}で${station}をかけて";
 "Play a station with ${applicationName}" = "${applicationName}で放送局を再生";
+"Start the radio with ${applicationName}" = "${applicationName}でラジオをかけて";
+"Start the radio station with ${applicationName}" = "${applicationName}でラジオ局をかけて";
 "Play ${number} with ${applicationName}" = "${applicationName}で${number}を再生";
 "Play a key on ${speaker} with ${applicationName}" = "${applicationName}で${speaker}のキーを再生";
 "Pause ${speaker} with ${applicationName}" = "${applicationName}で${speaker}を一時停止";

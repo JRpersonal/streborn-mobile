@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "Spiele ${station} mit ${applicationName}";
 "Start ${station} with ${applicationName}" = "Starte ${station} mit ${applicationName}";
 "Play a station with ${applicationName}" = "Spiele einen Sender mit ${applicationName}";
+"Start the radio with ${applicationName}" = "Starte das Radio mit ${applicationName}";
+"Start the radio station with ${applicationName}" = "Starte den Radiosender mit ${applicationName}";
 "Play ${number} with ${applicationName}" = "Spiele ${number} mit ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Spiele eine Taste auf ${speaker} mit ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "Pausiere ${speaker} mit ${applicationName}";

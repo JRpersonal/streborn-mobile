@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "Toista ${station} sovelluksella ${applicationName}";
 "Start ${station} with ${applicationName}" = "Käynnistä ${station} sovelluksella ${applicationName}";
 "Play a station with ${applicationName}" = "Toista asema sovelluksella ${applicationName}";
+"Start the radio with ${applicationName}" = "Käynnistä radio sovelluksella ${applicationName}";
+"Start the radio station with ${applicationName}" = "Käynnistä radioasema sovelluksella ${applicationName}";
 "Play ${number} with ${applicationName}" = "Toista ${number} sovelluksella ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Toista painike kaiuttimessa ${speaker} sovelluksella ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "Keskeytä ${speaker} sovelluksella ${applicationName}";

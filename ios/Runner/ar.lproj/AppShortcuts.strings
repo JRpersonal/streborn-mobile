@@ -2,6 +2,8 @@
 "Play ${station} with ${applicationName}" = "شغّل ${station} باستخدام ${applicationName}";
 "Start ${station} with ${applicationName}" = "ابدأ ${station} باستخدام ${applicationName}";
 "Play a station with ${applicationName}" = "شغّل محطة باستخدام ${applicationName}";
+"Start the radio with ${applicationName}" = "شغّل الراديو باستخدام ${applicationName}";
+"Start the radio station with ${applicationName}" = "ابدأ محطة الراديو باستخدام ${applicationName}";
 "Play ${number} with ${applicationName}" = "شغّل ${number} باستخدام ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "شغّل زرًا على ${speaker} باستخدام ${applicationName}";
 "Pause ${speaker} with ${applicationName}" = "أوقف ${speaker} مؤقتًا باستخدام ${applicationName}";
