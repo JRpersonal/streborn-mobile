@@ -352,6 +352,7 @@ Kept few and well known.
 |---------|---------|---------|
 | `flutter`, `flutter_localizations` (SDK) | framework, localisation | BSD-3-Clause |
 | [`material_ui`](https://pub.dev/packages/material_ui) | Material 3 widgets (moved out of the framework in recent Flutter) | BSD-3-Clause |
+| [`in_app_review`](https://pub.dev/packages/in_app_review) | the stores' own review dialog | MIT |
 | [`intl`](https://pub.dev/packages/intl) | message formatting, dates | BSD-3-Clause |
 | [`http`](https://pub.dev/packages/http) | probes to the agents | BSD-3-Clause |
 | [`nsd`](https://pub.dev/packages/nsd) | mDNS / DNS-SD browsing via the platform APIs | MIT |

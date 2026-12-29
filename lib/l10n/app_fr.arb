@@ -46,6 +46,7 @@
   "aboutSiri": "Siri peut piloter vos enceintes, par exemple avec « Monte le son avec ST Reborn ». L'app Raccourcis montre sous ST Reborn tout ce que Siri sait faire.",
   "aboutPrivacy": "L'application pilote les enceintes de votre réseau local. La recherche de stations interroge l'annuaire radio-browser.info et certaines images viennent d'internet. Pas d'analyse, pas de pistage, pas de publicité.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Sous licence Apache License 2.0.",
+  "aboutRate": "Noter ST Reborn",
   "aboutFeedback": "Signaler un problème",
   "aboutFeedbackMail": "Envoyer un avis par e-mail",
   "mailAddressCopied": "Aucune application de messagerie ne s’est ouverte. L’adresse {address} a été copiée.",

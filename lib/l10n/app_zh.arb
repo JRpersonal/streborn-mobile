@@ -46,6 +46,7 @@
   "aboutSiri": "Siri 可以控制你的音箱，例如说“用ST Reborn调高音乐音量”。在“快捷指令”应用的 ST Reborn 下可以看到 Siri 能做的一切。",
   "aboutPrivacy": "本应用控制你本地网络中的音箱。电台搜索会访问 radio-browser.info 目录，部分图片来自互联网。没有统计分析，没有跟踪，没有广告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依据 Apache License 2.0 授权。",
+  "aboutRate": "为 ST Reborn 评分",
   "aboutFeedback": "报告问题",
   "aboutFeedbackMail": "通过邮件发送反馈",
   "mailAddressCopied": "没有打开邮件应用。已复制地址 {address}。",

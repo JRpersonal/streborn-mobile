@@ -46,6 +46,7 @@
   "aboutSiri": "Siri може керувати вашими колонками, наприклад англійською: “Make the music louder with ST Reborn”. Усе, що вміє Siri, показує програма «Швидкі команди» в розділі ST Reborn.",
   "aboutPrivacy": "Застосунок керує колонками у вашій локальній мережі. Пошук станцій звертається до каталогу radio-browser.info, а деякі зображення надходять з інтернету. Жодної аналітики, жодного стеження, жодної реклами.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Ліцензовано за Apache License 2.0.",
+  "aboutRate": "Оцінити ST Reborn",
   "aboutFeedback": "Повідомити про проблему",
   "aboutFeedbackMail": "Надіслати відгук поштою",
   "mailAddressCopied": "Поштовий застосунок не відкрився. Адресу {address} скопійовано.",

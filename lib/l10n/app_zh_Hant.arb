@@ -46,6 +46,7 @@
   "aboutSiri": "Siri 可以控制你的喇叭，例如說「用ST Reborn調高音樂音量」。「捷徑」App 會在 ST Reborn 底下列出 Siri 能做的一切。",
   "aboutPrivacy": "本 App 控制你區域網路上的喇叭。電台搜尋會連到 radio-browser.info 目錄，部分圖片來自網際網路。沒有使用分析，沒有追蹤，沒有廣告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依 Apache License 2.0 授權。",
+  "aboutRate": "為 ST Reborn 評分",
   "aboutFeedback": "回報問題",
   "aboutFeedbackMail": "用郵件傳送意見",
   "mailAddressCopied": "沒有開啟郵件 App。已複製地址 {address}。",

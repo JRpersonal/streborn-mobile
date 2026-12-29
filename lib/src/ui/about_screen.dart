@@ -6,13 +6,17 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
+import '../platform/app_review.dart';
 import '../platform/device_platform.dart';
 import 'readable_width.dart';
 
 /// The legal notice. Its trademark and "unofficial" lines are required in
 /// every STR client (README, website footer, app About); do not remove them.
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key, this.showSiri = false});
+  const AboutScreen({super.key, this.showSiri = false, this.reviews});
+
+  /// Null where the app cannot be reviewed (a TV).
+  final StoreReviews? reviews;
 
   /// Whether Siri can control speakers on this device (ios/Runner/Siri).
   final bool showSiri;
@@ -78,6 +82,7 @@ class AboutScreen extends StatelessWidget {
           para(l.aboutAsIs),
           para(l.aboutPrivacy),
           para(l.aboutCopyright, t.bodySmall),
+          if (reviews case final r?) _RateButton(reviews: r),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
@@ -121,4 +126,32 @@ class AboutScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Leads to the review in the store. Only there once the store has the app.
+class _RateButton extends StatefulWidget {
+  const _RateButton({required this.reviews});
+  final StoreReviews reviews;
+
+  @override
+  State<_RateButton> createState() => _RateButtonState();
+}
+
+class _RateButtonState extends State<_RateButton> {
+  late final Future<bool> _possible = widget.reviews.possible();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _possible,
+        builder: (context, possible) => possible.data != true
+            ? const SizedBox.shrink()
+            : Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.star_outline),
+                  label: Text(AppLocalizations.of(context).aboutRate),
+                  onPressed: widget.reviews.openStore,
+                ),
+              ),
+      );
 }

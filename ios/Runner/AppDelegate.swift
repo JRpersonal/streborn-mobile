@@ -90,6 +90,12 @@ final class StrPlatform: NSObject, FlutterPlugin {
       result(ProcessInfo.processInfo.isiOSAppOnMac)
     case "isTablet":
       result(UIDevice.current.userInterfaceIdiom == .pad)
+    case "fromStore":
+      // A TestFlight copy has a "sandboxReceipt"; its reviews go nowhere.
+      let receipt = Bundle.main.appStoreReceiptURL
+      result(
+        receipt?.lastPathComponent == "receipt"
+          && FileManager.default.fileExists(atPath: receipt?.path ?? ""))
     case "crashReport":
       result(CrashReports.shared.pending)
     case "clearCrashReport":

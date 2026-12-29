@@ -227,11 +227,10 @@ them after a key change that shows up there.
 - **No build attestation.** The file is made by Google, so an attestation
   would claim a build that did not happen here. The checksum and the
   certificate are in the release text instead.
-- **No Google Play services needed.** Neither `pubspec.yaml`, the plugins'
-  Gradle files nor the manifest names Play services, Firebase or Play Core,
-  and the `classes.dex` of a CI release APK contains no such class. The app
-  needs Android's own mDNS service and the system web view. It has not been
-  run on GrapheneOS yet.
+- **No Google Play services needed.** The app needs Android's own mDNS service
+  and the system web view. `in_app_review` brings one Google library (Play's
+  review dialog); it is only asked when the app was installed from Google
+  Play, so this APK never uses it. It has not been run on GrapheneOS yet.
 - **Play's automatic protection must stay off** (Play Console > App integrity).
   Its installer check
   [sends people to Google Play](https://support.google.com/googleplay/android-developer/answer/10183279)
@@ -257,12 +256,27 @@ them after a key change that shows up there.
 
 ### F-Droid
 
-Possible in principle: the licence is Apache-2.0 and there are no proprietary
-libraries, which is what the
-[inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for. It
+Not possible as it is: the
+[inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) allows no
+proprietary libraries, and `in_app_review` brings Google's review library. A
+flavour without that package would qualify (the licence is Apache-2.0). It also
 means a build recipe that compiles this Flutter version and app from source, a
 review by F-Droid and usually F-Droid's own signing key, so it is only worth it
 if several people ask.
+
+## The one question for a review
+
+`lib/src/platform/app_review.dart` shows the store's own review dialog once,
+on the fifth day somebody has a speaker's page open. About also has "Rate ST
+Reborn", which leads to the store. Neither appears before the app is public:
+
+- **iPhone:** nothing to do. A TestFlight copy recognises itself and keeps the
+  one question for the App Store version.
+- **Google Play:** set `publicInPlay` to `true` in that file in the build that
+  goes to production. A tester's review would not be public.
+
+Both stores forbid a question of our own in front of the dialog, and iOS may
+decide not to show it. There is no answer either way.
 
 ## iOS: App Store Connect
 

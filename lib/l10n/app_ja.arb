@@ -46,6 +46,7 @@
   "aboutSiri": "Siriでスピーカーを操作できます。例：「ST Rebornで音楽の音量を上げて」。Siriでできることは、ショートカットアプリのST Rebornの項目にすべて表示されます。",
   "aboutPrivacy": "このアプリはローカルネットワーク上のスピーカーを操作します。放送局の検索は放送局一覧 radio-browser.info に送られ、一部の画像はインターネットから読み込まれます。分析、トラッキング、広告は一切ありません。",
   "aboutCopyright": "STR (SoundTouch Reborn)、Copyright 2026 Jens Roggenfelder (JRpersonal)。Apache License 2.0のもとでライセンスされています。",
+  "aboutRate": "ST Reborn を評価",
   "aboutFeedback": "問題を報告",
   "aboutFeedbackMail": "メールでフィードバックを送る",
   "mailAddressCopied": "メールアプリが開きませんでした。アドレス {address} をコピーしました。",

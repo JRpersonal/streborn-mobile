@@ -46,6 +46,7 @@
   "aboutSiri": "Siri gali valdyti jūsų kolonėles, pavyzdžiui, angliškai „Make the music louder with ST Reborn“. Viską, ką gali Siri, rodo programa „Shortcuts“ prie ST Reborn.",
   "aboutPrivacy": "Programa valdo kolonėles jūsų vietiniame tinkle. Stočių paieška kreipiasi į katalogą radio-browser.info, o kai kurie paveikslėliai atkeliauja iš interneto. Jokios analitikos, jokio sekimo, jokių reklamų.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licencijuota pagal Apache License 2.0.",
+  "aboutRate": "Įvertinti „ST Reborn“",
   "aboutFeedback": "Pranešti apie problemą",
   "aboutFeedbackMail": "Siųsti atsiliepimą el. paštu",
   "mailAddressCopied": "Neatsidarė jokia el. pašto programa. Adresas {address} nukopijuotas.",

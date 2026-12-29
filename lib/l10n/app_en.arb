@@ -85,6 +85,7 @@
   "aboutSiri": "Siri can control your speakers, for example with “Make the music louder with ST Reborn”. The Shortcuts app lists everything Siri can do under ST Reborn.",
   "aboutPrivacy": "The app controls speakers on your local network. Station searches go to the directory radio-browser.info, and some pictures come from the internet. No analytics, no tracking, no ads.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
+  "aboutRate": "Rate ST Reborn",
   "aboutFeedback": "Report a problem",
   "aboutFeedbackMail": "Send feedback by mail",
   "mailAddressCopied": "No mail app opened. The address {address} was copied.",

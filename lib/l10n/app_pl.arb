@@ -46,6 +46,7 @@
   "aboutSiri": "Siri może sterować Twoimi głośnikami, na przykład po słowach „Podgłośnij muzykę w ST Reborn”. Wszystkie polecenia znajdziesz w aplikacji Skróty pod ST Reborn.",
   "aboutPrivacy": "Aplikacja steruje głośnikami w Twojej sieci lokalnej. Wyszukiwanie stacji korzysta z katalogu radio-browser.info, a niektóre obrazy pochodzą z internetu. Bez analityki, bez śledzenia, bez reklam.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Na licencji Apache License 2.0.",
+  "aboutRate": "Oceń ST Reborn",
   "aboutFeedback": "Zgłoś problem",
   "aboutFeedbackMail": "Wyślij opinię e-mailem",
   "mailAddressCopied": "Nie otworzyła się żadna aplikacja pocztowa. Adres {address} został skopiowany.",

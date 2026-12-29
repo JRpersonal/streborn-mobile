@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../app_version.dart';
 import '../discovery/agent_version.dart';
 import '../discovery/speaker.dart';
+import '../platform/app_review.dart';
 import '../platform/device_platform.dart';
 import 'navigation_policy.dart';
 import 'page_bridge.dart';
@@ -66,6 +67,7 @@ class SpeakerScreen extends StatefulWidget {
     this.platform,
     this.answers,
     this.layouts,
+    this.review,
   });
 
   final Speaker speaker;
@@ -88,6 +90,9 @@ class SpeakerScreen extends StatefulWidget {
 
   /// Carries the page's layout from speaker to speaker.
   final PageLayoutStore? layouts;
+
+  /// Asks for a store review once, after the app has proven useful.
+  final ReviewAsker? review;
 
   @override
   State<SpeakerScreen> createState() => _SpeakerScreenState();
@@ -237,6 +242,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
 
   @override
   void dispose() {
+    widget.review?.pageGone();
     unawaited(widget.platform?.captureVolumeKeys(false));
     unawaited(_volumeSub?.cancel());
     _volumeTimer?.cancel();
@@ -267,6 +273,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     _onUrl(url);
     final uri = Uri.tryParse(url);
     if (_blanked || uri == null || !uri.scheme.startsWith('http')) return;
+    if (!_failed) widget.review?.pageShown();
     await _quietly(() => _web.runJavaScript(pageScript()));
     if (_tv && _pageFocus.hasFocus) {
       await _quietly(() => _web.runJavaScript(remoteEnterScript));
@@ -554,6 +561,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   Future<void> _pause() async {
     if (_blanked) return;
     _blanked = true;
+    widget.review?.pageGone();
     _stopRetrying();
     unawaited(widget.platform?.captureVolumeKeys(false));
     try {

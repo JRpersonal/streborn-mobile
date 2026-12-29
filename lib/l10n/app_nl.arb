@@ -46,6 +46,7 @@
   "aboutSiri": "Siri kan je speakers bedienen, bijvoorbeeld met ‘Zet de muziek harder met ST Reborn’. De Opdrachten-app toont onder ST Reborn alles wat Siri kan.",
   "aboutPrivacy": "De app bedient speakers in je lokale netwerk. Zoeken naar zenders gaat via de lijst radio-browser.info en sommige afbeeldingen komen van internet. Geen analyse, geen tracking, geen advertenties.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Gelicentieerd onder de Apache License 2.0.",
+  "aboutRate": "ST Reborn beoordelen",
   "aboutFeedback": "Een probleem melden",
   "aboutFeedbackMail": "Feedback per mail sturen",
   "mailAddressCopied": "Er ging geen mailapp open. Het adres {address} is gekopieerd.",
