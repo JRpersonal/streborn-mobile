@@ -132,6 +132,11 @@ class DiscoveryController extends ChangeNotifier {
   final Map<String, StockSpeaker> _stock = {};
   final Set<String> _stockChecked = {};
 
+  /// Speakers another STR speaker named in this run. They run STR, also when
+  /// their own agent did not answer the phone, so they never count as stock.
+  final Set<String> _peerHosts = {};
+  final Set<String> _peerIds = {};
+
   /// True while a run is active (between [start] and [stop]).
   bool get active => _active;
 
@@ -161,8 +166,8 @@ class DiscoveryController extends ChangeNotifier {
   /// SoundTouch speakers seen in this run that did not answer as STR. A
   /// speaker on the STR list, by address or by device id, is never in here.
   List<StockSpeaker> get stockSpeakers {
-    final strHosts = <String>{};
-    final strIds = <String>{};
+    final strHosts = {..._peerHosts};
+    final strIds = {..._peerIds};
     for (final s in registry.speakers) {
       strHosts.add(s.host);
       strIds.addAll(s.ids);
@@ -198,10 +203,13 @@ class DiscoveryController extends ChangeNotifier {
     _lanDenied = false;
     _roundDone = false;
     _probes.clear();
+    _again.clear();
     _expanded.clear();
     _pairAsked.clear();
     _stock.clear();
     _stockChecked.clear();
+    _peerHosts.clear();
+    _peerIds.clear();
     registry.markAllUnverified();
     _notify();
     unawaited(_quietly(platform.startLocalNetworkCheck));
@@ -394,10 +402,19 @@ class DiscoveryController extends ChangeNotifier {
     if (!_expanded.add(from.host)) return;
     final peers = await prober.peers(from.host, from.port);
     if (gen != _gen) return;
+    for (final p in peers) {
+      _peerHosts.add(p.host);
+      final id = normalizeDeviceId(p.deviceId);
+      if (id.isNotEmpty) _peerIds.add(id);
+    }
+    _notify();
     await Future.wait([
       for (final p in peers)
         () async {
-          final hit = await _probeOnce(p.host, p.port, Prober.verifyTimeout);
+          var hit = await _probeOnce(p.host, p.port, Prober.verifyTimeout);
+          if (hit == null && p.reachable && gen == _gen) {
+            hit = await _probeAgain(p.host, p.port);
+          }
           if (hit == null || gen != _gen) return;
           _accept(gen, hit, DiscoverySource.peer, fallbackName: p.name);
         }(),
@@ -466,6 +483,14 @@ class DiscoveryController extends ChangeNotifier {
     }
     info ??= await prober.stockInfo(host, timeout: Prober.verifyTimeout);
     if (gen != _gen || (info == null && fallbackName.isEmpty)) return;
+    // The firmware answers, so the speaker is there. A busy speaker's agent
+    // can take longer than the first question allowed (streborn #2890).
+    final late = await _probeAgain(host, null);
+    if (gen != _gen) return;
+    if (late != null) {
+      _accept(gen, late, source, fallbackName: fallbackName);
+      return;
+    }
     final s = StockSpeaker(
       host: host,
       name: info?.name ?? '',
@@ -506,6 +531,16 @@ class DiscoveryController extends ChangeNotifier {
   Future<AgentHit?> _probeOnce(String host, int? port, Duration timeout) =>
       _probes.putIfAbsent(
           host, () => prober.probe(host, preferredPort: port, timeout: timeout));
+
+  /// Asks a host once more, patiently, after [_probeOnce] came back empty.
+  /// Shared like the first question, so two mechanisms do not both ask.
+  final Map<String, Future<AgentHit?>> _again = {};
+
+  Future<AgentHit?> _probeAgain(String host, int? port) =>
+      _again.putIfAbsent(
+          host,
+          () => prober.probe(host,
+              preferredPort: port, timeout: Prober.patientTimeout));
 
   void _accept(int gen, AgentHit hit, DiscoverySource source,
       {TxtRecord txt = TxtRecord.empty, String fallbackName = ''}) {

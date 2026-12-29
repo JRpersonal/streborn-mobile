@@ -171,6 +171,42 @@ void main() {
     await r.controller.stop();
   });
 
+  test('a busy STR speaker that answers late is listed, not called stock',
+      () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.12:8888', agentVersion(name: 'Bath', deviceId: idC));
+    r.lan.slow['192.0.2.12:8888'] = const Duration(milliseconds: 2500);
+    r.lan.stock('192.0.2.12', name: 'Bath', deviceId: idC);
+    await r.controller.start();
+    r.mdns.emit(sighting('192.0.2.12', type: stockServiceType));
+    await r.settle(max: const Duration(seconds: 20));
+
+    expect(r.speakers.map((s) => s.name), ['Bath']);
+    expect(r.controller.stockSpeakers, isEmpty);
+    await r.controller.stop();
+  });
+
+  test('a silent speaker another STR speaker knows is not called stock',
+      () async {
+    final r = Rig();
+    r.lan.agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA),
+        peerList: [
+          {'name': 'Bath', 'url': 'http://192.0.2.12:8888/', 'ip': '192.0.2.12', 'deviceID': idC, 'reachable': true},
+        ]);
+    // Its firmware answers, its agent does not.
+    r.lan.stock('192.0.2.12', name: 'Bath', deviceId: idC);
+    r.lan.stock('192.0.2.13', name: 'Attic', deviceId: idB);
+    await r.controller.start();
+    r.mdns.emit(sighting('192.0.2.10'));
+    r.mdns.emit(sighting('192.0.2.12', type: stockServiceType));
+    r.mdns.emit(sighting('192.0.2.13', type: stockServiceType));
+    await r.settle(max: const Duration(seconds: 20));
+
+    expect(r.speakers.map((s) => s.name), ['Kitchen']);
+    expect(r.controller.stockSpeakers.map((s) => s.displayName), ['Attic']);
+    await r.controller.stop();
+  });
+
   test('a stock speaker found by id is dropped once the agent shows up',
       () async {
     final r = Rig();

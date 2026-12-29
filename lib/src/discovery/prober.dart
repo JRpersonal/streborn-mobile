@@ -80,6 +80,11 @@ class Prober {
   /// power save can take over a second to move its first packet.
   static const verifyTimeout = Duration(milliseconds: 1500);
 
+  /// The second question to a speaker that is known to be there but whose
+  /// agent said nothing within [verifyTimeout], before the app calls it a
+  /// speaker without STR.
+  static const patientTimeout = Duration(seconds: 6);
+
   /// Asks [host] on [port] whether it is an STR agent.
   Future<AgentHit?> probePort(String host, int port,
       {Duration timeout = scanTimeout}) async {
