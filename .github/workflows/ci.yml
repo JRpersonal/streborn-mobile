@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # Keep in step with the version in README.md ("Building").
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.4
 
 jobs:
   android:

@@ -40,7 +40,7 @@ concurrency:
 
 env:
   # Keep in step with ci.yml and README.md ("Building").
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.4
   # The pinned fastlane (fastlane/Fastfile). Installed with gem, without a
   # Gemfile.lock, so the version is fixed here.
   FASTLANE_VERSION: 2.242.0
