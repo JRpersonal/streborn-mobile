@@ -17,3 +17,6 @@ report from MetricKit, for crashes the app could not see itself.
 **Android.** A crash in Kotlin or Java carries its names already. For one in
 `libapp.so` (Dart) or `libflutter.so` (the engine) the symbols are in the
 release run's `.aab`, under `BUNDLE-METADATA/com.android.tools.build.debugsymbols`.
+Android 11 keeps no stack for a native crash. The report then has `status`, the
+signal's number (11 SIGSEGV, 6 SIGABRT, 5 SIGTRAP), and `importance`, how visible
+the app was (100 is the foreground). A status of 0 means Android did not note it.

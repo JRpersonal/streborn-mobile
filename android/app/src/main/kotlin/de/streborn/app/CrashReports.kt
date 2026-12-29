@@ -14,6 +14,8 @@ import java.io.InputStream
  * about it. A crash in Kotlin or Java is written down as it happens. For one
  * in native code (Flutter's engine) and for "app is not responding" Android
  * keeps the record itself, from Android 11 on; it is read at the next start.
+ * The record of a native crash has a stack only from Android 12 on. Without one
+ * the report names the signal and how visible the app was.
  * Nothing leaves the device.
  */
 class CrashReports(private val context: Context) {
@@ -71,9 +73,17 @@ class CrashReports(private val context: Context) {
         file.writeText(
             header(app) + "time: ${exit.timestamp / 1000}\n" +
                 (if (hung) "not responding: " else "native crash: ") + (exit.description ?: "") + "\n" +
-                (trace ?: "stack: none\n").take(MAX_TEXT)
+                (trace ?: (if (hung) "" else withoutTrace(exit)) + "stack: none\n").take(MAX_TEXT)
         )
     }
+
+    /**
+     * What the record says about a native crash that has no trace: the signal's
+     * number (11 is SIGSEGV) and the app's importance (100 is the foreground).
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun withoutTrace(exit: ApplicationExitInfo) =
+        "status: ${exit.status}\nimportance: ${exit.importance}\n"
 
     /** The main thread's part of an ANR trace, which lists every thread. */
     private fun mainThread(input: InputStream): String {
