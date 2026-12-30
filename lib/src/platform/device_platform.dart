@@ -52,7 +52,8 @@ enum NetworkKind {
 
 /// One network the system reports, with its interface when it says so.
 class NetworkLink {
-  const NetworkLink(this.kind, [this.interfaceName = '', this.isDefault]);
+  const NetworkLink(this.kind,
+      [this.interfaceName = '', this.isDefault, this.signIn = false]);
   final NetworkKind kind;
   final String interfaceName;
 
@@ -60,10 +61,15 @@ class NetworkLink {
   /// over mobile data until a new Wi-Fi is checked. Null: not said (Apple
   /// reaches a device in the Wi-Fi either way).
   final bool? isDefault;
+
+  /// Android found a sign-in page on it (a train, a hotel). A home router can
+  /// look like that too while its internet is down. Apple does not tell; iOS
+  /// opens the sign-in page itself.
+  final bool signIn;
 }
 
-/// The native side sends a list of `{kind, interface, default}`. Null when it does not
-/// know, which is not the same as an empty list (no network at all).
+/// The native side sends a list of `{kind, interface, default, signIn}`. Null
+/// when it does not know, which is not the same as an empty list (no network at all).
 List<NetworkLink>? parseNetworkLinks(Object? raw) {
   if (raw is! List) return null;
   return [
@@ -72,7 +78,8 @@ List<NetworkLink>? parseNetworkLinks(Object? raw) {
         NetworkLink(
             NetworkKind.values.asNameMap()[m['kind']] ?? NetworkKind.other,
             m['interface'] is String ? m['interface'] as String : '',
-            m['default'] is bool ? m['default'] as bool : null),
+            m['default'] is bool ? m['default'] as bool : null,
+            m['signIn'] == true),
   ];
 }
 

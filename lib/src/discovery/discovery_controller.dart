@@ -99,6 +99,7 @@ class DiscoveryController extends ChangeNotifier {
   late final HomeNetwork network;
   HomeNetworkState _networkState = HomeNetworkState.unknown;
   bool _networkRouted = false;
+  bool _networkSignIn = false;
 
   /// How long mDNS gets before the subnet sweep starts when nothing answered.
   final Duration mdnsFallbackDelay;
@@ -122,6 +123,9 @@ class DiscoveryController extends ChangeNotifier {
   bool _noLan = false;
   bool _vpn = false;
   bool _lanDenied = false;
+
+  /// This run has started asking the speakers it knows.
+  bool _knownAsked = false;
   late final StreamSubscription<LocalNetworkAccess> _accessSub;
   int _inflight = 0;
   Timer? _fallbackTimer;
@@ -183,6 +187,17 @@ class DiscoveryController extends ChangeNotifier {
   /// mobile data, where it is the only way home.
   bool get vpnActive => _vpn && !_noLan;
 
+  /// Show that this Wi-Fi waits for a sign-in. Only a hint, the search goes on:
+  /// a home router whose internet is down can look the same, so the speakers
+  /// known by name are heard first, and any SoundTouch speaker that answers
+  /// takes the hint away.
+  bool get signInNeeded =>
+      network.signIn &&
+      _knownAsked &&
+      !awaitingSpeakers &&
+      !registry.anyVerified &&
+      stockSpeakers.isEmpty;
+
   /// The OS refused local network access (iOS / macOS local network
   /// privacy). Nothing on the LAN can be reached until the user allows it.
   bool get localNetworkDenied => _lanDenied;
@@ -235,6 +250,7 @@ class DiscoveryController extends ChangeNotifier {
     _active = true;
     _noLan = false;
     _lanDenied = false;
+    _knownAsked = false;
     _roundDone = false;
     _probes.clear();
     _again.clear();
@@ -260,6 +276,8 @@ class DiscoveryController extends ChangeNotifier {
     for (final s in registry.speakers) {
       _track(_awaited(gen, _verifyKnown(gen, s)));
     }
+    _knownAsked = true;
+    _notify();
 
     // 1. mDNS (the STR types and the firmware's own), bounded to
     //    [mdnsWindow].
@@ -558,14 +576,16 @@ class DiscoveryController extends ChangeNotifier {
     if (wasDenied && !_lanDenied && _active) unawaited(refresh());
   }
 
-  /// Wi-Fi came or went, or the traffic has moved to it: what the run has seen
+  /// Wi-Fi came or went, the traffic has moved to it, or its sign-in is done: what the run has seen
   /// so far is no longer true. The first answer after the start only says how
   /// things are.
   void _onNetwork() {
     final before = _networkState;
     _networkState = network.state;
-    final moved = network.routed && !_networkRouted;
+    final moved = network.routed && !_networkRouted ||
+        _networkSignIn && !network.signIn;
     _networkRouted = network.routed;
+    _networkSignIn = network.signIn;
     if ((before != _networkState || moved) &&
         before != HomeNetworkState.unknown &&
         _networkState != HomeNetworkState.unknown &&

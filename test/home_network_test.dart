@@ -87,10 +87,12 @@ void main() {
     final links = parseNetworkLinks([
       {'kind': 'mobile', 'interface': 'rmnet_data0', 'default': true},
       {'kind': 'new thing'},
+      {'kind': 'wifi', 'signIn': true},
     ])!;
-    expect(links.map((l) => l.kind), [NetworkKind.mobile, NetworkKind.other]);
+    expect(links.map((l) => l.kind), [NetworkKind.mobile, NetworkKind.other, NetworkKind.wifi]);
     expect(links.first.interfaceName, 'rmnet_data0');
-    expect(links.map((l) => l.isDefault), [true, null]);
+    expect(links.map((l) => l.isDefault), [true, null, null]);
+    expect(links.map((l) => l.signIn), [false, false, true]);
     expect(parseNetworkLinks(null), isNull);
     expect(parseNetworkLinks(const []), isEmpty);
   });

@@ -256,7 +256,10 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
       await _open(v);
     } else {
       messenger.showSnackBar(
-          SnackBar(content: Text(l.speakerNotAnswering(s.displayName))));
+          SnackBar(
+              content: Text(_c.signInNeeded
+                  ? l.signInTitle
+                  : l.speakerNotAnswering(s.displayName))));
     }
   }
 
@@ -361,6 +364,12 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
                           padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                           child: WifiHint.card(platform: _c.platform),
                         )
+                      else if (_c.signInNeeded)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                          child: WifiHint.card(
+                              platform: _c.platform, signIn: true),
+                        )
                       else if (_c.localNetworkDenied)
                         _LocalNetworkDenied(controller: _c),
                       if (_c.scanning && !offline) _StatusLine(text: l.scanning),
@@ -457,10 +466,13 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (controller.network.missing) {
+    final offline = controller.network.missing;
+    if (offline || controller.signInNeeded) {
       return ListView(
         padding: readable(context, const EdgeInsets.fromLTRB(24, 64, 24, 96)),
-        children: [WifiHint.page(platform: controller.platform)],
+        children: [
+          WifiHint.page(platform: controller.platform, signIn: !offline),
+        ],
       );
     }
     final l = AppLocalizations.of(context);
@@ -706,6 +718,9 @@ class _FirstRunGuide extends StatelessWidget {
         // still explains the app, and this says why nothing could be found.
         if (controller.network.missing) ...[
           WifiHint.card(platform: controller.platform),
+          const SizedBox(height: 16),
+        ] else if (controller.signInNeeded) ...[
+          WifiHint.card(platform: controller.platform, signIn: true),
           const SizedBox(height: 16),
         ] else if (controller.noLanAddress) ...[
           _HintCard(icon: Icons.lan_outlined, text: l.noLanAddress(device)),

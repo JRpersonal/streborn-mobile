@@ -32,6 +32,14 @@ HomeNetworkState homeNetworkState(
   return HomeNetworkState.missing;
 }
 
+/// Whether the only way to a speaker is a Wi-Fi with a sign-in page. A cable, a
+/// VPN or a second Wi-Fi may lead home, so then the answer is no.
+bool onlySignInWifi(List<NetworkLink>? links) {
+  final home = [...?links?.where((l) => l.kind != NetworkKind.mobile)];
+  return home.isNotEmpty &&
+      home.every((l) => l.kind == NetworkKind.wifi && l.signIn);
+}
+
 /// Follows [homeNetworkState]. The system calls when a network comes or goes;
 /// nothing here asks on a timer.
 class HomeNetwork extends ChangeNotifier {
@@ -54,6 +62,7 @@ class HomeNetwork extends ChangeNotifier {
   HomeNetworkState _state = HomeNetworkState.unknown;
   bool _answered = false;
   bool _routed = false;
+  bool _signIn = false;
   bool _disposed = false;
   int _turn = 0;
 
@@ -63,6 +72,10 @@ class HomeNetwork extends ChangeNotifier {
   /// On Android this follows [state] with a delay of up to some seconds, and
   /// what was asked before went out over mobile data.
   bool get routed => _routed;
+
+  /// [onlySignInWifi]. It is still [HomeNetworkState.connected]: a home router
+  /// without internet can look the same, and its speakers answer.
+  bool get signIn => _signIn;
 
   /// Show the Wi-Fi hint: no network a speaker can be on, and no speaker has
   /// proven otherwise.
@@ -103,10 +116,12 @@ class HomeNetwork extends ChangeNotifier {
         apple: _platform.kind.isApple, requirePrivate: requirePrivate);
     final routed = next == HomeNetworkState.connected &&
         links!.any((l) => l.kind != NetworkKind.mobile && l.isDefault != false);
-    if (next == _state && routed == _routed) return;
+    final signIn = onlySignInWifi(links);
+    if (next == _state && routed == _routed && signIn == _signIn) return;
     if (next != _state) _answered = false;
     _state = next;
     _routed = routed;
+    _signIn = signIn;
     notifyListeners();
   }
 

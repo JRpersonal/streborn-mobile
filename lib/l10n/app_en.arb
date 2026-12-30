@@ -12,19 +12,24 @@
   "@emptyHint": {
     "placeholders": { "device": { "type": "String" } }
   },
-  "guestNetworkHint": "A guest network does not work: it is usually kept apart from your home network.",
+  "guestNetworkHint": "A guest network won't work: it is usually separate from your home network.",
   "noLanAddress": "{device, select, tv{This TV is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this TV is connected to.} mac{This Mac is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this Mac is connected to.} ipad{This iPad is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this iPad is connected to.} tablet{This tablet is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this tablet is connected to.} other{This phone is not on a home network right now, so there is nothing to search. ST Reborn finds the speakers on the network this phone is connected to.}}",
   "@noLanAddress": {
     "placeholders": { "device": { "type": "String" } }
   },
-  "noWifiTitle": "{device, select, tv{This TV is not on a network} mac{This Mac is not on a network} iphone{This iPhone is not on Wi-Fi} ipad{This iPad is not on Wi-Fi} tablet{This tablet is not on Wi-Fi} other{This phone is not on Wi-Fi}}",
+  "noWifiTitle": "{device, select, tv{This TV is not connected to a network} mac{This Mac is not connected to a network} iphone{This iPhone is not on Wi-Fi} ipad{This iPad is not on Wi-Fi} tablet{This tablet is not on Wi-Fi} other{This phone is not on Wi-Fi}}",
   "@noWifiTitle": {
     "placeholders": { "device": { "type": "String" } }
   },
-  "noWifiHint": "{device, select, tv{Connect it to your home network. Then it carries on here by itself.} mac{Connect it to your home network. Then it carries on here by itself.} iphone{Turn on Wi-Fi (Settings > Wi-Fi), or connect to your home by VPN. Then it carries on here by itself.} ipad{Turn on Wi-Fi (Settings > Wi-Fi), or connect to your home by VPN. Then it carries on here by itself.} other{Turn on Wi-Fi, or connect to your home by VPN. Then it carries on here by itself.}}",
+  "noWifiHint": "{device, select, tv{Connect it to your home network. The app continues on its own once you're connected.} mac{Connect it to your home network. The app continues on its own once you're connected.} iphone{Turn on Wi-Fi (Settings > Wi-Fi), or connect to your home by VPN. The app continues on its own once you're connected.} ipad{Turn on Wi-Fi (Settings > Wi-Fi), or connect to your home by VPN. The app continues on its own once you're connected.} other{Turn on Wi-Fi, or connect to your home by VPN. The app continues on its own once you're connected.}}",
   "@noWifiHint": {
     "placeholders": { "device": { "type": "String" } }
   },
+  "signInTitle": "This Wi-Fi is waiting for you to sign in",
+  "@signInTitle": {
+    "description": "Android says the Wi-Fi has a sign-in page (a train, a hotel) and no speaker has answered. The search goes on."
+  },
+  "signInHint": "This is probably a public network, like on a train or in a hotel. To reach your speakers, switch to your home Wi-Fi, or sign in here and connect to your home by VPN.",
   "wifiSettings": "Wi-Fi settings",
   "stereoPair": "Stereo pair: {left} + {right}",
   "@stereoPair": {

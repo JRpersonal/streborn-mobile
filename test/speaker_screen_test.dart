@@ -581,6 +581,27 @@ void main() {
         expect(find.byType(WebViewWidget), findsOneWidget);
       });
 
+      testWidgets('a page that did not load mentions a sign-in page', (
+        tester,
+      ) async {
+        final (device, _) = await onWifi(tester, (_) async => false);
+        final signIn = find.text('This Wi-Fi is waiting for you to sign in');
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        device.changeNetworks(
+            const [NetworkLink(NetworkKind.wifi, 'wlan0', true, true)]);
+        await settle(tester);
+        expect(signIn, findsNothing);
+        platform.delegate!.failed!(const WebResourceError(
+            errorCode: -2, description: 'offline', isForMainFrame: true));
+        await settle(tester);
+        expect(signIn, findsOneWidget);
+        final before = loads();
+        await tester.ensureVisible(find.text('Try again'));
+        await tester.tap(find.text('Try again'));
+        await settle(tester);
+        expect(loads(), before + 1);
+      });
+
       testWidgets('on a TV the remote reaches the button', (tester) async {
         final (device, _) =
             await onWifi(tester, (_) async => false, kind: DeviceKind.tv);
@@ -588,7 +609,7 @@ void main() {
         await settle(tester);
         device.changeNetworks(const []);
         await settle(tester);
-        expect(find.text('This TV is not on a network'), findsOneWidget);
+        expect(find.text('This TV is not connected to a network'), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.select);
         await settle(tester);
         expect(device.wifiSettingsOpened, 1);
