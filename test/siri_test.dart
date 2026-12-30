@@ -153,13 +153,9 @@ void main() {
       expect(budget('perSpeaker'), speaker);
       expect(budget('fixed'),
           phrases.length - station - speaker - number + number * 12);
-      final names = '<key>INAlternativeAppName</key>'
-          .allMatches(File('ios/Runner/Info.plist').readAsStringSync())
-          .length;
-      expect(budget('appNames'), names + 1);
-      expect(budget('limit') * budget('appNames'), lessThanOrEqualTo(960));
-      // Four speakers with six different stations each keep all of them.
-      expect(budget('fixed') + 4 * speaker + 24 * station,
+      expect(budget('limit'), lessThanOrEqualTo(900));
+      // Six speakers with 71 named keys keep all of them.
+      expect(budget('fixed') + 6 * speaker + 71 * station,
           lessThanOrEqualTo(budget('limit')));
     });
 

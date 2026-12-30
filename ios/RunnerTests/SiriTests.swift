@@ -77,17 +77,23 @@ final class SpeakerBookTests: XCTestCase {
   }
 
   func testStationNamesStayBelowTheLimit() {
-    for speakers in 0...19 {
+    for speakers in 0...40 {
       let names = PhraseBudget.stationNames(speakers: speakers)
       XCTAssertLessThanOrEqual(
         PhraseBudget.fixed + PhraseBudget.perSpeaker * speakers + PhraseBudget.perStation * names,
         PhraseBudget.limit)
     }
-    XCTAssertEqual(PhraseBudget.stationNames(speakers: 40), 0)
-    XCTAssertGreaterThanOrEqual(PhraseBudget.stationNames(speakers: 4), 4 * 6)
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B"], room: 3), [0, 1, 2])
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B", "C"], room: 3), [0, 2, 3])
     XCTAssertEqual(PhraseBudget.fitting(["A", "B"], room: 0), [])
+  }
+
+  func testALargeHomeKeepsEveryStation() {
+    // 6 speakers with 71 named keys, 47 different names.
+    let names = (0..<71).map { "Station \($0 % 47)" }
+    XCTAssertEqual(Set(names).count, 47)
+    let room = PhraseBudget.stationNames(speakers: 6)
+    XCTAssertEqual(PhraseBudget.fitting(names, room: room), Array(0..<71))
   }
 
   func testKeysFromTheSpeaker() {

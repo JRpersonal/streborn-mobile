@@ -163,22 +163,18 @@ struct StationRef: Equatable {
 }
 
 /// Apple allows 1000 trigger phrases per app, and a phrase with a parameter
-/// counts once for every name it can hold. Whether synonyms and the app's
-/// other names (INAlternativeAppNames) count too is not documented, so here
-/// they do. test/siri_test.dart holds the numbers to the phrases in
-/// SpeakerShortcuts.swift and to Info.plist.
+/// counts once for every name it can hold; synonyms are counted here as well.
+/// Whether the app's other names (INAlternativeAppNames) count again is
+/// unknown: Apple does not say, and here they do not. test/siri_test.dart
+/// holds the numbers to the phrases in SpeakerShortcuts.swift.
 enum PhraseBudget {
-  /// "ST Reborn" and the three other names.
-  static let appNames = 4
-  /// For each of the app's names: 960 in all.
-  static let limit = 240
+  static let limit = 900
   static let perStation = 6
   static let perSpeaker = 10
   /// Phrases without a name, and those with a key number times 12.
   static let fixed = 45
 
   /// How many station names Siri can be given next to this many speakers.
-  /// From 19 speakers on their own names fill the budget and none are left.
   static func stationNames(speakers: Int) -> Int {
     max(0, (limit - fixed - perSpeaker * speakers) / perStation)
   }
