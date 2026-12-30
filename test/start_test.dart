@@ -13,6 +13,14 @@ import 'discovery_controller_test.dart' show sighting;
 import 'speaker_screen_test.dart' show FakeWebViewPlatform;
 import 'support/fakes.dart';
 
+class _SlowToStop extends FakeMdnsBrowser {
+  @override
+  Future<void> stop() async {
+    await super.stop();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+  }
+}
+
 /// What the app shows first: the list, or the page of the only speaker.
 void main() {
   final day = DateTime.utc(2026, 11, 20);
@@ -37,8 +45,9 @@ void main() {
   Future<FakeMdnsBrowser> pumpApp(WidgetTester tester, FakeLan lan,
       {List<Speaker> known = const [],
       Speaker? last,
-      DevicePlatform? platform}) async {
-    final mdns = FakeMdnsBrowser();
+      DevicePlatform? platform,
+      FakeMdnsBrowser? mdns}) async {
+    mdns ??= FakeMdnsBrowser();
     store = MemorySpeakerStore()
       ..speakers = known
       ..lastChosen = last;
@@ -144,6 +153,64 @@ void main() {
     await wait(tester, 9000);
     expect(page, findsNothing);
     expect(find.text('Hall'), findsOneWidget);
+  });
+
+  testWidgets('a named second speaker that answers slowly keeps the list',
+      (tester) async {
+    final lan = FakeLan()
+      ..agent('192.0.2.10:8888', kitchenAnswer, peerList: [
+        {'name': 'Hall', 'url': 'http://192.0.2.11:8888/', 'ip': '192.0.2.11'},
+      ])
+      ..agent('192.0.2.11:8888', hallAnswer)
+      ..slow['192.0.2.11:8888'] = const Duration(milliseconds: 1400);
+    await pumpApp(tester, lan, known: [kitchen()], last: kitchen());
+    await wait(tester, 10000);
+    expect(page, findsNothing);
+    expect(find.text('Hall'), findsOneWidget);
+  });
+
+  testWidgets('long unseen, but still there and slow: the list',
+      (tester) async {
+    final lan = both()
+      ..slow['192.0.2.11:8888'] = const Duration(milliseconds: 1400);
+    await pumpApp(tester, lan,
+        known: [
+          kitchen(),
+          hall(seen: day.subtract(const Duration(days: 40))),
+        ],
+        last: kitchen());
+    await wait(tester, 10000);
+    expect(page, findsNothing);
+  });
+
+  testWidgets('a named speaker that never answers holds up only for a moment',
+      (tester) async {
+    final lan = FakeLan()
+      ..agent('192.0.2.10:8888', kitchenAnswer, peerList: [
+        {'name': 'Hall', 'url': 'http://192.0.2.11:8888/', 'ip': '192.0.2.11'},
+      ])
+      ..agent('192.0.2.11:8888', hallAnswer)
+      ..slow['192.0.2.11:8888'] = const Duration(seconds: 20);
+    await pumpApp(tester, lan, known: [kitchen()], last: kitchen());
+    await wait(tester, 1500);
+    expect(page, findsNothing);
+    await wait(tester, 1000);
+    expect(opened(tester), 'Kitchen');
+    await tester.pump(const Duration(seconds: 20));
+  });
+
+  testWidgets('two quick taps open one page', (tester) async {
+    await pumpApp(tester, both(),
+        known: [kitchen(), hall()],
+        last: kitchen(),
+        mdns: _SlowToStop());
+    await wait(tester, 1000);
+    await tester.tap(find.text('Hall'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Kitchen'));
+    await wait(tester, 1500);
+    expect(find.byType(SpeakerScreen, skipOffstage: false), findsOneWidget);
+    expect(opened(tester), 'Hall');
   });
 
   testWidgets('a speaker without STR is no second one', (tester) async {

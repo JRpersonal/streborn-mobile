@@ -49,6 +49,10 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   /// knows about would otherwise never get onto the list.
   static const _secondSpeakerGrace = Duration(milliseconds: 500);
 
+  /// The same while a speaker known by name is still being asked: long enough
+  /// for one that takes all of [Prober.verifyTimeout].
+  static const _pendingSpeakerGrace = Duration(milliseconds: 2000);
+
   late final AppLifecycleListener _life;
   bool _onSpeaker = false;
   bool _userActed = false;
@@ -151,8 +155,14 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     if (_onlySpeaker == null) {
       _endGrace();
     } else {
-      _graceTimer ??= Timer(_secondSpeakerGrace, () {
-        _graceTimer = null;
+      const step = Duration(milliseconds: 100);
+      _graceTimer ??= Timer.periodic(step, (t) {
+        final waited = step * t.tick;
+        if (waited < _secondSpeakerGrace ||
+            (_c.awaitingSpeakers && waited < _pendingSpeakerGrace)) {
+          return;
+        }
+        _endGrace();
         final s = _onlySpeaker;
         if (s != null && !_userActed && !_onSpeaker && mounted) {
           unawaited(_open(s));
@@ -194,6 +204,9 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   }
 
   Future<void> _open(Speaker s) async {
+    // The search takes a moment to stop. A second tap meanwhile, or a tap
+    // while a speaker opens by itself, must not put a second page on top.
+    if (_onSpeaker) return;
     _userActed = true;
     _tapped = null;
     _endAutoOpen();
