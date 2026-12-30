@@ -15,7 +15,7 @@ Appen fungerer med Bose SoundTouch-høyttalere som kjører den gratis STR-progra
 
 Dette gjør appen
 • Den leter etter høyttalerne på flere måter samtidig: meldingene høyttalerne sender på nettverket, listen hver høyttaler har over de andre, og en rask sjekk av hver adresse på Wi-Fi-nettverket.
-• Den husker høyttalerne den har sett, og åpner den du brukte sist.
+• Den husker høyttalerne den har sett. Har du bare én, åpner den den med en gang.
 • Den åpner høyttalerens egen betjeningsside: spill av og pause, volum, hurtigvalgene, stasjonssøk, din egen musikk og grupper.
 • Hvis en høyttaler ikke blir funnet, kan du legge den til med adressen.
 

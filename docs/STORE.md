@@ -295,7 +295,7 @@ The full argument is in [README.md, "App Store note (guideline
 - the native speaker list: merged and de-duplicated by device id,
   remembered speakers shown at once and re-checked, "last seen" times,
   manual add by address, pull to refresh;
-- reopening the last used speaker automatically;
+- opening the speaker directly in a home that has only one;
 - the first-run guide, which detects stock speakers that do not run STR
   yet and names them;
 - lifecycle handling for the speakers' sake: discovery stops and the web view

@@ -15,7 +15,7 @@ De app werkt met Bose SoundTouch-speakers waarop de gratis STR-software draait.
 
 Wat de app doet
 • Hij zoekt je speakers op meerdere manieren tegelijk: via de aankondigingen van speakers in het netwerk, via de lijst die elke speaker van de andere bijhoudt en via een korte controle van elk adres in je wifi.
-• Hij onthoudt de speakers die hij heeft gezien en opent de laatst gebruikte.
+• Hij onthoudt de speakers die hij heeft gezien. Heb je er maar één, dan opent hij die meteen.
 • Hij opent de eigen bedieningspagina van de speaker: afspelen en pauzeren, volume, de presettoetsen, zenders zoeken, je eigen muziek en groepen.
 • Wordt een speaker niet gevonden, dan voeg je hem toe met zijn adres.
 

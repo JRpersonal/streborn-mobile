@@ -6,7 +6,7 @@ Funziona con gli altoparlanti Bose SoundTouch su cui gira il software gratuito S
 
 Cosa fa l’app
 • Cerca gli altoparlanti in più modi insieme: gli annunci che inviano in rete, l’elenco che ogni altoparlante tiene degli altri e un rapido controllo di ogni indirizzo del tuo Wi-Fi.
-• Ricorda gli altoparlanti già visti e apre l’ultimo che hai usato.
+• Ricorda gli altoparlanti già visti. Se ne hai uno solo, lo apre subito.
 • Apre la pagina di controllo dell’altoparlante: riproduzione e pausa, volume, tasti preset, ricerca delle stazioni, la tua musica e i gruppi.
 • Se un altoparlante non viene trovato, puoi aggiungerlo con il suo indirizzo.
 

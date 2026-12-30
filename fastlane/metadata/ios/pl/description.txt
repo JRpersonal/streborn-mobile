@@ -6,7 +6,7 @@ Działa z głośnikami Bose SoundTouch, na których jest bezpłatne oprogramowan
 
 Co robi aplikacja
 • Szuka głośników na kilka sposobów naraz: po komunikatach, które wysyłają w sieci, po liście pozostałych głośników, którą prowadzi każdy z nich, i przez szybkie sprawdzenie każdego adresu w Twojej sieci Wi-Fi.
-• Pamięta głośniki, które już widziała, i otwiera ostatnio używany.
+• Pamięta głośniki, które już widziała. Jeśli masz tylko jeden, od razu go otwiera.
 • Otwiera stronę sterowania samego głośnika: odtwarzanie i pauza, głośność, przyciski pamięci, wyszukiwanie stacji, własna muzyka i grupy.
 • Jeśli głośnik nie zostanie znaleziony, możesz dodać go po adresie.
 

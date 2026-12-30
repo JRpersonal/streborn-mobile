@@ -155,6 +155,23 @@ class DiscoveryController extends ChangeNotifier {
 
   bool get scanning => _scanning;
 
+  int _asking = 0;
+
+  /// True while a speaker this run knows by name has not answered yet: one
+  /// remembered, named by another speaker, or announced as STR over mDNS.
+  bool get awaitingSpeakers => _asking > 0;
+
+  Future<void> _awaited(int gen, Future<void> f) async {
+    if (gen != _gen) return f;
+    _asking++;
+    try {
+      await f;
+    } finally {
+      // A later run counts from zero.
+      if (gen == _gen) _asking--;
+    }
+  }
+
   /// The last sweep found no private IPv4 address on a Wi-Fi or Ethernet
   /// interface: the device is on no home network (mobile data only, or an
   /// IPv6-only network such as Apple's review network). Not with a VPN: that
@@ -214,6 +231,7 @@ class DiscoveryController extends ChangeNotifier {
     // once would leave a browse behind that nobody ends.
     if (asked != _gen) return;
     final gen = ++_gen;
+    _asking = 0;
     _active = true;
     _noLan = false;
     _lanDenied = false;
@@ -240,12 +258,15 @@ class DiscoveryController extends ChangeNotifier {
 
     // 4. Remembered (and anything already listed): re-verify each address.
     for (final s in registry.speakers) {
-      _track(_verifyKnown(gen, s));
+      _track(_awaited(gen, _verifyKnown(gen, s)));
     }
 
     // 1. mDNS (the STR types and the firmware's own), bounded to
     //    [mdnsWindow].
-    _mdnsSub = mdns.sightings.listen((sig) => _track(_onSighting(gen, sig)));
+    _mdnsSub = mdns.sightings.listen((sig) => _track(
+        stockServiceTypes.contains(sig.serviceType)
+            ? _onSighting(gen, sig)
+            : _awaited(gen, _onSighting(gen, sig))));
     _track(_startMdns());
     _mdnsTimer = Timer(mdnsWindow, () {
       if (gen == _gen) unawaited(_stopMdns());
@@ -269,6 +290,7 @@ class DiscoveryController extends ChangeNotifier {
   /// requests finish within their timeout and their answers are dropped.
   Future<void> stop() async {
     _gen++;
+    _asking = 0;
     final wasActive = _active;
     _active = false;
     _scanning = false;
@@ -595,7 +617,7 @@ class DiscoveryController extends ChangeNotifier {
         txt: txt,
         fallbackName: fallbackName);
     _schedulePersist();
-    _track(_expandPeers(gen, hit));
+    _track(_awaited(gen, _expandPeers(gen, hit)));
     // Only the SoundTouch 10 can pair, no other speaker needs the question.
     if (hit.info.model.contains('SoundTouch 10')) {
       _track(_askPair(gen, hit));

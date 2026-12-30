@@ -6,7 +6,7 @@ Ji veikia su „Bose SoundTouch“ kolonėlėmis, kuriose įdiegta nemokama STR 
 
 Ką daro programėlė
 • Ieško kolonėlių keliais būdais vienu metu: pagal pranešimus, kuriuos jos siunčia tinkle, pagal sąrašą, kurį kiekviena kolonėlė turi apie kitas, ir greitai patikrindama kiekvieną jūsų „Wi-Fi“ adresą.
-• Įsimena matytas kolonėles ir atidaro paskutinę naudotą.
+• Įsimena matytas kolonėles. Jei turite tik vieną, iš karto ją atidaro.
 • Atidaro pačios kolonėlės valdymo puslapį: grojimas ir pauzė, garsas, išankstinių nuostatų mygtukai, stočių paieška, jūsų muzika ir grupės.
 • Jei kolonėlė nerandama, ją galite pridėti pagal adresą.
 

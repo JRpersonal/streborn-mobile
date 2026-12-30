@@ -6,7 +6,7 @@ Die App funktioniert mit Bose-SoundTouch-Lautsprechern, auf denen die kostenlose
 
 Was die App macht
 • Sie sucht deine Lautsprecher auf mehreren Wegen gleichzeitig: über die Ankündigungen der Lautsprecher im Netzwerk, über die Liste, die jeder Lautsprecher von den anderen führt, und über eine kurze Prüfung jeder Adresse in deinem WLAN.
-• Sie merkt sich die Lautsprecher, die sie schon gesehen hat, und öffnet den zuletzt benutzten.
+• Sie merkt sich die Lautsprecher, die sie schon gesehen hat. Hast du nur einen, öffnet sie ihn sofort.
 • Sie öffnet die eigene Fernbedienungsseite des Lautsprechers: Wiedergabe und Pause, Lautstärke, die Tasten, Sendersuche, deine eigene Musik und Gruppen.
 • Findet sie einen Lautsprecher nicht, fügst du ihn über seine Adresse hinzu.
 

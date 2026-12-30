@@ -15,7 +15,7 @@ Funciona con altavoces Bose SoundTouch que tengan el software gratuito STR.
 
 Qué hace la app
 • Busca tus altavoces de varias formas a la vez: los avisos que los altavoces envían por la red, la lista que cada altavoz guarda de los demás y una comprobación rápida de cada dirección de tu wifi.
-• Recuerda los altavoces que ya ha visto y abre el último que usaste.
+• Recuerda los altavoces que ya ha visto. Si solo tienes uno, lo abre directamente.
 • Abre la página de control del propio altavoz: reproducir y pausar, volumen, teclas de presintonía, búsqueda de emisoras, tu propia música y grupos.
 • Si no encuentra un altavoz, puedes añadirlo por su dirección.
 

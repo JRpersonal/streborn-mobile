@@ -15,7 +15,7 @@ It works with Bose SoundTouch speakers that run the free STR software.
 
 What the app does
 • It looks for your speakers in several ways at once: the announcements speakers make on the network, the list each speaker keeps of the others, and a quick check of every address on your Wi-Fi.
-• It remembers the speakers it has seen and opens the one you used last.
+• It remembers the speakers it has seen. If you have only one, it opens it right away.
 • It opens the speaker's own remote page: play and pause, volume, the preset buttons, station search, your own music and groups.
 • If a speaker is not found, you can add it by its address.
 

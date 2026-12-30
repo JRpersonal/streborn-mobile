@@ -68,8 +68,15 @@ name is "ST Reborn".
   the keys in `MainActivity`; iOS has no event for them, so `VolumeKeys` in
   `AppDelegate.swift` watches the output volume and puts it back. Anywhere
   else, and in the background, the keys belong to the phone.
-- **Last speaker**: the app remembers the speaker opened last and, on the
-  next start, opens it directly if it answers within a few seconds.
+- **Start**: with more than one speaker the app always starts in the speaker
+  list. A home with a single speaker gets its page directly if it answers
+  within a few seconds. A stereo pair counts as one speaker, a speaker without
+  STR does not count, and neither does one that was last seen more than 30
+  days before the others (sold, packed away) until it answers again. So a
+  speaker seen elsewhere, in a holiday flat for example, keeps the list for
+  about 30 days, and so does the old entry of a speaker whose agent is too old
+  to report an id and that got a new address. The app still remembers the
+  speaker opened last.
 - **First-run guide**: someone who installs the app before any speaker runs
   STR gets sent to the desktop app. When a full discovery round (including
   the subnet sweep) found no STR speaker and none is remembered, the list

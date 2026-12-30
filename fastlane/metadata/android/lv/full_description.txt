@@ -6,7 +6,7 @@ Lietotne darbojas ar Bose SoundTouch skaļruņiem, kuros ir bezmaksas STR progra
 
 Ko dara lietotne
 • Tā meklē skaļruņus vairākos veidos vienlaikus: pēc paziņojumiem, ko skaļruņi sūta tīklā, pēc saraksta, ko katrs skaļrunis glabā par pārējiem, un ātri pārbaudot katru adresi jūsu Wi-Fi tīklā.
-• Tā atceras redzētos skaļruņus un atver pēdējo lietoto.
+• Tā atceras redzētos skaļruņus. Ja jums ir tikai viens, tā to uzreiz atver.
 • Tā atver paša skaļruņa vadības lapu: atskaņošana un pauze, skaļums, saglabāto staciju taustiņi, staciju meklēšana, jūsu mūzika un grupas.
 • Ja skaļrunis netiek atrasts, varat to pievienot pēc adreses.
 

@@ -15,7 +15,7 @@ Appen virker med Bose SoundTouch-højttalere, der kører den gratis STR-software
 
 Det gør appen
 • Den leder efter dine højttalere på flere måder på én gang: højttalernes meldinger på netværket, den liste, som hver højttaler har over de andre, og et hurtigt tjek af hver adresse på dit wi-fi.
-• Den husker de højttalere, den har set, og åbner den, du brugte sidst.
+• Den husker de højttalere, den har set. Har du kun én, åbner den den med det samme.
 • Den åbner højttalerens egen betjeningsside: afspil og pause, lydstyrke, tasterne, søgning efter stationer, din egen musik og grupper.
 • Hvis en højttaler ikke bliver fundet, kan du tilføje den med dens adresse.
 
