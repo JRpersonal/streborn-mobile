@@ -51,6 +51,9 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   Timer? _autoOpenTimer;
   bool _wasOffline = false;
 
+  /// Wi-Fi is back, but the traffic does not go over it yet.
+  bool _waitForRoute = false;
+
   DiscoveryController get _c => widget.controller;
 
   /// A TV has no review dialog.
@@ -105,9 +108,21 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     final offline = _c.network.missing;
     if (_wasOffline && !offline && mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
-      if (_lastChosen != null && !_userActed && !_onSpeaker) _startAutoOpen();
+      _carryOn();
+      _waitForRoute = !_c.network.routed;
+    } else if (offline) {
+      _waitForRoute = false;
+    } else if (_waitForRoute && _c.network.routed) {
+      _waitForRoute = false;
+      _carryOn();
     }
     _wasOffline = offline;
+  }
+
+  void _carryOn() {
+    if (_lastChosen != null && !_userActed && !_onSpeaker && mounted) {
+      _startAutoOpen();
+    }
   }
 
   void _checkAutoOpen() {
@@ -207,11 +222,19 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
             : null,
       ));
     final v = await _c.verifyOne(s);
-    if (v != null && mounted && !_userActed && !_onSpeaker) await _open(v);
+    // Another one may have been tapped meanwhile.
+    if (v != null &&
+        mounted &&
+        !_userActed &&
+        !_onSpeaker &&
+        _lastChosen?.sameSpeaker(s) == true) {
+      await _open(v);
+    }
   }
 
   Future<void> _refresh() {
     _userActed = true;
+    unawaited(_c.network.check());
     return _c.refresh();
   }
 

@@ -241,7 +241,9 @@ could trust.
   mobile data), the phone's own hotspot and anything unclear mean no hint, and
   so does a speaker that answers. Whether there is internet does not matter.
   Android's `NetworkCallback` (`Networks.kt`) and iOS' `NWPathMonitor` report
-  changes; `lib/src/platform/home_network.dart` decides. No permission beyond
+  changes, also when Android moves the app's traffic from mobile data to a new
+  Wi-Fi, which it does only after checking it; then the search starts again.
+  `lib/src/platform/home_network.dart` decides. No permission beyond
   the ones above. On Apple systems a VPN is a tunnel interface with an IPv4
   address: the tunnels iOS keeps for itself normally carry none.
 - Empty states: on a device without a private IPv4 address on Wi-Fi or

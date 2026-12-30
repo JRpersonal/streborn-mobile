@@ -85,11 +85,12 @@ void main() {
 
   test('what the native side sends parses', () {
     final links = parseNetworkLinks([
-      {'kind': 'mobile', 'interface': 'rmnet_data0'},
+      {'kind': 'mobile', 'interface': 'rmnet_data0', 'default': true},
       {'kind': 'new thing'},
     ])!;
     expect(links.map((l) => l.kind), [NetworkKind.mobile, NetworkKind.other]);
     expect(links.first.interfaceName, 'rmnet_data0');
+    expect(links.map((l) => l.isDefault), [true, null]);
     expect(parseNetworkLinks(null), isNull);
     expect(parseNetworkLinks(const []), isEmpty);
   });
@@ -114,6 +115,69 @@ void main() {
         ])),
         (_) {});
     expect((await next)!.single.kind, NetworkKind.wifi);
+  });
+
+  group('addresses that lag', () {
+    const settle = Duration(milliseconds: 60);
+    late List<LocalAddress> addresses;
+    late StaticDevicePlatform p;
+    late HomeNetwork n;
+    var reads = 0;
+
+    setUp(() {
+      reads = 0;
+      p = StaticDevicePlatform();
+      n = HomeNetwork(p, () async {
+        reads++;
+        return addresses;
+      }, requirePrivate: false, settleDelay: settle);
+      addTearDown(n.dispose);
+    });
+
+    test('a hotspot that is still coming up', () async {
+      addresses = [mobileAddress];
+      p.links = [mobile];
+      await n.check();
+      expect(n.missing, isTrue);
+      addresses = [mobileAddress, const LocalAddress('swlan0', '192.0.2.1')];
+      await Future<void>.delayed(settle * 2);
+      expect(n.state, HomeNetworkState.connected);
+    });
+
+    test('a Wi-Fi that is gone but still has its address', () async {
+      addresses = [wifiAddress];
+      p.links = [wifi];
+      await n.check();
+      p.changeNetworks([mobile]);
+      await Future<void>.delayed(Duration.zero);
+      expect(n.missing, isFalse);
+      addresses = [mobileAddress];
+      await Future<void>.delayed(settle * 2);
+      expect(n.missing, isTrue);
+      // Read once more, not again and again.
+      final before = reads;
+      await Future<void>.delayed(settle * 4);
+      expect(reads, before);
+    });
+  });
+
+  test('on Android the traffic follows a new Wi-Fi later', () async {
+    final p = StaticDevicePlatform()..links = [mobile];
+    final n = HomeNetwork(p, () async => const [], requirePrivate: false);
+    addTearDown(n.dispose);
+    await n.check();
+    p.changeNetworks(const [
+      NetworkLink(NetworkKind.mobile, 'rmnet_data0', true),
+      NetworkLink(NetworkKind.wifi, 'wlan0', false),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect((n.missing, n.routed), (false, false));
+    p.changeNetworks(const [
+      NetworkLink(NetworkKind.mobile, 'rmnet_data0', false),
+      NetworkLink(NetworkKind.wifi, 'wlan0', true),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect(n.routed, isTrue);
   });
 
   test('a speaker that answers takes the hint away until the network changes',

@@ -6,6 +6,7 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 
@@ -15,18 +16,22 @@ import android.os.Looper
  * It needs no permission beyond ACCESS_NETWORK_STATE, because neither the name
  * of a Wi-Fi nor anything else about it is read.
  */
-class Networks(context: Context, private val onChange: (List<Map<String, String>>) -> Unit) {
+class Networks(context: Context, private val onChange: (List<Map<String, Any>>) -> Unit) {
     private class Known(var kind: String?, var link: String)
 
     private val manager = context.getSystemService(ConnectivityManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val known = mutableMapOf<Network, Known>()
     private var callback: ConnectivityManager.NetworkCallback? = null
-    private var last: List<Map<String, String>>? = null
+    private var defaultCallback: ConnectivityManager.NetworkCallback? = null
+
+    /** Where the app's own traffic goes: mobile data until a new Wi-Fi is checked. */
+    private var default: Network? = null
+    private var last: List<Map<String, Any>>? = null
 
     /** The networks right now, and from here on every change. Null: unknown. */
     @Suppress("DEPRECATION")
-    fun start(): List<Map<String, String>>? {
+    fun start(): List<Map<String, Any>>? {
         val manager = manager ?: return null
         if (callback == null) {
             // Any network, also one without internet, and VPNs.
@@ -37,6 +42,10 @@ class Networks(context: Context, private val onChange: (List<Map<String, String>
             try {
                 manager.registerNetworkCallback(request, cb)
                 callback = cb
+                val dcb = DefaultWatcher()
+                manager.registerDefaultNetworkCallback(dcb)
+                defaultCallback = dcb
+                default = manager.activeNetwork
                 // Without any network there is never a call, and otherwise they
                 // come one by one: start from what there is.
                 known.clear()
@@ -56,15 +65,36 @@ class Networks(context: Context, private val onChange: (List<Map<String, String>
     fun stop() {
         val cb = callback ?: return
         callback = null
+        val dcb = defaultCallback
+        defaultCallback = null
+        default = null
         known.clear()
-        try {
-            manager?.unregisterNetworkCallback(cb)
-        } catch (_: RuntimeException) {
+        for (c in listOfNotNull(cb, dcb)) {
+            try {
+                manager?.unregisterNetworkCallback(c)
+            } catch (_: RuntimeException) {
+            }
         }
     }
 
-    private fun list() = known.values.mapNotNull { k ->
-        k.kind?.let { mapOf("kind" to it, "interface" to k.link) }
+    private fun list(): List<Map<String, Any>> = known.mapNotNull { (network, k) ->
+        k.kind?.let {
+            mapOf("kind" to it, "interface" to k.link, "default" to (network == default))
+        }
+    }
+
+    /** Android calls on a thread of its own; everything here is on the main one. */
+    private fun change(from: ConnectivityManager.NetworkCallback, what: () -> Unit) {
+        main.post {
+            if (from !== callback && from !== defaultCallback) return@post
+            what()
+            val now = list()
+            // Capabilities also change with every bar of the signal.
+            if (now != last) {
+                last = now
+                onChange(now)
+            }
+        }
     }
 
     /**
@@ -91,31 +121,37 @@ class Networks(context: Context, private val onChange: (List<Map<String, String>
         else -> "other"
     }
 
-    /** Android calls on a thread of its own; everything here is on the main one. */
+    private inner class DefaultWatcher : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = change(this) { default = network }
+
+        override fun onLost(network: Network) = change(this) {
+            if (default == network) default = null
+        }
+    }
+
     private inner class Watcher : ConnectivityManager.NetworkCallback() {
-        private fun change(what: () -> Unit) = main.post {
-            if (callback !== this) return@post
-            what()
-            val now = list()
-            // Capabilities also change with every bar of the signal.
-            if (now != last) {
-                last = now
-                onChange(now)
+        /** Only from Android 8 on do the two calls below always follow this one. */
+        override fun onAvailable(network: Network) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return
+            change(this) {
+                val caps = manager?.getNetworkCapabilities(network) ?: return@change
+                known[network] =
+                    Known(kindOf(caps), manager.getLinkProperties(network)?.interfaceName ?: "")
             }
         }
 
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-            change { known.getOrPut(network) { Known(null, "") }.kind = kindOf(caps) }
+            change(this) { known.getOrPut(network) { Known(null, "") }.kind = kindOf(caps) }
         }
 
         override fun onLinkPropertiesChanged(network: Network, link: LinkProperties) {
-            change {
+            change(this) {
                 known.getOrPut(network) { Known(null, "") }.link = link.interfaceName ?: ""
             }
         }
 
         override fun onLost(network: Network) {
-            change { known.remove(network) }
+            change(this) { known.remove(network) }
         }
     }
 

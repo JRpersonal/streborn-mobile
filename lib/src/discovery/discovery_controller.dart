@@ -98,6 +98,7 @@ class DiscoveryController extends ChangeNotifier {
   /// Whether the device is on a network a speaker can be on at all.
   late final HomeNetwork network;
   HomeNetworkState _networkState = HomeNetworkState.unknown;
+  bool _networkRouted = false;
 
   /// How long mDNS gets before the subnet sweep starts when nothing answered.
   final Duration mdnsFallbackDelay;
@@ -535,12 +536,15 @@ class DiscoveryController extends ChangeNotifier {
     if (wasDenied && !_lanDenied && _active) unawaited(refresh());
   }
 
-  /// Wi-Fi came or went: what the run has seen so far is no longer true. The
-  /// first answer after the start only says how things are.
+  /// Wi-Fi came or went, or the traffic has moved to it: what the run has seen
+  /// so far is no longer true. The first answer after the start only says how
+  /// things are.
   void _onNetwork() {
     final before = _networkState;
     _networkState = network.state;
-    if (before != _networkState &&
+    final moved = network.routed && !_networkRouted;
+    _networkRouted = network.routed;
+    if ((before != _networkState || moved) &&
         before != HomeNetworkState.unknown &&
         _networkState != HomeNetworkState.unknown &&
         _active) {

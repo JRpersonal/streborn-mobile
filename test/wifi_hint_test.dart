@@ -124,6 +124,58 @@ void main() {
         'Hall');
   });
 
+  testWidgets('Android checks the new Wi-Fi first: the speaker opens after that',
+      (tester) async {
+    final lan = FakeLan();
+    final p = StaticDevicePlatform()..links = mobile;
+    await pumpApp(tester, lan, p, known: [kitchen], last: kitchen);
+    p.changeNetworks(const [
+      NetworkLink(NetworkKind.mobile, 'rmnet_data0', true),
+      NetworkLink(NetworkKind.wifi, 'wlan0', false),
+    ]);
+    await settle(tester);
+    expect(hint, findsNothing);
+    // Longer than the last speaker may open by itself after a start.
+    await tester.pump(const Duration(seconds: 12));
+    await settle(tester);
+    expect(find.byType(SpeakerScreen), findsNothing);
+
+    lan.agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA));
+    p.changeNetworks(const [
+      NetworkLink(NetworkKind.mobile, 'rmnet_data0', false),
+      NetworkLink(NetworkKind.wifi, 'wlan0', true),
+    ]);
+    await settle(tester);
+    expect(find.byType(SpeakerScreen), findsOneWidget);
+  });
+
+  testWidgets('of two speakers tapped the last one opens', (tester) async {
+    final lan = FakeLan();
+    final p = StaticDevicePlatform()..links = mobile;
+    await pumpApp(tester, lan, p, known: [kitchen, hall]);
+    lan
+      ..agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA))
+      ..agent('192.0.2.11:8888', agentVersion(name: 'Hall', deviceId: idB))
+      ..slow['192.0.2.10:8888'] = const Duration(milliseconds: 300)
+      ..slow['192.0.2.11:8888'] = const Duration(milliseconds: 600);
+    await tester.tap(find.text('Kitchen'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Hall'));
+    await settle(tester);
+    expect(tester.widget<SpeakerScreen>(find.byType(SpeakerScreen)).speaker.name,
+        'Hall');
+  });
+
+  testWidgets('a pull to refresh looks at the networks again', (tester) async {
+    final p = StaticDevicePlatform()..links = mobile;
+    await pumpApp(tester, FakeLan(), p, known: [kitchen]);
+    expect(hint, findsOneWidget);
+    p.links = wifi; // nobody reports it
+    await tester.tap(find.byIcon(Icons.refresh));
+    await settle(tester);
+    expect(hint, findsNothing);
+  });
+
   testWidgets('a speaker that answers anyway is never held up', (tester) async {
     final lan = FakeLan()
       ..agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA));

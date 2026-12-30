@@ -547,6 +547,26 @@ void main() {
         expect(loads(), before + 1);
       });
 
+      testWidgets('a page still loading loads again once the traffic moves', (
+        tester,
+      ) async {
+        final (device, _) = await onWifi(tester, (_) async => false);
+        device.changeNetworks(mobile);
+        await settle(tester);
+        device.changeNetworks(const [
+          NetworkLink(NetworkKind.mobile, 'rmnet_data0', true),
+          NetworkLink(NetworkKind.wifi, 'wlan0', false),
+        ]);
+        await settle(tester);
+        final before = loads();
+        device.changeNetworks(const [
+          NetworkLink(NetworkKind.mobile, 'rmnet_data0', false),
+          NetworkLink(NetworkKind.wifi, 'wlan0', true),
+        ]);
+        await settle(tester);
+        expect(loads(), before + 1);
+      });
+
       testWidgets('a speaker that answers anyway keeps its page', (
         tester,
       ) async {

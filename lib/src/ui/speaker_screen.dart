@@ -144,6 +144,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   bool _loading = true;
   bool _failed = false;
   late bool _offline = widget.network?.missing ?? false;
+  bool _routed = false;
   Color? _bg;
   String _switchingTo = '';
   final _bodyKey = GlobalKey();
@@ -197,6 +198,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     }
     unawaited(_start());
     widget.network?.addListener(_onNetwork);
+    _routed = widget.network?.routed ?? false;
     if (_offline) unawaited(_askAnyway());
     _volumeSub = widget.platform?.volumeKeys.listen(_onVolumeKey);
     unawaited(widget.platform?.captureVolumeKeys(true));
@@ -204,14 +206,20 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   }
 
   /// Without Wi-Fi the hint covers the page. With Wi-Fi back a page that was
-  /// loaded goes on by itself, one that was not loads again.
+  /// loaded goes on by itself, one that was not loads again, also once the
+  /// traffic really goes over it ([HomeNetwork.routed]).
   void _onNetwork() {
+    if (!mounted) return;
     final offline = widget.network!.missing;
-    if (offline == _offline || !mounted) return;
-    setState(() => _offline = offline);
-    if (offline) {
-      unawaited(_askAnyway());
-    } else if (!_blanked && (_failed || _loading || _tv)) {
+    final back = _offline && !offline;
+    final moved = widget.network!.routed && !_routed;
+    _routed = widget.network!.routed;
+    if (offline != _offline) {
+      setState(() => _offline = offline);
+      if (offline) unawaited(_askAnyway());
+    }
+    if (offline || _blanked) return;
+    if ((back || moved) && (_failed || _loading) || back && _tv) {
       unawaited(_reload());
     }
   }
