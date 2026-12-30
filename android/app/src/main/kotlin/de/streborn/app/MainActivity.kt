@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.provider.Settings
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
@@ -35,10 +36,17 @@ class MainActivity : FlutterActivity() {
         crashReports.start()
         super.onCreate(savedInstanceState)
         // For tool/android_crash_check.sh; a release build ignores it.
-        if (intent.getBooleanExtra("testHang", false) &&
-            applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        ) {
-            Handler(Looper.getMainLooper()).postDelayed({ Thread.sleep(60_000) }, 2_000)
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            val main = Handler(Looper.getMainLooper())
+            if (intent.getBooleanExtra("testHang", false)) {
+                main.postDelayed({ Thread.sleep(60_000) }, 2_000)
+            }
+            // Sent by the main thread itself, the signal always finds it in
+            // libc. From outside it can also hit Dart code, which a debug
+            // build keeps in memory without a library to name.
+            if (intent.getBooleanExtra("testSegv", false)) {
+                main.postDelayed({ Process.sendSignal(Process.myPid(), 11) }, 2_000)
+            }
         }
     }
 
