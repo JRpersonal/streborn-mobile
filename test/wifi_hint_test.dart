@@ -254,11 +254,25 @@ void main() {
       expect(mdns.starts, 2);
     });
 
+    testWidgets('the search starts again after the sign-in, also when the '
+        'traffic went over that Wi-Fi all along', (tester) async {
+      final p = StaticDevicePlatform()
+        ..links = const [NetworkLink(NetworkKind.wifi, 'wlan0', true, true)];
+      final mdns = await pumpApp(tester, FakeLan(), p);
+      expect(signIn, findsOneWidget);
+      expect(mdns.starts, 1);
+      p.changeNetworks(const [NetworkLink(NetworkKind.wifi, 'wlan0', true)]);
+      await settle(tester);
+      expect(signIn, findsNothing);
+      expect(mdns.starts, 2);
+    });
+
     testWidgets('at home during an outage: the known speaker opens, no hint',
         (tester) async {
       final lan = FakeLan()
         ..agent('192.0.2.10:8888', agentVersion(name: 'Kitchen', deviceId: idA))
-        ..slow['192.0.2.10:8888'] = const Duration(milliseconds: 700);
+        // Still being asked when pumpApp returns, after a second.
+        ..slow['192.0.2.10:8888'] = const Duration(milliseconds: 1300);
       final p = StaticDevicePlatform()..links = portal;
       await pumpApp(tester, lan, p, known: [kitchen, hall]);
       for (var i = 0; i < 30; i++) {

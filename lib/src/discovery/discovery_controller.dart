@@ -576,9 +576,9 @@ class DiscoveryController extends ChangeNotifier {
     if (wasDenied && !_lanDenied && _active) unawaited(refresh());
   }
 
-  /// Wi-Fi came or went, the traffic has moved to it, or its sign-in is done: what the run has seen
-  /// so far is no longer true. The first answer after the start only says how
-  /// things are.
+  /// Wi-Fi came or went, the traffic has moved to it, or its sign-in is done:
+  /// what the run has seen so far is no longer true. The first answer after the
+  /// start only says how things are.
   void _onNetwork() {
     final before = _networkState;
     _networkState = network.state;
