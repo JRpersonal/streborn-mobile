@@ -202,6 +202,14 @@ ATS setting apply to them.
   then the last names are left out. Whether the app's other names
   (`INAlternativeAppNames`) count again is unknown; that is still to be tried
   on an iPhone in a home with about 70 stations on the keys.
+- "Play music", "Start playing music" and "Start the music" go to the resume
+  action, like the phone page's Play button: what was paused goes on, a
+  speaker that is off or has nothing loaded brings back what it played last,
+  one that plays is left alone. If there is nothing to go on with, Siri says
+  so for a speaker that is on; one that was off is only switched on.
+- The app has no SiriKit media category, and only for apps with one does Apple
+  promise that "Play some music in <app>" reaches them. Whether Siri gives
+  such a sentence to another music app first can only be heard on a device.
 - "WRTI" is enough for a key named "WRTI Classical" (`ShortName`, iOS 17 or
   newer), as long as no other station has that call sign in its name.
 - Phrases are translated in `AppShortcuts.strings`, everything else in

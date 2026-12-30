@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "${applicationName} uygulamasında müziği duraklat";
 "Resume ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlöründe devam et";
 "Resume the music with ${applicationName}" = "${applicationName} ile müziğe devam et";
+"Play music with ${applicationName}" = "${applicationName} ile müzik çal";
+"Play music on ${applicationName}" = "${applicationName} üzerinden müzik çal";
+"Play music in ${applicationName}" = "${applicationName} uygulamasında müzik çal";
+"Start playing music with ${applicationName}" = "${applicationName} ile müzik çalmaya başla";
+"Start playing music on ${applicationName}" = "${applicationName} üzerinden müzik çalmaya başla";
+"Start playing music in ${applicationName}" = "${applicationName} uygulamasında müzik çalmaya başla";
+"Start the music with ${applicationName}" = "${applicationName} ile müziği başlat";
+"Start the music on ${applicationName}" = "${applicationName} üzerinden müziği başlat";
+"Start the music in ${applicationName}" = "${applicationName} uygulamasında müziği başlat";
 "Next track on ${speaker} with ${applicationName}" = "${applicationName} ile ${speaker} hoparlöründe sonraki parça";
 "Next track with ${applicationName}" = "${applicationName} ile sonraki parça";
 "Next track on ${applicationName}" = "${applicationName} üzerinden sonraki parçaya geç";

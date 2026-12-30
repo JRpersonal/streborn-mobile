@@ -309,8 +309,14 @@ struct ResumeIntent: AppIntent {
     let t = try await client.locate(s)
     // Like the page's Play button: a speaker that is off, or has nothing
     // loaded, is switched on and brings back what it played last.
-    let off = ["STANDBY", "INVALID_SOURCE"].contains(await client.source(of: t))
-    try await client.send(off ? .power(true) : .resume, to: t)
+    // One that plays is left alone: "play music" is also said to it.
+    let now = await client.nowPlaying(of: t)
+    if ["STANDBY", "INVALID_SOURCE"].contains(now.source) {
+      try await client.send(.power(true), to: t)
+    } else if !now.playing {
+      let answer = try await client.send(.resume, to: t)
+      if answer["status"] as? String == "not_playing" { throw SpeakerFailure.refused(t.name) }
+    }
     return .result(dialog: "The music on \(s.displayName) continues.")
   }
 }

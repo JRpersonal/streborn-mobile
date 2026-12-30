@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "Pristabdyti muziką programoje ${applicationName}";
 "Resume ${speaker} with ${applicationName}" = "Tęsti ${speaker} su ${applicationName}";
 "Resume the music with ${applicationName}" = "Tęsti muziką su ${applicationName}";
+"Play music with ${applicationName}" = "Groti muziką su ${applicationName}";
+"Play music on ${applicationName}" = "Groti muziką per ${applicationName}";
+"Play music in ${applicationName}" = "Groti muziką programoje ${applicationName}";
+"Start playing music with ${applicationName}" = "Pradėti groti muziką su ${applicationName}";
+"Start playing music on ${applicationName}" = "Pradėti groti muziką per ${applicationName}";
+"Start playing music in ${applicationName}" = "Pradėti groti muziką programoje ${applicationName}";
+"Start the music with ${applicationName}" = "Įjungti muziką su ${applicationName}";
+"Start the music on ${applicationName}" = "Įjungti muziką per ${applicationName}";
+"Start the music in ${applicationName}" = "Įjungti muziką programoje ${applicationName}";
 "Next track on ${speaker} with ${applicationName}" = "Kitas kūrinys kolonėlėje ${speaker} su ${applicationName}";
 "Next track with ${applicationName}" = "Kitas kūrinys su ${applicationName}";
 "Next track on ${applicationName}" = "Kitas kūrinys per ${applicationName}";

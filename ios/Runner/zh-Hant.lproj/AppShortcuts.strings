@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "在${applicationName}裡暫停音樂";
 "Resume ${speaker} with ${applicationName}" = "用${applicationName}繼續播放${speaker}";
 "Resume the music with ${applicationName}" = "用${applicationName}繼續播放音樂";
+"Play music with ${applicationName}" = "用${applicationName}播放音樂";
+"Play music on ${applicationName}" = "在${applicationName}上播放音樂";
+"Play music in ${applicationName}" = "在${applicationName}中播放音樂";
+"Start playing music with ${applicationName}" = "用${applicationName}開始播放音樂";
+"Start playing music on ${applicationName}" = "在${applicationName}上開始播放音樂";
+"Start playing music in ${applicationName}" = "在${applicationName}中開始播放音樂";
+"Start the music with ${applicationName}" = "用${applicationName}放音樂";
+"Start the music on ${applicationName}" = "在${applicationName}上放音樂";
+"Start the music in ${applicationName}" = "在${applicationName}中放音樂";
 "Next track on ${speaker} with ${applicationName}" = "用${applicationName}在${speaker}上播放下一首";
 "Next track with ${applicationName}" = "用${applicationName}播放下一首";
 "Next track on ${applicationName}" = "在${applicationName}上播放下一首";
