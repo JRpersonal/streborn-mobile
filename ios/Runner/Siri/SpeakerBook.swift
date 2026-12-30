@@ -162,6 +162,83 @@ struct StationRef: Equatable {
   }
 }
 
+/// Apple allows 1000 trigger phrases per app, and a phrase with a parameter
+/// counts once for every name it can hold; synonyms are counted here as well.
+/// Whether the app's other names (INAlternativeAppNames) count again is
+/// unknown: Apple does not say, and here they do not. test/siri_test.dart
+/// holds the numbers to the phrases in SpeakerShortcuts.swift.
+enum PhraseBudget {
+  static let limit = 900
+  static let perStation = 6
+  static let perSpeaker = 10
+  /// Phrases without a name, and those with a key number times 12.
+  static let fixed = 45
+
+  /// How many station names Siri can be given next to this many speakers.
+  static func stationNames(speakers: Int) -> Int {
+    max(0, (limit - fixed - perSpeaker * speakers) / perStation)
+  }
+
+  /// Which of these stations to give to Siri when not all fit: every name
+  /// once before the same name on a second speaker. Keeps the order.
+  static func fitting(_ names: [String], room: Int) -> [Int] {
+    guard names.count > room else { return Array(names.indices) }
+    var seen = Set<String>()
+    var first: [Int] = []
+    var again: [Int] = []
+    for (i, name) in names.enumerated() {
+      if seen.insert(SpeakerBook.simplified(name)).inserted {
+        first.append(i)
+      } else {
+        again.append(i)
+      }
+    }
+    return (first + again).prefix(room).sorted()
+  }
+}
+
+/// The call sign people say instead of the whole name: "WRTI" for
+/// "WRTI Classical".
+enum ShortName {
+  /// Written in capitals, but not a name on their own.
+  private static let words: Set<String> = ["RADIO", "THE"]
+
+  /// One entry per name; nil where there is no call sign, or where it would
+  /// also fit a station with another name ("BBC" with two BBC stations, "WDR"
+  /// next to "WDR5").
+  static func all(_ names: [String]) -> [String?] {
+    let known = Set(names.map(SpeakerBook.simplified))
+    return names.map { name in
+      guard let short = callSign(of: name) else { return nil }
+      let own = SpeakerBook.simplified(name)
+      let word = SpeakerBook.simplified(short)
+      let shared = known.contains { other in
+        other != own
+          && other.split(separator: " ").contains {
+            $0.hasPrefix(word) && $0.dropFirst(word.count).allSatisfy(\.isNumber)
+          }
+      }
+      return shared ? nil : short
+    }
+  }
+
+  static func callSign(of name: String) -> String? {
+    let first = String(name.prefix { $0.isLetter || $0.isNumber })
+    let rest = name.dropFirst(first.count)
+    guard (3...5).contains(first.count), first.filter(\.isLetter).count >= 2,
+      first.allSatisfy({ $0.isUppercase || $0.isNumber }), !words.contains(first)
+    else { return nil }
+    // In a name all in capitals the first word may be any word ("TOP 40"),
+    // unless only the band or the frequency follows ("WRTI 90.1 FM").
+    let parts = rest.split { $0.isWhitespace || "-,()".contains($0) }
+    guard !parts.isEmpty,
+      rest.contains(where: \.isLowercase)
+        || parts.allSatisfy({ ["FM", "AM", "HD"].contains($0) || ($0.contains(".") && Double($0) != nil) })
+    else { return nil }
+    return first
+  }
+}
+
 /// The keys last read from each speaker, so that Siri knows the station names
 /// while a speaker does not answer.
 enum KeyCache {

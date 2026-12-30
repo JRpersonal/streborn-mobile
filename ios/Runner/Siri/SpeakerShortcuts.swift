@@ -4,7 +4,8 @@ import UIKit
 /// What Siri understands right after the install, and what the Shortcuts app
 /// shows under ST Reborn. iOS allows ten entries, so "previous track" is only
 /// an action. A phrase must hold the app's name and at most one parameter.
-/// The translations are in AppShortcuts.strings.
+/// The translations are in AppShortcuts.strings. Every phrase with a parameter
+/// counts once per station or speaker towards Apple's limit: `PhraseBudget`.
 @available(iOS 16.0, *)
 struct SpeakerShortcuts: AppShortcutsProvider {
   @AppShortcutsBuilder
@@ -17,6 +18,10 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Play a station with \(.applicationName)",
         "Start the radio with \(.applicationName)",
         "Start the radio station with \(.applicationName)",
+        "Play \(\.$station) on \(.applicationName)",
+        "Play \(\.$station) in \(.applicationName)",
+        "Start playing \(\.$station) on \(.applicationName)",
+        "Start playing \(\.$station) in \(.applicationName)",
       ],
       shortTitle: "Play station or playlist", systemImageName: "radio")
     AppShortcut(
@@ -24,6 +29,7 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Play \(\.$number) with \(.applicationName)",
         "Play a key on \(\.$speaker) with \(.applicationName)",
+        "Play \(\.$number) on \(.applicationName)",
       ],
       shortTitle: "Play a key", systemImageName: "square.grid.3x2")
     AppShortcut(
@@ -32,6 +38,10 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Pause \(\.$speaker) with \(.applicationName)",
         "Stop \(\.$speaker) with \(.applicationName)",
         "Stop the music with \(.applicationName)",
+        "Stop the music on \(.applicationName)",
+        "Stop the music in \(.applicationName)",
+        "Pause the music on \(.applicationName)",
+        "Pause the music in \(.applicationName)",
       ],
       shortTitle: "Pause or stop", systemImageName: "pause.fill")
     AppShortcut(
@@ -46,6 +56,8 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Next track on \(\.$speaker) with \(.applicationName)",
         "Next track with \(.applicationName)",
+        "Next track on \(.applicationName)",
+        "Next track in \(.applicationName)",
       ],
       shortTitle: "Next track", systemImageName: "forward.fill")
     AppShortcut(
@@ -53,6 +65,8 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Switch off \(\.$speaker) with \(.applicationName)",
         "Switch off the speaker with \(.applicationName)",
+        "Switch off the speaker on \(.applicationName)",
+        "Switch off the speaker in \(.applicationName)",
       ],
       shortTitle: "Switch speaker off", systemImageName: "power")
     AppShortcut(
@@ -60,6 +74,8 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Switch on \(\.$speaker) with \(.applicationName)",
         "Switch on the speaker with \(.applicationName)",
+        "Switch on the speaker on \(.applicationName)",
+        "Switch on the speaker in \(.applicationName)",
       ],
       shortTitle: "Switch speaker on", systemImageName: "power.circle")
     AppShortcut(
