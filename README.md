@@ -188,6 +188,12 @@ ATS setting apply to them.
   most, each with the app's name and at most one parameter).
 - The station names on the keys are read from the speakers when the app comes
   to the front, and kept in `UserDefaults` (`siri.keys.v1`).
+- Apple allows 1000 trigger phrases per app, and a phrase with a station or
+  speaker in it counts once per name. `PhraseBudget` in `SpeakerBook.swift`
+  keeps the total at 800 or less: up to six speakers with twelve stations each
+  fit whole, beyond that a station on several speakers is given to Siri once.
+- "WRTI" is enough for a key named "WRTI Classical" (`ShortName`, iOS 17 or
+  newer), as long as no other station has that call sign in its name.
 - Phrases are translated in `AppShortcuts.strings`, everything else in
   `Localizable.strings`, in all 20 languages. Siri itself does not speak all
   of them (no Polish, Ukrainian, Lithuanian or Latvian); the Shortcuts app

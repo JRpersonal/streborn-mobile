@@ -115,6 +115,14 @@ void main() {
           if (table == 'AppShortcuts') {
             expect(own.values.toSet().length, own.length,
                 reason: '$lang: two actions share a phrase');
+            // "Turn on {station}" and "turn on {speaker}" would be one
+            // sentence to Siri.
+            Set<String> with_(String mark) => {
+                  for (final v in own.values)
+                    if (v.contains('\${$mark}')) v.replaceAll('\${$mark}', '*'),
+                };
+            expect(with_('station').intersection(with_('speaker')), isEmpty,
+                reason: '$lang: a station and a speaker share a phrase');
           }
         }
       });
@@ -133,6 +141,31 @@ void main() {
             lessThanOrEqualTo(1), reason: p);
       }
       expect('AppShortcut('.allMatches(code).length, lessThanOrEqualTo(10));
+
+      // Apple's limit of 1000 counts a phrase once per name it can hold.
+      final book = File('$siri/SpeakerBook.swift').readAsStringSync();
+      int budget(String name) =>
+          int.parse(RegExp('static let $name = (\\d+)').firstMatch(book)![1]!);
+      int count(String mark) => phrases.where((p) => p.contains('\${$mark}')).length;
+      final station = count('station'), speaker = count('speaker');
+      final number = count('number');
+      expect(budget('perStation'), station);
+      expect(budget('perSpeaker'), speaker);
+      expect(budget('fixed'),
+          phrases.length - station - speaker - number + number * 12);
+      expect(budget('limit'), lessThanOrEqualTo(800));
+    });
+
+    test('Siri knows the ways people ask for a station', () {
+      final en = read('en', 'AppShortcuts').keys;
+      for (final start in ['Play', 'Start', 'Start playing']) {
+        for (final word in ['with', 'on']) {
+          expect(en, contains('$start \${station} $word \${applicationName}'));
+        }
+      }
+      expect(en, contains(r'Play ${station} in ${applicationName}'));
+      expect(en, contains(r'Start playing ${station} in ${applicationName}'));
+      expect(en, contains(r'Play ${station} using ${applicationName}'));
     });
 
     test('every fixed text in the code has a translation, and no other', () {

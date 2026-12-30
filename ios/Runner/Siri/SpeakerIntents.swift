@@ -55,11 +55,18 @@ struct StationEntity: AppEntity {
 
   var ref: StationRef
   var speakerName: String
+  /// What people say for short (`ShortName`). Siri knows it from iOS 17 on.
+  var short: String?
 
   var id: String { ref.id }
 
   var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(
+    if #available(iOS 17.0, *), let short = short {
+      return DisplayRepresentation(
+        title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)",
+        synonyms: ["\(short)"])
+    }
+    return DisplayRepresentation(
       title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)")
   }
 }
@@ -80,7 +87,21 @@ struct StationQuery: EntityStringQuery {
     SpeakerBook.matching(string, in: await Self.all(), name: \.ref.name)
   }
 
-  func suggestedEntities() async throws -> [StationEntity] { await Self.all() }
+  /// The names Siri listens for, and the list in the Shortcuts app. Only a
+  /// house with very many keys has more than fit; the search finds the rest.
+  func suggestedEntities() async throws -> [StationEntity] {
+    let all = await Self.all()
+    let room = PhraseBudget.stationNames(speakers: SpeakerBook.load().count)
+    let kept = PhraseBudget.fitting(all.map(\.ref.name), room: room)
+    var left = room - kept.count
+    return kept.map { i in
+      var e = all[i]
+      if e.short != nil {
+        if left > 0 { left -= 1 } else { e.short = nil }
+      }
+      return e
+    }
+  }
 
   /// Every named key of every speaker. Asks all speakers once, at the same
   /// time; one that does not answer keeps the keys it had.
@@ -103,13 +124,15 @@ struct StationQuery: EntityStringQuery {
       return out
     }
     KeyCache.save(read)
-    return book.flatMap { s in
+    var all = book.flatMap { s in
       (read[s.key] ?? []).filter { !$0.name.isEmpty }.map {
         StationEntity(
           ref: StationRef(speakerKey: s.key, slot: $0.slot, name: $0.name),
           speakerName: s.displayName)
       }
     }
+    for (i, short) in ShortName.all(all.map(\.ref.name)).enumerated() { all[i].short = short }
+    return all
   }
 }
 

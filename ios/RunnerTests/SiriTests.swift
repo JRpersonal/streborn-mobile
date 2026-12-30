@@ -61,6 +61,31 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertNil(ref.currentSlot(in: [SpeakerKey(slot: 3, name: "Other")]))
   }
 
+  func testShortNames() {
+    func short(_ names: String...) -> [String?] { ShortName.all(names) }
+    XCTAssertEqual(short("WRTI Classical", "Jazz"), ["WRTI", nil])
+    XCTAssertEqual(short("WRTI 90.1 FM"), ["WRTI"])
+    XCTAssertEqual(short("SWR3 Lounge", "SWR3 Lounge"), ["SWR3", "SWR3"], "on two speakers")
+    XCTAssertEqual(short("BBC Radio Two", "BBC Radio Four"), [nil, nil], "could be either")
+    XCTAssertEqual(short("WRTI Classical", "WRTI"), [nil, nil], "that is another station")
+    XCTAssertEqual(short("WRTI", "Radio Paradise", "THE Current", "TOP 40", "RADIO BOB"),
+      [nil, nil, nil, nil, nil])
+    XCTAssertEqual(short("", "80s Hits", "FM Classic", "Hits"), [nil, nil, nil, nil])
+  }
+
+  func testStationNamesStayBelowTheLimit() {
+    for speakers in 0...40 {
+      let names = PhraseBudget.stationNames(speakers: speakers)
+      XCTAssertLessThanOrEqual(
+        PhraseBudget.fixed + PhraseBudget.perSpeaker * speakers + PhraseBudget.perStation * names,
+        PhraseBudget.limit)
+    }
+    XCTAssertGreaterThanOrEqual(PhraseBudget.stationNames(speakers: 6), 6 * 12)
+    XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B"], room: 3), [0, 1, 2])
+    XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B", "C"], room: 3), [0, 2, 3])
+    XCTAssertEqual(PhraseBudget.fitting(["A", "B"], room: 0), [])
+  }
+
   func testKeysFromTheSpeaker() {
     let json = #"[{"slot":9,"name":" Jazz ","type":"radio"},{"slot":1,"name":"News"},{"slot":13}]"#
     XCTAssertEqual(
@@ -240,6 +265,21 @@ final class SpeakerIntentTests: XCTestCase {
     XCTAssertEqual(speaker.commands, ["POST /api/play/9"])
   }
 
+  func testStationByItsShortName() async throws {
+    speaker.presets = #"[{"slot":1,"name":"News"},{"slot":2,"name":"WRTI Classical"}]"#
+    let stations = try await StationQuery().suggestedEntities()
+    XCTAssertEqual(stations.map(\.short), [nil, "WRTI"])
+    if #available(iOS 17.0, *) {
+      XCTAssertEqual(
+        stations.map { $0.displayRepresentation.synonyms.map { String(localized: $0) } },
+        [[], ["WRTI"]])
+    }
+    var i = PlayStationIntent()
+    i.station = try await StationQuery().entities(matching: "WRTI").first
+    _ = try await i.perform()
+    XCTAssertEqual(speaker.commands, ["POST /api/play/2"])
+  }
+
   func testTheOtherActions() async throws {
     _ = try await PauseIntent().perform()
     _ = try await ResumeIntent().perform()
@@ -336,12 +376,17 @@ private final class FakeSpeaker {
   private let queue = DispatchQueue(label: "fake.speaker")
   private var log: [String] = []
   private var _source = "LOCAL_INTERNET_RADIO"
+  private var _presets = #"[{"slot":1,"name":"News"},{"slot":9,"name":"Jazz"}]"#
 
   var commands: [String] { queue.sync { log } }
   var port: Int { Int(listener.port?.rawValue ?? 0) }
   var source: String {
     get { queue.sync { _source } }
     set { queue.sync { _source = newValue } }
+  }
+  var presets: String {
+    get { queue.sync { _presets } }
+    set { queue.sync { _presets = newValue } }
   }
 
   private init(announce id: String?) throws {
@@ -404,7 +449,7 @@ private final class FakeSpeaker {
     case ("GET", "/api/agent/version"):
       out = #"{"version":"v1.24.0","build":"x","deviceID":"\#(idA)"}"#
     case ("GET", "/api/presets"):
-      out = #"[{"slot":1,"name":"News"},{"slot":9,"name":"Jazz"}]"#
+      out = _presets
     case ("GET", "/api/box/volume"): out = #"{"value":20}"#
     case ("GET", "/api/status"): out = #"<nowPlaying deviceID="x" source="\#(_source)"/>"#
     default: out = "{}"
