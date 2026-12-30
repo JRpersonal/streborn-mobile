@@ -189,9 +189,11 @@ ATS setting apply to them.
 - The station names on the keys are read from the speakers when the app comes
   to the front, and kept in `UserDefaults` (`siri.keys.v1`).
 - Apple allows 1000 trigger phrases per app, and a phrase with a station or
-  speaker in it counts once per name. `PhraseBudget` in `SpeakerBook.swift`
-  keeps the total at 800 or less: up to six speakers with twelve stations each
-  fit whole, beyond that a station on several speakers is given to Siri once.
+  speaker in it counts once per name. Apple does not say whether each of the
+  app's names (`INAlternativeAppNames`) counts again, so `PhraseBudget` in
+  `SpeakerBook.swift` assumes it and keeps the total at 960 or less. Four
+  speakers with six stations each fit whole. Beyond that a station on several
+  speakers is given to Siri once, and then the last names are left out.
 - "WRTI" is enough for a key named "WRTI Classical" (`ShortName`, iOS 17 or
   newer), as long as no other station has that call sign in its name.
 - Phrases are translated in `AppShortcuts.strings`, everything else in

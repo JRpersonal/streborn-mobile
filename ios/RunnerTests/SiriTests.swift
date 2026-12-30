@@ -67,6 +67,9 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertEqual(short("WRTI 90.1 FM"), ["WRTI"])
     XCTAssertEqual(short("SWR3 Lounge", "SWR3 Lounge"), ["SWR3", "SWR3"], "on two speakers")
     XCTAssertEqual(short("BBC Radio Two", "BBC Radio Four"), [nil, nil], "could be either")
+    XCTAssertEqual(short("WDR Event", "WDR5"), [nil, nil], "WDR5 is a WDR too")
+    XCTAssertEqual(short("WDR Event", "WDRadio"), ["WDR", nil], "another word")
+    XCTAssertEqual(short("SWR3 Lounge", "SWR Aktuell"), ["SWR3", nil])
     XCTAssertEqual(short("WRTI Classical", "WRTI"), [nil, nil], "that is another station")
     XCTAssertEqual(short("WRTI", "Radio Paradise", "THE Current", "TOP 40", "RADIO BOB"),
       [nil, nil, nil, nil, nil])
@@ -80,7 +83,7 @@ final class SpeakerBookTests: XCTestCase {
         PhraseBudget.fixed + PhraseBudget.perSpeaker * speakers + PhraseBudget.perStation * names,
         PhraseBudget.limit)
     }
-    XCTAssertGreaterThanOrEqual(PhraseBudget.stationNames(speakers: 6), 6 * 12)
+    XCTAssertGreaterThanOrEqual(PhraseBudget.stationNames(speakers: 4), 4 * 6)
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B"], room: 3), [0, 1, 2])
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B", "C"], room: 3), [0, 2, 3])
     XCTAssertEqual(PhraseBudget.fitting(["A", "B"], room: 0), [])

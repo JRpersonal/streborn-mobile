@@ -20,9 +20,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Start the radio station with \(.applicationName)",
         "Play \(\.$station) on \(.applicationName)",
         "Play \(\.$station) in \(.applicationName)",
-        "Play \(\.$station) using \(.applicationName)",
-        "Start \(\.$station) on \(.applicationName)",
-        "Start playing \(\.$station) with \(.applicationName)",
         "Start playing \(\.$station) on \(.applicationName)",
         "Start playing \(\.$station) in \(.applicationName)",
       ],
@@ -33,7 +30,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Play \(\.$number) with \(.applicationName)",
         "Play a key on \(\.$speaker) with \(.applicationName)",
         "Play \(\.$number) on \(.applicationName)",
-        "Play \(\.$number) in \(.applicationName)",
       ],
       shortTitle: "Play a key", systemImageName: "square.grid.3x2")
     AppShortcut(
@@ -42,8 +38,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
         "Pause \(\.$speaker) with \(.applicationName)",
         "Stop \(\.$speaker) with \(.applicationName)",
         "Stop the music with \(.applicationName)",
-        "Pause \(\.$speaker) in \(.applicationName)",
-        "Stop \(\.$speaker) in \(.applicationName)",
         "Stop the music on \(.applicationName)",
         "Stop the music in \(.applicationName)",
         "Pause the music on \(.applicationName)",
@@ -62,7 +56,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Next track on \(\.$speaker) with \(.applicationName)",
         "Next track with \(.applicationName)",
-        "Next track on \(\.$speaker) in \(.applicationName)",
         "Next track on \(.applicationName)",
         "Next track in \(.applicationName)",
       ],
@@ -72,7 +65,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Switch off \(\.$speaker) with \(.applicationName)",
         "Switch off the speaker with \(.applicationName)",
-        "Switch off \(\.$speaker) in \(.applicationName)",
         "Switch off the speaker on \(.applicationName)",
         "Switch off the speaker in \(.applicationName)",
       ],
@@ -82,7 +74,6 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Switch on \(\.$speaker) with \(.applicationName)",
         "Switch on the speaker with \(.applicationName)",
-        "Switch on \(\.$speaker) in \(.applicationName)",
         "Switch on the speaker on \(.applicationName)",
         "Switch on the speaker in \(.applicationName)",
       ],

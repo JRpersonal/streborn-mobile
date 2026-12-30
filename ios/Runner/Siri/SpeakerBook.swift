@@ -163,15 +163,19 @@ struct StationRef: Equatable {
 }
 
 /// Apple allows 1000 trigger phrases per app, and a phrase with a parameter
-/// counts once for every name it can hold. Whether synonyms count too is not
-/// documented, so here they do. test/siri_test.dart holds the numbers to the
-/// phrases in SpeakerShortcuts.swift.
+/// counts once for every name it can hold. Whether synonyms and the app's
+/// other names (INAlternativeAppNames) count too is not documented, so here
+/// they do. test/siri_test.dart holds the numbers to the phrases in
+/// SpeakerShortcuts.swift and to Info.plist.
 enum PhraseBudget {
-  static let limit = 800
-  static let perStation = 9
-  static let perSpeaker = 15
+  /// "ST Reborn" and the three other names.
+  static let appNames = 4
+  /// For each of the app's names: 960 in all.
+  static let limit = 240
+  static let perStation = 6
+  static let perSpeaker = 10
   /// Phrases without a name, and those with a key number times 12.
-  static let fixed = 57
+  static let fixed = 45
 
   /// How many station names Siri can be given next to this many speakers.
   static func stationNames(speakers: Int) -> Int {
@@ -203,14 +207,20 @@ enum ShortName {
   private static let words: Set<String> = ["RADIO", "THE"]
 
   /// One entry per name; nil where there is no call sign, or where it would
-  /// also fit a station with another name ("BBC" with two BBC stations).
+  /// also fit a station with another name ("BBC" with two BBC stations, "WDR"
+  /// next to "WDR5").
   static func all(_ names: [String]) -> [String?] {
     let known = Set(names.map(SpeakerBook.simplified))
     return names.map { name in
       guard let short = callSign(of: name) else { return nil }
       let own = SpeakerBook.simplified(name)
       let word = SpeakerBook.simplified(short)
-      let shared = known.contains { $0 != own && $0.split(separator: " ").contains { $0 == word } }
+      let shared = known.contains { other in
+        other != own
+          && other.split(separator: " ").contains {
+            $0.hasPrefix(word) && $0.dropFirst(word.count).allSatisfy(\.isNumber)
+          }
+      }
       return shared ? nil : short
     }
   }

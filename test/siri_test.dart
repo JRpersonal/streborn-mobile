@@ -153,19 +153,27 @@ void main() {
       expect(budget('perSpeaker'), speaker);
       expect(budget('fixed'),
           phrases.length - station - speaker - number + number * 12);
-      expect(budget('limit'), lessThanOrEqualTo(800));
+      final names = '<key>INAlternativeAppName</key>'
+          .allMatches(File('ios/Runner/Info.plist').readAsStringSync())
+          .length;
+      expect(budget('appNames'), names + 1);
+      expect(budget('limit') * budget('appNames'), lessThanOrEqualTo(960));
+      // Four speakers with six different stations each keep all of them.
+      expect(budget('fixed') + 4 * speaker + 24 * station,
+          lessThanOrEqualTo(budget('limit')));
     });
 
     test('Siri knows the ways people ask for a station', () {
       final en = read('en', 'AppShortcuts').keys;
-      for (final start in ['Play', 'Start', 'Start playing']) {
-        for (final word in ['with', 'on']) {
+      for (final (start, words) in [
+        ('Play', ['with', 'on', 'in']),
+        ('Start', ['with']),
+        ('Start playing', ['on', 'in']),
+      ]) {
+        for (final word in words) {
           expect(en, contains('$start \${station} $word \${applicationName}'));
         }
       }
-      expect(en, contains(r'Play ${station} in ${applicationName}'));
-      expect(en, contains(r'Start playing ${station} in ${applicationName}'));
-      expect(en, contains(r'Play ${station} using ${applicationName}'));
     });
 
     test('every fixed text in the code has a translation, and no other', () {
