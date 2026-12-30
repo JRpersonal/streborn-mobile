@@ -178,7 +178,7 @@ enum PhraseBudget {
   static let fixed = 45
 
   /// How many station names Siri can be given next to this many speakers.
-  /// From 20 speakers on their own names fill the budget and none are left.
+  /// From 19 speakers on their own names fill the budget and none are left.
   static func stationNames(speakers: Int) -> Int {
     max(0, (limit - fixed - perSpeaker * speakers) / perStation)
   }
