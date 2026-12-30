@@ -77,12 +77,13 @@ final class SpeakerBookTests: XCTestCase {
   }
 
   func testStationNamesStayBelowTheLimit() {
-    for speakers in 0...40 {
+    for speakers in 0...19 {
       let names = PhraseBudget.stationNames(speakers: speakers)
       XCTAssertLessThanOrEqual(
         PhraseBudget.fixed + PhraseBudget.perSpeaker * speakers + PhraseBudget.perStation * names,
         PhraseBudget.limit)
     }
+    XCTAssertEqual(PhraseBudget.stationNames(speakers: 40), 0)
     XCTAssertGreaterThanOrEqual(PhraseBudget.stationNames(speakers: 4), 4 * 6)
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B"], room: 3), [0, 1, 2])
     XCTAssertEqual(PhraseBudget.fitting(["A", "a", "B", "C"], room: 3), [0, 2, 3])
