@@ -21,7 +21,12 @@ start
 for kind in kotlin native hung; do
   case $kind in
     kotlin) adb shell am crash "$app" ;;
-    native) adb shell run-as "$app" kill -SEGV "$(adb shell pidof "$app")" ;;
+    native)
+      # The debug app sends itself the signal, see MainActivity.
+      adb shell am force-stop "$app"
+      adb shell am start -W -n "$app/.MainActivity" --ez testSegv true > /dev/null || true
+      sleep 4
+      ;;
     hung)
       # The debug app sleeps on its main thread; a key press then finds it so.
       adb shell am force-stop "$app"
