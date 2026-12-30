@@ -13,6 +13,8 @@
   "noLanAddress": "{device, select, tv{這台電視目前沒有連上家用網路，所以沒有可搜尋的內容。ST Reborn 會在這台電視所連接的網路上尋找喇叭。} mac{這台 Mac 目前沒有連上家用網路，所以沒有可搜尋的內容。ST Reborn 會在這台 Mac 所連接的網路上尋找喇叭。} ipad{這台 iPad 目前沒有連上家用網路，所以沒有可搜尋的內容。ST Reborn 會在這台 iPad 所連接的網路上尋找喇叭。} tablet{這台平板目前沒有連上家用網路，所以沒有可搜尋的內容。ST Reborn 會在這台平板所連接的網路上尋找喇叭。} other{這支手機目前沒有連上家用網路，所以沒有可搜尋的內容。ST Reborn 會在這支手機所連接的網路上尋找喇叭。}}",
   "noWifiTitle": "{device, select, tv{這台電視沒有連上網路} mac{這台 Mac 沒有連上網路} iphone{這支 iPhone 沒有連上 Wi-Fi} ipad{這台 iPad 沒有連上 Wi-Fi} tablet{這台平板沒有連上 Wi-Fi} other{這支手機沒有連上 Wi-Fi}}",
   "noWifiHint": "{device, select, tv{請將它連上家用網路。之後這裡會自動繼續。} mac{請將它連上家用網路。之後這裡會自動繼續。} iphone{請開啟 Wi-Fi（設定 > Wi-Fi），或透過 VPN 連回家中。之後這裡會自動繼續。} ipad{請開啟 Wi-Fi（設定 > Wi-Fi），或透過 VPN 連回家中。之後這裡會自動繼續。} other{請開啟 Wi-Fi，或透過 VPN 連回家中。之後這裡會自動繼續。}}",
+  "signInTitle": "這個 Wi-Fi 需要登入",
+  "signInHint": "這很可能是公共網路，例如火車上或飯店裡的網路。要連到你的喇叭，請切換到家裡的 Wi-Fi，或在這裡登入後透過 VPN 連回家中。",
   "wifiSettings": "Wi-Fi 設定",
   "stereoPair": "立體聲組合: {left} + {right}",
   "guideStockTitle": "還沒有安裝 STR：{names}",

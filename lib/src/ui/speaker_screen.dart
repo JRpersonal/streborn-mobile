@@ -144,6 +144,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   bool _loading = true;
   bool _failed = false;
   late bool _offline = widget.network?.missing ?? false;
+  late bool _signIn = widget.network?.signIn ?? false;
   bool _routed = false;
   Color? _bg;
   String _switchingTo = '';
@@ -218,6 +219,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       setState(() => _offline = offline);
       if (offline) unawaited(_askAnyway());
     }
+    // Only a page that did not load mentions it, next to "Try again".
+    final signIn = widget.network!.signIn;
+    if (signIn != _signIn) setState(() => _signIn = signIn);
     if (offline || _blanked) return;
     if ((back || moved) && (_failed || _loading) || back && _tv) {
       unawaited(_reload());
@@ -759,6 +763,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
                         ? (_offline
                             ? _hint()
                             : _LoadFailed(
+                                signIn: _signIn ? widget.platform : null,
                                 onRetry: _reload,
                                 onSwitch: () => Navigator.of(context).pop(),
                               ))
@@ -927,7 +932,11 @@ class _OutdatedBanner extends StatelessWidget {
 }
 
 class _LoadFailed extends StatelessWidget {
-  const _LoadFailed({required this.onRetry, required this.onSwitch});
+  const _LoadFailed(
+      {required this.onRetry, required this.onSwitch, this.signIn});
+
+  /// Set when the Wi-Fi waits for a sign-in, the likely reason.
+  final DevicePlatform? signIn;
 
   final VoidCallback onRetry;
   final VoidCallback onSwitch;
@@ -936,13 +945,16 @@ class _LoadFailed extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off,
-                size: 48, color: Theme.of(context).colorScheme.outline),
+            if (signIn case final platform?)
+              WifiHint.card(platform: platform, signIn: true)
+            else
+              Icon(Icons.wifi_off,
+                  size: 48, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
             Text(l.pageLoadFailed, textAlign: TextAlign.center),
             const SizedBox(height: 16),

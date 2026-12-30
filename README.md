@@ -267,6 +267,10 @@ could trust.
   Android's `NetworkCallback` (`Networks.kt`) and iOS' `NWPathMonitor` report
   changes, also when Android moves the app's traffic from mobile data to a new
   Wi-Fi, which it does only after checking it; then the search starts again.
+  When Android reports a sign-in page on the Wi-Fi
+  (`NET_CAPABILITY_CAPTIVE_PORTAL`: a train, a hotel) and no speaker has
+  answered, a second hint says so while the search goes on, because a home
+  router can look like that during an outage. iOS does not tell an app.
   `lib/src/platform/home_network.dart` decides. No permission beyond
   the ones above. On Apple systems a VPN is a tunnel interface with an IPv4
   address: the tunnels iOS keeps for itself normally carry none.

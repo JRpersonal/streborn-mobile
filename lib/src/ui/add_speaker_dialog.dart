@@ -47,7 +47,9 @@ class _AddSpeakerDialogState extends State<AddSpeakerDialog> {
           _busy = false;
           _error = widget.controller.network.missing
               ? l.noWifiTitle(deviceArg(widget.controller.platform.kind))
-              : l.manualNotFound;
+              : widget.controller.signInNeeded
+                  ? l.signInTitle
+                  : l.manualNotFound;
         });
       case ManualAddOutcome.added:
         Navigator.of(context).pop<Speaker>(r.speaker);

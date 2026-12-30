@@ -216,7 +216,7 @@ void main() {
       100,
     );
     expect(find.textContaining('same Wi-Fi as your speakers'), findsOneWidget);
-    expect(find.textContaining('guest network does not work'), findsOneWidget);
+    expect(find.textContaining("guest network won't work"), findsOneWidget);
     // The way out names the button as it is labelled.
     expect(
       find.textContaining('Tap “Add speaker” and type in'),

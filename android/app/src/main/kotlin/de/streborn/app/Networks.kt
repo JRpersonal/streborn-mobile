@@ -17,7 +17,7 @@ import android.os.Looper
  * of a Wi-Fi nor anything else about it is read.
  */
 class Networks(context: Context, private val onChange: (List<Map<String, Any>>) -> Unit) {
-    private class Known(var kind: String?, var link: String)
+    private class Known(var kind: String?, var link: String, var signIn: Boolean = false)
 
     private val manager = context.getSystemService(ConnectivityManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -52,7 +52,9 @@ class Networks(context: Context, private val onChange: (List<Map<String, Any>>) 
                 for (n in manager.allNetworks) {
                     val caps = manager.getNetworkCapabilities(n) ?: continue
                     if (!reported(caps)) continue
-                    known[n] = Known(kindOf(caps), manager.getLinkProperties(n)?.interfaceName ?: "")
+                    known[n] = Known(
+                        kindOf(caps), manager.getLinkProperties(n)?.interfaceName ?: "", signIn(caps)
+                    )
                 }
             } catch (_: RuntimeException) {
                 stop()
@@ -79,7 +81,10 @@ class Networks(context: Context, private val onChange: (List<Map<String, Any>>) 
 
     private fun list(): List<Map<String, Any>> = known.mapNotNull { (network, k) ->
         k.kind?.let {
-            mapOf("kind" to it, "interface" to k.link, "default" to (network == default))
+            mapOf(
+                "kind" to it, "interface" to k.link, "default" to (network == default),
+                "signIn" to k.signIn
+            )
         }
     }
 
@@ -106,6 +111,13 @@ class Networks(context: Context, private val onChange: (List<Map<String, Any>>) 
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED) &&
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED) &&
             !caps.hasCapability(LOCAL_NETWORK)
+
+    /**
+     * Android found a sign-in page on it. Deliberately not "no internet"
+     * (NET_CAPABILITY_VALIDATED): speakers need none.
+     */
+    private fun signIn(caps: NetworkCapabilities) =
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)
 
     /** A VPN also carries what it runs on, so it is asked for first. */
     private fun kindOf(caps: NetworkCapabilities): String? = when {
@@ -135,13 +147,18 @@ class Networks(context: Context, private val onChange: (List<Map<String, Any>>) 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return
             change(this) {
                 val caps = manager?.getNetworkCapabilities(network) ?: return@change
-                known[network] =
-                    Known(kindOf(caps), manager.getLinkProperties(network)?.interfaceName ?: "")
+                known[network] = Known(
+                    kindOf(caps), manager.getLinkProperties(network)?.interfaceName ?: "", signIn(caps)
+                )
             }
         }
 
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-            change(this) { known.getOrPut(network) { Known(null, "") }.kind = kindOf(caps) }
+            change(this) {
+                val k = known.getOrPut(network) { Known(null, "") }
+                k.kind = kindOf(caps)
+                k.signIn = signIn(caps)
+            }
         }
 
         override fun onLinkPropertiesChanged(network: Network, link: LinkProperties) {

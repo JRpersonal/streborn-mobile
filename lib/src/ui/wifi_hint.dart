@@ -26,14 +26,20 @@ String wifiSettingsLabel(AppLocalizations l, DeviceKind k) =>
 
 /// "This phone is not on Wi-Fi", what to do about it, and on Android the way
 /// to the settings. It needs no close button: it goes when Wi-Fi is back.
+///
+/// With [signIn] it says instead that the Wi-Fi waits for a sign-in. Android
+/// opens that page with a tap on the network in the same settings.
 class WifiHint extends StatelessWidget {
   /// A card among other things.
-  const WifiHint.card({super.key, required this.platform}) : _card = true;
+  const WifiHint.card({super.key, required this.platform, this.signIn = false})
+      : _card = true;
 
   /// All there is to see.
-  const WifiHint.page({super.key, required this.platform}) : _card = false;
+  const WifiHint.page({super.key, required this.platform, this.signIn = false})
+      : _card = false;
 
   final DevicePlatform platform;
+  final bool signIn;
   final bool _card;
 
   @override
@@ -43,8 +49,9 @@ class WifiHint extends StatelessWidget {
     final kind = platform.kind;
     final device = deviceArg(kind);
     final align = _card ? TextAlign.start : TextAlign.center;
-    final icon =
-        kind == DeviceKind.tv || kind == DeviceKind.mac
+    final icon = signIn
+        ? Icons.wifi_password
+        : kind == DeviceKind.tv || kind == DeviceKind.mac
             ? Icons.lan_outlined
             : Icons.wifi_off;
     final text = Column(
@@ -52,15 +59,16 @@ class WifiHint extends StatelessWidget {
           _card ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l.noWifiTitle(device),
+        Text(signIn ? l.signInTitle : l.noWifiTitle(device),
             style: theme.textTheme.titleMedium, textAlign: align),
         SizedBox(height: _card ? 4 : 8),
-        Text(l.noWifiHint(device),
+        Text(signIn ? l.signInHint : l.noWifiHint(device),
             style: theme.textTheme.bodyMedium, textAlign: align),
         if (canOpenWifiSettings(kind)) ...[
           SizedBox(height: _card ? 12 : 24),
           FilledButton.icon(
-            autofocus: kind == DeviceKind.tv,
+            // Among other things the first of those has the focus.
+            autofocus: kind == DeviceKind.tv && !(signIn && _card),
             icon: const Icon(Icons.settings_outlined),
             label: Text(wifiSettingsLabel(l, kind)),
             onPressed: () => unawaited(platform.openWifiSettings()),
