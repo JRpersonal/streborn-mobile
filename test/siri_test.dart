@@ -172,6 +172,18 @@ void main() {
       }
     });
 
+    test('Siri knows the ways people ask for music', () {
+      final code = File('$siri/SpeakerShortcuts.swift').readAsStringSync();
+      // They must not ask back: all of them resume.
+      final resume = code.split('AppShortcut(').singleWhere(
+          (s) => s.contains('intent: ResumeIntent()'));
+      for (final start in ['Play music', 'Start playing music', 'Start the music']) {
+        for (final word in ['with', 'on', 'in']) {
+          expect(resume, contains('"$start $word \\(.applicationName)"'));
+        }
+      }
+    });
+
     test('every fixed text in the code has a translation, and no other', () {
       final known = read('en', 'Localizable').keys.toSet();
       // Interpolated texts turn into %@ or %lld; which one, the count of

@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "Постав музику на паузу в ${applicationName}";
 "Resume ${speaker} with ${applicationName}" = "Продовж ${speaker} через ${applicationName}";
 "Resume the music with ${applicationName}" = "Продовж музику через ${applicationName}";
+"Play music with ${applicationName}" = "Грай музику через ${applicationName}";
+"Play music on ${applicationName}" = "Відтвори музику через ${applicationName}";
+"Play music in ${applicationName}" = "Відтвори музику в ${applicationName}";
+"Start playing music with ${applicationName}" = "Постав музику через ${applicationName}";
+"Start playing music on ${applicationName}" = "Постав музику в ${applicationName}";
+"Start playing music in ${applicationName}" = "Почни відтворювати музику через ${applicationName}";
+"Start the music with ${applicationName}" = "Увімкни музику через ${applicationName}";
+"Start the music on ${applicationName}" = "Увімкни музику в ${applicationName}";
+"Start the music in ${applicationName}" = "Запусти музику через ${applicationName}";
 "Next track on ${speaker} with ${applicationName}" = "Наступна пісня на ${speaker} через ${applicationName}";
 "Next track with ${applicationName}" = "Наступна пісня через ${applicationName}";
 "Next track on ${applicationName}" = "Перейди до наступної пісні в ${applicationName}";

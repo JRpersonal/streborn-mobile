@@ -49,6 +49,15 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Resume \(\.$speaker) with \(.applicationName)",
         "Resume the music with \(.applicationName)",
+        "Play music with \(.applicationName)",
+        "Play music on \(.applicationName)",
+        "Play music in \(.applicationName)",
+        "Start playing music with \(.applicationName)",
+        "Start playing music on \(.applicationName)",
+        "Start playing music in \(.applicationName)",
+        "Start the music with \(.applicationName)",
+        "Start the music on \(.applicationName)",
+        "Start the music in \(.applicationName)",
       ],
       shortTitle: "Resume", systemImageName: "play.fill")
     AppShortcut(

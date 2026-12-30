@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "${applicationName}の音楽を一時停止して";
 "Resume ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の再生を再開";
 "Resume the music with ${applicationName}" = "${applicationName}で音楽を再開";
+"Play music with ${applicationName}" = "${applicationName}で音楽を再生";
+"Play music on ${applicationName}" = "${applicationName}で音楽を再生して";
+"Play music in ${applicationName}" = "${applicationName}で音楽を流して";
+"Start playing music with ${applicationName}" = "${applicationName}で音楽の再生を始めて";
+"Start playing music on ${applicationName}" = "${applicationName}で音楽の再生を開始して";
+"Start playing music in ${applicationName}" = "${applicationName}で音楽の再生を開始";
+"Start the music with ${applicationName}" = "${applicationName}で音楽をかけて";
+"Start the music on ${applicationName}" = "${applicationName}で音楽をスタート";
+"Start the music in ${applicationName}" = "${applicationName}で音楽を始めて";
 "Next track on ${speaker} with ${applicationName}" = "${applicationName}で${speaker}の次の曲";
 "Next track with ${applicationName}" = "${applicationName}で次の曲";
 "Next track on ${applicationName}" = "${applicationName}で次の曲にして";

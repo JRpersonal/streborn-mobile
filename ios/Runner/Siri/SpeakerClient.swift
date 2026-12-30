@@ -257,9 +257,22 @@ struct SpeakerClient {
   }
 
   /// What the speaker plays from, e.g. `STANDBY`; empty when it did not say.
-  func source(of t: Target) async -> String {
-    guard let data = await get("/api/status", t, timeout: 6) else { return "" }
-    return Self.source(inStatus: String(decoding: data, as: UTF8.self))
+  func source(of t: Target) async -> String { await nowPlaying(of: t).source }
+
+  /// The source, and whether it plays right now. An answer with an age is an
+  /// old one, from a speaker that no longer answers its own agent.
+  func nowPlaying(of t: Target) async -> (source: String, playing: Bool) {
+    guard let r = Self.request(host: t.host, port: t.port, path: "/api/status", timeout: 6),
+      let (data, response) = try? await fetch(r), response.statusCode == 200
+    else { return ("", false) }
+    let xml = String(decoding: data, as: UTF8.self)
+    let old = response.value(forHTTPHeaderField: "X-STR-Status-Age") != nil
+    return (Self.source(inStatus: xml), !old && Self.plays(inStatus: xml))
+  }
+
+  static func plays(inStatus xml: String) -> Bool {
+    xml.range(
+      of: "<playStatus>(PLAY|BUFFERING)_STATE</playStatus>", options: .regularExpression) != nil
   }
 
   static func source(inStatus xml: String) -> String {

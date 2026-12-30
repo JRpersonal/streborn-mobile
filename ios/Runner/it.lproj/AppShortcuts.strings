@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "Metti la musica in pausa su ${applicationName}";
 "Resume ${speaker} with ${applicationName}" = "Riprendi ${speaker} con ${applicationName}";
 "Resume the music with ${applicationName}" = "Riprendi la musica con ${applicationName}";
+"Play music with ${applicationName}" = "Riproduci musica con ${applicationName}";
+"Play music on ${applicationName}" = "Riproduci musica su ${applicationName}";
+"Play music in ${applicationName}" = "Riproduci musica in ${applicationName}";
+"Start playing music with ${applicationName}" = "Metti musica con ${applicationName}";
+"Start playing music on ${applicationName}" = "Metti musica su ${applicationName}";
+"Start playing music in ${applicationName}" = "Metti della musica con ${applicationName}";
+"Start the music with ${applicationName}" = "Avvia la musica con ${applicationName}";
+"Start the music on ${applicationName}" = "Avvia la musica su ${applicationName}";
+"Start the music in ${applicationName}" = "Avvia la musica in ${applicationName}";
 "Next track on ${speaker} with ${applicationName}" = "Brano successivo su ${speaker} con ${applicationName}";
 "Next track with ${applicationName}" = "Brano successivo con ${applicationName}";
 "Next track on ${applicationName}" = "Brano successivo su ${applicationName}";

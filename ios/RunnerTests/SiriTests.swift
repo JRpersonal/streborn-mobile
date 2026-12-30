@@ -228,6 +228,13 @@ final class SpeakerClientTests: XCTestCase {
     let xml = #"<?xml version="1.0"?><nowPlaying deviceID="X" source="STANDBY"><a source="B"/>"#
     XCTAssertEqual(SpeakerClient.source(inStatus: xml), "STANDBY")
     XCTAssertEqual(SpeakerClient.source(inStatus: "<html>"), "")
+    for (state, plays) in [
+      ("PLAY_STATE", true), ("BUFFERING_STATE", true), ("PAUSE_STATE", false),
+      ("STOP_STATE", false),
+    ] {
+      let xml = "<nowPlaying source=\"UPNP\"><playStatus>\(state)</playStatus></nowPlaying>"
+      XCTAssertEqual(SpeakerClient.plays(inStatus: xml), plays, state)
+    }
   }
 }
 
@@ -322,6 +329,21 @@ final class SpeakerIntentTests: XCTestCase {
     } catch { XCTAssertEqual(error as? SpeakerFailure, .switchedOff("Küche")) }
   }
 
+  func testPlayMusicOnASpeakerThatPlays() async throws {
+    speaker.playStatus = "PLAY_STATE"
+    _ = try await ResumeIntent().perform()
+    XCTAssertEqual(speaker.commands, [])
+  }
+
+  func testPlayMusicWithNothingToGoOnWith() async throws {
+    speaker.resumed = "not_playing"
+    do {
+      _ = try await ResumeIntent().perform()
+      XCTFail("nothing plays")
+    } catch { XCTAssertEqual(error as? SpeakerFailure, .refused("Küche")) }
+    XCTAssertEqual(speaker.commands, ["POST /api/resume"])
+  }
+
   func testNoSpeakersYet() async {
     UserDefaults.standard.removeObject(forKey: SpeakerBook.defaultsKey)
     do {
@@ -386,6 +408,8 @@ private final class FakeSpeaker {
   private let queue = DispatchQueue(label: "fake.speaker")
   private var log: [String] = []
   private var _source = "LOCAL_INTERNET_RADIO"
+  private var _playStatus = "PAUSE_STATE"
+  private var _resumed = "playing"
   private var _presets = #"[{"slot":1,"name":"News"},{"slot":9,"name":"Jazz"}]"#
 
   var commands: [String] { queue.sync { log } }
@@ -393,6 +417,14 @@ private final class FakeSpeaker {
   var source: String {
     get { queue.sync { _source } }
     set { queue.sync { _source = newValue } }
+  }
+  var playStatus: String {
+    get { queue.sync { _playStatus } }
+    set { queue.sync { _playStatus = newValue } }
+  }
+  var resumed: String {
+    get { queue.sync { _resumed } }
+    set { queue.sync { _resumed = newValue } }
   }
   var presets: String {
     get { queue.sync { _presets } }
@@ -461,7 +493,10 @@ private final class FakeSpeaker {
     case ("GET", "/api/presets"):
       out = _presets
     case ("GET", "/api/box/volume"): out = #"{"value":20}"#
-    case ("GET", "/api/status"): out = #"<nowPlaying deviceID="x" source="\#(_source)"/>"#
+    case ("GET", "/api/status"):
+      out =
+        #"<nowPlaying deviceID="x" source="\#(_source)"><playStatus>\#(_playStatus)</playStatus></nowPlaying>"#
+    case ("POST", "/api/resume"): out = #"{"status":"\#(_resumed)"}"#
     default: out = "{}"
     }
     let reply =

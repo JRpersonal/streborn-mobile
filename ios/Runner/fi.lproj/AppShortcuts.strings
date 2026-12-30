@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "Keskeytä musiikki sovelluksessa ${applicationName}";
 "Resume ${speaker} with ${applicationName}" = "Jatka kaiuttimessa ${speaker} sovelluksella ${applicationName}";
 "Resume the music with ${applicationName}" = "Jatka musiikkia sovelluksella ${applicationName}";
+"Play music with ${applicationName}" = "Toista musiikkia sovelluksella ${applicationName}";
+"Play music on ${applicationName}" = "Soita musiikkia sovelluksella ${applicationName}";
+"Play music in ${applicationName}" = "Toista musiikkia sovelluksessa ${applicationName}";
+"Start playing music with ${applicationName}" = "Laita musiikkia soimaan sovelluksella ${applicationName}";
+"Start playing music on ${applicationName}" = "Ala soittaa musiikkia sovelluksella ${applicationName}";
+"Start playing music in ${applicationName}" = "Laita musiikkia soimaan sovelluksessa ${applicationName}";
+"Start the music with ${applicationName}" = "Käynnistä musiikki sovelluksella ${applicationName}";
+"Start the music on ${applicationName}" = "Laita musiikki päälle sovelluksella ${applicationName}";
+"Start the music in ${applicationName}" = "Käynnistä musiikki sovelluksessa ${applicationName}";
 "Next track on ${speaker} with ${applicationName}" = "Seuraava kappale kaiuttimessa ${speaker} sovelluksella ${applicationName}";
 "Next track with ${applicationName}" = "Seuraava kappale sovelluksella ${applicationName}";
 "Next track on ${applicationName}" = "Vaihda seuraavaan kappaleeseen sovelluksella ${applicationName}";

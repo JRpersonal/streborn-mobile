@@ -20,6 +20,15 @@
 "Pause the music in ${applicationName}" = "Pauzēt mūziku lietotnē ${applicationName}";
 "Resume ${speaker} with ${applicationName}" = "Turpināt ${speaker} ar ${applicationName}";
 "Resume the music with ${applicationName}" = "Turpināt mūziku ar ${applicationName}";
+"Play music with ${applicationName}" = "Atskaņot mūziku ar ${applicationName}";
+"Play music on ${applicationName}" = "Atskaņot mūziku caur ${applicationName}";
+"Play music in ${applicationName}" = "Atskaņot mūziku lietotnē ${applicationName}";
+"Start playing music with ${applicationName}" = "Sākt atskaņot mūziku ar ${applicationName}";
+"Start playing music on ${applicationName}" = "Sākt atskaņot mūziku caur ${applicationName}";
+"Start playing music in ${applicationName}" = "Sākt atskaņot mūziku lietotnē ${applicationName}";
+"Start the music with ${applicationName}" = "Ieslēgt mūziku ar ${applicationName}";
+"Start the music on ${applicationName}" = "Ieslēgt mūziku caur ${applicationName}";
+"Start the music in ${applicationName}" = "Ieslēgt mūziku lietotnē ${applicationName}";
 "Next track on ${speaker} with ${applicationName}" = "Nākamais ieraksts skaļrunī ${speaker} ar ${applicationName}";
 "Next track with ${applicationName}" = "Nākamais ieraksts ar ${applicationName}";
 "Next track on ${applicationName}" = "Nākamā dziesma ar ${applicationName}";

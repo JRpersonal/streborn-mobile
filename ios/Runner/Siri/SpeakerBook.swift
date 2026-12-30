@@ -172,7 +172,7 @@ enum PhraseBudget {
   static let perStation = 6
   static let perSpeaker = 10
   /// Phrases without a name, and those with a key number times 12.
-  static let fixed = 45
+  static let fixed = 54
 
   /// How many station names Siri can be given next to this many speakers.
   static func stationNames(speakers: Int) -> Int {
