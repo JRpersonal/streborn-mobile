@@ -15,7 +15,7 @@ Appen fungerar med Bose SoundTouch-högtalare som kör det kostnadsfria programm
 
 Vad appen gör
 • Den letar efter dina högtalare på flera sätt samtidigt: högtalarnas meddelanden i nätverket, listan som varje högtalare har över de andra och en snabb kontroll av varje adress i ditt wifi.
-• Den minns högtalarna den har sett och öppnar den du använde senast.
+• Den minns högtalarna den har sett. Har du bara en öppnar den den direkt.
 • Den öppnar högtalarens egen fjärrkontrollsida: spela och pausa, volym, snabbvalsknappar, stationssökning, din egen musik och grupper.
 • Om en högtalare inte hittas kan du lägga till den med dess adress.
 

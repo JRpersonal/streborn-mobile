@@ -73,6 +73,44 @@ class SpeakerRegistry extends ChangeNotifier {
     }
   }
 
+  /// How much longer than the others a speaker must have been away before
+  /// [onlySpeaker] takes it for sold or packed away.
+  static const goneAfter = Duration(days: 30);
+
+  /// The newest sighting from an earlier session. "Away" is measured against
+  /// it, not against today: after a long holiday every speaker is long unseen.
+  DateTime? _newestRemembered;
+
+  bool _gone(Speaker s) {
+    final seen = s.lastSeen, newest = _newestRemembered;
+    return !s.verified &&
+        seen != null &&
+        newest != null &&
+        newest.difference(seen) > goneAfter;
+  }
+
+  /// The one speaker of this home, answering or not; null when there is none
+  /// or a choice. A stereo pair is one speaker, here also as remembered from
+  /// last time, and then it is the half that takes the commands. A speaker
+  /// long gone does not count until it answers again.
+  Speaker? get onlySpeaker {
+    final known = [for (final s in _items) if (!_gone(s)) s];
+    if (known.length == 1) return known.single;
+    if (known.length != 2) return null;
+    final [a, b] = known;
+    // Remembered, both must say so: a half that has answered meanwhile and is
+    // in no pair any more has dropped its memory of it.
+    final p = a.pair ??
+        b.pair ??
+        (b.rememberedPair == null ? null : a.rememberedPair);
+    if (p == null ||
+        !a.ids.any(p.memberIds.contains) ||
+        !b.ids.any(p.memberIds.contains)) {
+      return null;
+    }
+    return a.ids.contains(p.masterId) ? a : b;
+  }
+
   bool get isEmpty => _items.isEmpty;
   bool get anyVerified => _items.any((s) => s.verified);
 
@@ -94,6 +132,10 @@ class SpeakerRegistry extends ChangeNotifier {
   void addRemembered(Iterable<Speaker> remembered) {
     var changed = false;
     for (final r in remembered) {
+      final seen = r.lastSeen, newest = _newestRemembered;
+      if (seen != null && (newest == null || seen.isAfter(newest))) {
+        _newestRemembered = seen;
+      }
       final existing = find(r);
       if (existing == null) {
         r.verified = false;
@@ -107,6 +149,10 @@ class SpeakerRegistry extends ChangeNotifier {
       if (existing.name.isEmpty) existing.name = r.name;
       if (existing.model.isEmpty) existing.model = r.model;
       if (existing.pair == null) existing.rememberedPair ??= r.rememberedPair;
+      final before = existing.lastSeen;
+      if (seen != null && (before == null || seen.isAfter(before))) {
+        existing.lastSeen = seen;
+      }
       changed = true;
     }
     if (changed) notifyListeners();

@@ -6,7 +6,7 @@ Funciona com caixas de som Bose SoundTouch que tenham o software gratuito STR.
 
 O que o app faz
 • Procura suas caixas de som de várias formas ao mesmo tempo: os avisos que elas enviam na rede, a lista que cada caixa guarda das outras e uma verificação rápida de cada endereço do seu Wi-Fi.
-• Lembra das caixas que já viu e abre a última que você usou.
+• Lembra das caixas que já viu. Se você tem só uma, abre essa caixa na hora.
 • Abre a página de controle da própria caixa: reproduzir e pausar, volume, teclas de memória, busca de estações, sua própria música e grupos.
 • Se uma caixa não for encontrada, você pode adicioná-la pelo endereço.
 

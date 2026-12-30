@@ -6,7 +6,7 @@ ST Reborn, ev ağında STR çalışan hoparlörleri bulur ve uzaktan kumandalar�
 
 Uygulama ne yapar
 • Hoparlörlerini aynı anda birkaç yoldan arar: hoparlörlerin ağdaki duyuruları, her hoparlörün diğerleri için tuttuğu liste ve Wi-Fi ağındaki her adresin hızlı bir kontrolü.
-• Gördüğü hoparlörleri hatırlar ve en son kullandığını açar.
+• Gördüğü hoparlörleri hatırlar. Yalnızca bir hoparlörün varsa onu hemen açar.
 • Hoparlörün kendi kumanda sayfasını açar: oynat ve duraklat, ses düzeyi, hazır tuşlar, istasyon arama, kendi müziğin ve gruplar.
 • Bir hoparlör bulunamazsa adresiyle ekleyebilirsin.
 

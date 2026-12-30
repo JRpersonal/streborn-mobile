@@ -6,7 +6,7 @@ Elle fonctionne avec les enceintes Bose SoundTouch équipées du logiciel gratui
 
 Ce que fait l'app
 • Elle cherche vos enceintes de plusieurs façons à la fois : les annonces des enceintes sur le réseau, la liste que chaque enceinte tient des autres et une vérification rapide de chaque adresse de votre Wi-Fi.
-• Elle retient les enceintes déjà vues et ouvre la dernière utilisée.
+• Elle retient les enceintes déjà vues. Si vous n'en avez qu'une, elle l'ouvre directement.
 • Elle ouvre la page de commande de l'enceinte : lecture et pause, volume, touches de présélection, recherche de stations, votre propre musique et les groupes.
 • Si une enceinte n'est pas trouvée, vous pouvez l'ajouter par son adresse.
 

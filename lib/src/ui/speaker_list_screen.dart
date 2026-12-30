@@ -39,16 +39,28 @@ class SpeakerListScreen extends StatefulWidget {
 }
 
 class _SpeakerListScreenState extends State<SpeakerListScreen> {
-  /// How long after start the last chosen speaker may still auto-open. Past
-  /// that the user is looking at the list and a page popping up would be a
-  /// surprise.
+  /// How long after start a speaker may still open by itself: the only one
+  /// there is, or the one tapped while Wi-Fi was off. Past that the user is
+  /// looking at the list and a page popping up would be a surprise.
   static const _autoOpenWindow = Duration(seconds: 8);
+
+  /// How long the only known speaker waits, once it has answered, for a second
+  /// one to show up. Opening ends the search, so a new speaker the first one
+  /// knows about would otherwise never get onto the list.
+  static const _secondSpeakerGrace = Duration(milliseconds: 500);
 
   late final AppLifecycleListener _life;
   bool _onSpeaker = false;
   bool _userActed = false;
-  Speaker? _lastChosen;
+
+  /// A speaker was opened in an earlier session. Before that the list comes
+  /// first, whatever is on it.
+  bool _openedBefore = false;
+
+  /// Tapped while Wi-Fi was off: opens once it answers.
+  Speaker? _tapped;
   Timer? _autoOpenTimer;
+  Timer? _graceTimer;
   bool _wasOffline = false;
 
   /// Wi-Fi is back, but the traffic does not go over it yet.
@@ -66,6 +78,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
     super.initState();
     _life = AppLifecycleListener(
       onHide: () {
+        _endGrace();
         if (!_onSpeaker) unawaited(_c.stop());
       },
       onShow: () {
@@ -80,14 +93,13 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   }
 
   Future<void> _boot() async {
+    Speaker? last;
     try {
-      _lastChosen = await _c.loadLastChosen();
-    } catch (_) {
-      _lastChosen = null;
-    }
+      last = await _c.loadLastChosen();
+    } catch (_) {}
     if (!mounted) return;
-    final last = _lastChosen;
     if (last != null) {
+      _openedBefore = true;
       // Make sure it is on the list (and so re-verified) even if the
       // remembered list lost it.
       _c.registry.addRemembered([last]);
@@ -103,7 +115,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   }
 
   /// Wi-Fi is back: carry on where the hint stood in the way, with the
-  /// speaker tapped meanwhile or the last one.
+  /// speaker tapped meanwhile or the only one.
   void _onNetwork() {
     final offline = _c.network.missing;
     if (_wasOffline && !offline && mounted) {
@@ -120,24 +132,54 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   }
 
   void _carryOn() {
-    if (_lastChosen != null && !_userActed && !_onSpeaker && mounted) {
+    if ((_tapped != null || _openedBefore) &&
+        !_userActed &&
+        !_onSpeaker &&
+        mounted) {
       _startAutoOpen();
     }
   }
 
   void _checkAutoOpen() {
-    final last = _lastChosen;
-    if (last == null || _userActed || _onSpeaker || !mounted) return;
-    for (final s in _c.registry.speakers) {
-      if (s.verified && s.sameSpeaker(last)) {
-        _endAutoOpen();
-        unawaited(_open(s));
-        return;
-      }
+    if (_userActed || _onSpeaker || !mounted) return;
+    final tapped = _tapped;
+    if (tapped != null) {
+      final s = _c.registry.find(tapped);
+      if (s != null && s.verified) unawaited(_open(s));
+      return;
+    }
+    if (_onlySpeaker == null) {
+      _endGrace();
+    } else {
+      _graceTimer ??= Timer(_secondSpeakerGrace, () {
+        _graceTimer = null;
+        final s = _onlySpeaker;
+        if (s != null && !_userActed && !_onSpeaker && mounted) {
+          unawaited(_open(s));
+        }
+      });
     }
   }
 
+  /// The speaker that opens without a tap: the only one of this home, known
+  /// from an earlier session and answering now. With more than one the app
+  /// stays in the list.
+  Speaker? get _onlySpeaker {
+    final s = _c.registry.onlySpeaker;
+    return s != null &&
+            s.verified &&
+            s.sources.contains(DiscoverySource.lastKnown)
+        ? s
+        : null;
+  }
+
+  void _endGrace() {
+    _graceTimer?.cancel();
+    _graceTimer = null;
+  }
+
   void _endAutoOpen() {
+    _endGrace();
     _autoOpenTimer?.cancel();
     _autoOpenTimer = null;
     _c.registry.removeListener(_checkAutoOpen);
@@ -153,6 +195,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
 
   Future<void> _open(Speaker s) async {
     _userActed = true;
+    _tapped = null;
     _endAutoOpen();
     _onSpeaker = true;
     await _c.stop();
@@ -173,7 +216,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   }
 
   /// The user moved to another speaker on the phone page itself: that one
-  /// is now the last chosen, so the next start opens it.
+  /// is now the last chosen.
   Future<Speaker?> _switchedTo(Uri page) async {
     final s = await _c.speakerAt(page.host, page.port);
     if (s != null) unawaited(_c.rememberChosen(s));
@@ -208,7 +251,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
   /// still asked, in case the hint is wrong, and opens once Wi-Fi is back.
   Future<void> _tapOffline(Speaker s) async {
     _userActed = false;
-    _lastChosen = s;
+    _tapped = s;
     final l = AppLocalizations.of(context);
     final kind = _c.platform.kind;
     ScaffoldMessenger.of(context)
@@ -227,7 +270,7 @@ class _SpeakerListScreenState extends State<SpeakerListScreen> {
         mounted &&
         !_userActed &&
         !_onSpeaker &&
-        _lastChosen?.sameSpeaker(s) == true) {
+        _tapped?.sameSpeaker(s) == true) {
       await _open(v);
     }
   }
