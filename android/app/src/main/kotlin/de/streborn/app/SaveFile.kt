@@ -22,9 +22,12 @@ class SaveFile(private val activity: Activity) {
     private val pending get() = File(activity.cacheDir, "save-pending")
     private var result: MethodChannel.Result? = null
 
+    /** From the question until the file is written: both use [pending]. */
+    private var busy = false
+
     /** Answers "saved", "cancelled", "failed" or "unavailable" (no dialog). */
     fun start(name: String?, mime: String?, bytes: ByteArray?, result: MethodChannel.Result) {
-        if (name == null || bytes == null || this.result != null) {
+        if (name == null || bytes == null || busy) {
             result.success("failed")
             return
         }
@@ -37,43 +40,54 @@ class SaveFile(private val activity: Activity) {
                     .putExtra(Intent.EXTRA_TITLE, name),
                 REQUEST,
             )
+            busy = true
             this.result = result
-        } catch (_: ActivityNotFoundException) {
-            result.success("unavailable")
-        } catch (_: SecurityException) {
-            result.success("unavailable")
-        } catch (_: IOException) {
-            result.success("failed")
+        } catch (e: Exception) {
+            pending.delete()
+            val noDialog = e is ActivityNotFoundException || e is SecurityException
+            result.success(if (noDialog) "unavailable" else "failed")
         }
     }
 
     fun onResult(resultCode: Int, data: Intent?) {
-        val answer = result
-        result = null
         val target = data?.data
         if (resultCode != Activity.RESULT_OK || target == null) {
-            pending.delete()
-            answer?.success("cancelled")
+            finish("cancelled")
             return
         }
+        // Also set here: Android may have started the app again for this answer.
+        busy = true
         // The chosen folder may be a cloud drive, so not on the main thread.
         thread {
             val saved = write(target)
-            pending.delete()
-            activity.runOnUiThread { answer?.success(if (saved) "saved" else "failed") }
+            activity.runOnUiThread { finish(if (saved) "saved" else "failed") }
         }
+    }
+
+    private fun finish(outcome: String) {
+        val answer = result
+        result = null
+        pending.delete()
+        busy = false
+        answer?.success(outcome)
     }
 
     private fun write(target: Uri): Boolean {
         val resolver = activity.contentResolver
+        var opened = false
         return try {
-            // "wt": a file the user chose to replace must not keep its old end.
-            val out = resolver.openOutputStream(target, "wt") ?: throw IOException("no stream")
-            out.use { o -> pending.inputStream().use { it.copyTo(o) } }
+            // The content first: opening the target empties it, and it may be
+            // a file the user chose to replace.
+            pending.inputStream().use { content ->
+                // "wt": such a file must not keep its old end.
+                val out = resolver.openOutputStream(target, "wt") ?: throw IOException("no stream")
+                opened = true
+                out.use { content.copyTo(it) }
+            }
             true
         } catch (_: Exception) {
-            // The dialog has created the file already; do not leave it empty.
-            runCatching { DocumentsContract.deleteDocument(resolver, target) }
+            // Half a file is of no use. One that never opened is untouched.
+            if (opened) runCatching { DocumentsContract.deleteDocument(resolver, target) }
             false
         }
     }
