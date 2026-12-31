@@ -92,8 +92,11 @@ struct SpeakerClient {
 
   typealias Fetch = (URLRequest) async throws -> (Data, HTTPURLResponse)
 
-  var fetch: Fetch = SpeakerClient.urlSessionFetch
-  var search: (Set<String>) async -> Search = BonjourSearch.find
+  /// What the intents send with; a variable for the tests only.
+  static var standardFetch: Fetch = urlSessionFetch
+
+  var fetch: Fetch = SpeakerClient.standardFetch
+  var search: (Set<String>) async -> Search = { await BonjourSearch.find(ids: $0) }
   var onWifi: () async -> Bool = NetworkState.onLocalNetwork
 
   /// A speaker that answered with the right identity.
@@ -325,9 +328,11 @@ struct SpeakerClient {
 enum BonjourSearch {
   static let searchTime: TimeInterval = 3.5
 
-  static func find(ids: Set<String>) async -> SpeakerClient.Search {
+  static func find(ids: Set<String>, within time: TimeInterval = searchTime) async
+    -> SpeakerClient.Search
+  {
     await withCheckedContinuation { done in
-      Run(ids: ids, done: { done.resume(returning: $0) }).start()
+      Run(ids: ids, done: { done.resume(returning: $0) }).start(within: time)
     }
   }
 
@@ -353,7 +358,7 @@ enum BonjourSearch {
       self.done = done
     }
 
-    func start() {
+    func start(within time: TimeInterval) {
       browser.stateUpdateHandler = { state in
         switch state {
         case .waiting(.dns(-65570)), .failed(.dns(-65570)):
@@ -377,7 +382,7 @@ enum BonjourSearch {
         }
       }
       browser.start(queue: queue)
-      queue.asyncAfter(deadline: .now() + BonjourSearch.searchTime) { self.finish(.notFound) }
+      queue.asyncAfter(deadline: .now() + time) { self.finish(.notFound) }
     }
 
     /// Network.framework names a service's address only on a connection.
