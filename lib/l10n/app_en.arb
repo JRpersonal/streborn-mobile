@@ -116,6 +116,12 @@
   "aboutWebsite": "st-reborn.de",
   "aboutLicenses": "Open-source licenses",
   "fileCopied": "The share menu did not open, so the file's content was copied to the clipboard. Paste it into your message.",
+  "fileSaveHere": "{device, select, tablet{Save to this tablet} tv{Save to this TV} other{Save to this phone}}",
+  "@fileSaveHere": {
+    "placeholders": { "device": { "type": "String" } }
+  },
+  "fileShare": "Share",
+  "fileSaved": "File saved.",
   "fileSaveFailed": "The file could not be saved. Try again in a moment.",
   "localNetworkDenied": "{device, select, mac{ST Reborn may not use the local network, so it cannot reach your speakers. Allow it in System Settings > Privacy & Security > Local Network.} other{ST Reborn may not use the local network, so it cannot reach your speakers. Allow it in Settings > Privacy & Security > Local Network.}}",
   "@localNetworkDenied": {
