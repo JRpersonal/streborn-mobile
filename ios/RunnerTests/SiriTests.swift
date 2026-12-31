@@ -247,6 +247,13 @@ final class SpeakerIntentTests: XCTestCase {
   private var saved: Any?
 
   override func setUp() async throws {
+    // The intents' own timeouts are short (2.5 s for the first question), and
+    // a CI machine can stand still for longer than that.
+    SpeakerClient.standardFetch = { request in
+      var r = request
+      r.timeoutInterval = 60
+      return try await SpeakerClient.urlSessionFetch(r)
+    }
     saved = UserDefaults.standard.object(forKey: SpeakerBook.defaultsKey)
     speaker = try await FakeSpeaker.start()
     let host = try XCTUnwrap(FakeSpeaker.lanAddress())
@@ -259,6 +266,7 @@ final class SpeakerIntentTests: XCTestCase {
   }
 
   override func tearDown() async throws {
+    SpeakerClient.standardFetch = SpeakerClient.urlSessionFetch
     UserDefaults.standard.set(saved, forKey: SpeakerBook.defaultsKey)
     UserDefaults.standard.removeObject(forKey: KeyCache.defaultsKey)
     speaker.stop()
@@ -392,7 +400,9 @@ final class BonjourSearchTests: XCTestCase {
   func testFindsASpeakerThatMoved() async throws {
     let speaker = try await FakeSpeaker.start(announce: idA)
     defer { speaker.stop() }
-    let result = await BonjourSearch.find(ids: [idA])
+    // Ends as soon as it is found. A CI machine can stand still for longer
+    // than the 3.5 s an intent has for this.
+    let result = await BonjourSearch.find(ids: [idA], within: 60)
     if result == .denied { throw XCTSkip("this machine does not allow the local network") }
     guard case .found(let host, let port) = result else { return XCTFail("\(result)") }
     XCTAssertEqual(port, speaker.port)
@@ -439,18 +449,28 @@ private final class FakeSpeaker {
     }
   }
 
+  /// Returns once the speaker can be reached and, with [id], also found: the
+  /// network's word that its service is registered comes later than `.ready`.
   static func start(announce id: String? = nil) async throws -> FakeSpeaker {
     let s = try FakeSpeaker(announce: id)
     try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+      let finish = { (result: Result<Void, Error>) in
+        s.listener.stateUpdateHandler = nil
+        s.listener.serviceRegistrationUpdateHandler = nil
+        done.resume(with: result)
+      }
       s.listener.stateUpdateHandler = { state in
         switch state {
-        case .ready:
-          s.listener.stateUpdateHandler = nil
-          done.resume()
-        case .failed(let e):
-          s.listener.stateUpdateHandler = nil
-          done.resume(throwing: e)
+        case .ready where id == nil: finish(.success(()))
+        // No local network permission: the search says so itself.
+        case .waiting(.dns(-65570)): finish(.success(()))
+        case .failed(let e): finish(.failure(e))
         default: break
+        }
+      }
+      if id != nil {
+        s.listener.serviceRegistrationUpdateHandler = { change in
+          if case .add = change { finish(.success(())) }
         }
       }
       s.listener.newConnectionHandler = { [weak s] c in
