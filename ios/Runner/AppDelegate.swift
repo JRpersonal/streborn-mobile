@@ -28,7 +28,7 @@ import UIKit
   }
 
   static func registerPlugins(with registry: FlutterPluginRegistry) {
-    GeneratedPluginRegistrant.register(with: registry)
+    GeneratedPluginRegistrant.register(with: LateCallSafeRegistry(registry))
     WebViewKeeper.keep(registry)
   }
 }
@@ -56,6 +56,140 @@ enum WebViewKeeper {
       return
     }
     kept.append(registrar)
+  }
+}
+
+/// Registers the plugins like the registry it wraps, but gives the web view
+/// plugin a [LateCallSafeMessenger].
+///
+/// Flutter picks the handler of a message on the Dart side and runs it later
+/// on the main queue. When iOS closes the scene in between, the web view plugin
+/// has already forgotten its web views, does not find the one the message names
+/// and ends the app with a failed cast ("getUrl" while the app is closed).
+final class LateCallSafeRegistry: NSObject, FlutterPluginRegistry {
+  private let registry: FlutterPluginRegistry
+
+  init(_ registry: FlutterPluginRegistry) {
+    self.registry = registry
+  }
+
+  func registrar(forPlugin pluginKey: String) -> FlutterPluginRegistrar? {
+    let registrar = registry.registrar(forPlugin: pluginKey)
+    guard pluginKey == "WebViewFlutterPlugin" else { return registrar }
+    return registrar.map(LateCallSafeRegistrar.init)
+  }
+
+  func hasPlugin(_ pluginKey: String) -> Bool {
+    registry.hasPlugin(pluginKey)
+  }
+
+  func valuePublished(byPlugin pluginKey: String) -> NSObject? {
+    registry.valuePublished(byPlugin: pluginKey)
+  }
+}
+
+/// A plugin's registrar with a [LateCallSafeMessenger]; the rest is passed on.
+final class LateCallSafeRegistrar: NSObject, FlutterPluginRegistrar {
+  private let registrar: FlutterPluginRegistrar
+  private let safeMessenger: LateCallSafeMessenger
+
+  init(_ registrar: FlutterPluginRegistrar) {
+    self.registrar = registrar
+    safeMessenger = LateCallSafeMessenger(registrar.messenger())
+  }
+
+  func messenger() -> FlutterBinaryMessenger { safeMessenger }
+
+  var engineIdentifier: Int64 { registrar.engineIdentifier }
+  var viewController: UIViewController? { registrar.viewController }
+
+  func textures() -> FlutterTextureRegistry { registrar.textures() }
+
+  func register(_ factory: FlutterPlatformViewFactory, withId factoryId: String) {
+    registrar.register(factory, withId: factoryId)
+  }
+
+  func register(
+    _ factory: FlutterPlatformViewFactory, withId factoryId: String,
+    gestureRecognizersBlockingPolicy policy: FlutterPlatformViewGestureRecognizersBlockingPolicy
+  ) {
+    registrar.register(factory, withId: factoryId, gestureRecognizersBlockingPolicy: policy)
+  }
+
+  func publish(_ value: NSObject) { registrar.publish(value) }
+
+  func addMethodCallDelegate(_ delegate: FlutterPlugin, channel: FlutterMethodChannel) {
+    registrar.addMethodCallDelegate(delegate, channel: channel)
+  }
+
+  func addApplicationDelegate(_ delegate: FlutterPlugin) {
+    registrar.addApplicationDelegate(delegate)
+  }
+
+  func addSceneDelegate(_ delegate: FlutterSceneLifeCycleDelegate) {
+    registrar.addSceneDelegate(delegate)
+  }
+
+  func lookupKey(forAsset asset: String) -> String { registrar.lookupKey(forAsset: asset) }
+
+  func lookupKey(forAsset asset: String, fromPackage package: String) -> String {
+    registrar.lookupKey(forAsset: asset, fromPackage: package)
+  }
+
+  func valuePublished(byPlugin pluginKey: String) -> NSObject? {
+    registrar.valuePublished(byPlugin: pluginKey)
+  }
+}
+
+/// Answers a message whose handler was taken away while it waited for the main
+/// queue as if it had come after that: with nothing, which reaches Dart as a
+/// PlatformException. Handlers are set and run on the main thread only.
+final class LateCallSafeMessenger: NSObject, FlutterBinaryMessenger {
+  private final class Entry {
+    var valid = true
+  }
+
+  private let messenger: FlutterBinaryMessenger
+  private var byChannel: [String: Entry] = [:]
+  private var byConnection: [FlutterBinaryMessengerConnection: Entry] = [:]
+
+  init(_ messenger: FlutterBinaryMessenger) {
+    self.messenger = messenger
+  }
+
+  func setMessageHandlerOnChannel(
+    _ channel: String, binaryMessageHandler handler: FlutterBinaryMessageHandler? = nil
+  ) -> FlutterBinaryMessengerConnection {
+    byChannel.removeValue(forKey: channel)?.valid = false
+    guard let handler = handler else {
+      return messenger.setMessageHandlerOnChannel(channel, binaryMessageHandler: nil)
+    }
+    let entry = Entry()
+    byChannel[channel] = entry
+    let connection = messenger.setMessageHandlerOnChannel(channel) { message, reply in
+      guard entry.valid else {
+        reply(nil)
+        return
+      }
+      handler(message, reply)
+    }
+    byConnection[connection] = entry
+    return connection
+  }
+
+  func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {
+    byConnection.removeValue(forKey: connection)?.valid = false
+    messenger.cleanUpConnection(connection)
+  }
+
+  func send(onChannel channel: String, message: Data?) {
+    messenger.send(onChannel: channel, message: message)
+  }
+
+  func send(
+    onChannel channel: String, message: Data?, binaryReply callback: FlutterBinaryReply? = nil
+  ) {
+    messenger.send(onChannel: channel, message: message, binaryReply: callback)
   }
 }
 
