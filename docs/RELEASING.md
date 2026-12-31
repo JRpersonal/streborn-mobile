@@ -15,6 +15,11 @@ listing itself (texts, privacy answers, review notes) is in
 `versionCode`, iOS `CFBundleVersion`) and must go up with **every** upload to
 either store, also for a build that only goes to testers.
 
+Once Apple has released `x.y.z`, it takes no further build of that version, not
+even for TestFlight. Raise `x.y.z` in `pubspec.yaml` and
+`lib/src/app_version.dart` before the next upload (1.0.0 went public on 31 December
+2026, so builds after it are 1.0.1).
+
 Nothing in this repository holds a key. No key has been generated for it;
 the owner creates them as described below and keeps them outside the repo.
 
