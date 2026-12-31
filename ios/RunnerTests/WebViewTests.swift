@@ -57,21 +57,40 @@ final class WebViewTests: XCTestCase {
     let registrar = try XCTUnwrap(plugin.proxyApiRegistrar)
     let webView = WKWebView()
     registrar.instanceManager.addDartCreatedInstance(webView, withIdentifier: 7)
+    registrar.instanceManager.addDartCreatedInstance(
+      webView.configuration.userContentController, withIdentifier: 8)
 
-    let onItsWay = try XCTUnwrap(
-      engine.handlers["dev.flutter.pigeon.webview_flutter_wkwebview.UIViewWKWebView.getUrl"])
-    // As Dart encodes it: a list of one item, the object with the number 7.
-    let message = Data([12, 1, 128, 3, 7, 0, 0, 0])
-    var replies: [Data?] = []
-    onItsWay(message) { replies.append($0) }
-    XCTAssertEqual(replies.count, 1)
-    XCTAssertNotNil(replies.first ?? nil, "the message is not understood")
+    // As Dart encodes them: a list of the object, by its number, and what the
+    // call takes. A read, one with an answer that comes later (the call of a
+    // user's crash report), and one to another object than the web view.
+    let calls: [(name: String, message: Data)] = [
+      ("UIViewWKWebView.getUrl", Data([12, 1, 128, 3, 7, 0, 0, 0])),
+      (
+        "UIViewWKWebView.evaluateJavaScript",
+        Data([12, 2, 128, 3, 7, 0, 0, 0, 7, 3]) + Data("1+1".utf8)
+      ),
+      ("WKUserContentController.removeAllUserScripts", Data([12, 1, 128, 3, 8, 0, 0, 0])),
+    ]
+    let onTheirWay = try calls.map { call in
+      try XCTUnwrap(
+        engine.handlers["dev.flutter.pigeon.webview_flutter_wkwebview.\(call.name)"], call.name)
+    }
+    for (call, run) in zip(calls, onTheirWay) {
+      let answered = expectation(description: call.name)
+      run(call.message) { reply in
+        XCTAssertNotNil(reply, "\(call.name): the message is not understood")
+        answered.fulfill()
+      }
+      wait(for: [answered], timeout: 60)
+    }
 
     let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first)
     (plugin as FlutterSceneLifeCycleDelegate).sceneDidDisconnect?(scene)
-    onItsWay(message) { replies.append($0) }
-    XCTAssertEqual(replies.count, 2)
-    XCTAssertNil(replies.last ?? nil)
+    for (call, run) in zip(calls, onTheirWay) {
+      var replies: [Data?] = []
+      run(call.message) { replies.append($0) }
+      XCTAssertEqual(replies, [nil], call.name)
+    }
     withExtendedLifetime(registrar) {}
   }
 
