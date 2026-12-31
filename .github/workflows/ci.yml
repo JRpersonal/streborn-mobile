@@ -251,7 +251,13 @@ jobs:
             -destination "platform=iOS Simulator,id=$id" \
             -derivedDataPath build/siri-tests \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
-            > xcodebuild.log 2>&1 || { tail -150 xcodebuild.log; exit 1; }
+            > xcodebuild.log 2>&1 || {
+              tail -150 xcodebuild.log
+              # Last, as the web views' own lines fill the end of the log.
+              echo "== What failed"
+              grep -E "\.swift:[0-9]+: error:|^Test Case .* failed|Restarting after" xcodebuild.log
+              exit 1
+            }
           grep -E "Test (Case|run|Suite)|Executed" xcodebuild.log
 
       # A real crash of the real app, then a second start that has to find the
