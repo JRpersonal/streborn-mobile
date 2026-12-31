@@ -304,6 +304,95 @@ void main() {
       expect(utf8.decode(shared!.bytes), '{"a":1}');
     });
 
+    group('on Android a file can be saved or shared', () {
+      late StaticDevicePlatform device;
+      var shares = 0;
+
+      Future<void> sendFile(WidgetTester tester,
+          {DeviceKind kind = DeviceKind.android, Locale? locale}) async {
+        shares = 0;
+        device = StaticDevicePlatform(kind);
+        await pumpScreen(tester, device: device, locale: locale,
+            shareFile: (_, _) async {
+          shares++;
+          return true;
+        });
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        platform.controller!.channels['STRebornApp']!(jsonEncode({
+          'type': 'save',
+          'name': 'd.json',
+          'mime': 'application/json',
+          'text': '{"a":1}',
+        }));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('saved', (tester) async {
+        await sendFile(tester);
+        await tester.tap(find.text('Save to this phone'));
+        await tester.pumpAndSettle();
+        expect(device.savedNames, ['d.json']);
+        expect(find.text('File saved.'), findsOneWidget);
+        expect(shares, 0);
+      });
+
+      testWidgets('shared', (tester) async {
+        await sendFile(tester);
+        await tester.tap(find.text('Share'));
+        await tester.pumpAndSettle();
+        expect(shares, 1);
+        expect(device.savedNames, isEmpty);
+      });
+
+      testWidgets('a closed save dialog asks again, a closed question ends it',
+          (tester) async {
+        await sendFile(tester);
+        device.saveAnswers = [SaveOutcome.cancelled];
+        await tester.tap(find.text('Save to this phone'));
+        await tester.pumpAndSettle();
+        expect(find.text('Share'), findsOneWidget);
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        expect(find.text('Share'), findsNothing);
+        expect(find.text('File saved.'), findsNothing);
+        expect(shares, 0);
+      });
+
+      testWidgets('without a save dialog it is shared', (tester) async {
+        await sendFile(tester, kind: DeviceKind.tv);
+        device.saveAnswers = [SaveOutcome.unavailable];
+        await tester.tap(find.text('Save to this TV'));
+        await tester.pumpAndSettle();
+        expect(shares, 1);
+      });
+
+      testWidgets('a failed save says so', (tester) async {
+        await sendFile(tester);
+        device.saveAnswers = [SaveOutcome.failed];
+        await tester.tap(find.text('Save to this phone'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('could not be saved'), findsOneWidget);
+        expect(shares, 0);
+      });
+
+      testWidgets('Apple goes straight to its share sheet', (tester) async {
+        await sendFile(tester, kind: DeviceKind.iphone);
+        expect(shares, 1);
+        expect(find.text('Share'), findsNothing);
+      });
+
+      testWidgets('fits a 320 px phone with large text', (tester) async {
+        tester.view.physicalSize = const Size(320, 480);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await sendFile(tester, locale: const Locale('de'));
+        expect(find.text('Auf diesem Handy speichern'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
     testWidgets('without a share sheet a text file goes to the clipboard', (
       tester,
     ) async {

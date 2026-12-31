@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
     private val networks by lazy {
         Networks(applicationContext) { channel?.invokeMethod("networks", it) }
     }
+    private val saveFile by lazy { SaveFile(this) }
     private val crashReports by lazy { CrashReports(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,6 +69,9 @@ class MainActivity : FlutterActivity() {
                     }
                     "networks" -> result.success(networks.start())
                     "openWifiSettings" -> result.success(openWifiSettings())
+                    "saveFile" -> saveFile.start(
+                        call.argument("name"), call.argument("mime"), call.argument("bytes"), result
+                    )
                     "isTv" -> result.success(isTv())
                     "fromStore" -> result.success(isFromPlay())
                     // 600 dp on the short side is Android's own line for a tablet.
@@ -76,6 +80,13 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SaveFile.REQUEST) saveFile.onResult(resultCode, data)
+        else super.onActivityResult(requestCode, resultCode, data)
     }
 
     /** The app asks again when it is back in front (HomeNetwork.check). */

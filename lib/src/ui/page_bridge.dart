@@ -102,7 +102,7 @@ const donationHidingCss =
 ///    which a web view silently ignores. The script catches that click (also
 ///    a programmatic `a.click()` on a detached link), reads the blob and posts
 ///    it as `{"type":"save","name":…,"mime":…,"data":<base64>}`; the app then
-///    offers the system share sheet.
+///    offers to save or share it.
 ///  * Reports the picked layout as `{"type":"layout","value":"0"|"1"}`, at
 ///    the load and whenever a tap changed it.
 String pageScript() => '''

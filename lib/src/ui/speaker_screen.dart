@@ -20,7 +20,7 @@ import 'page_layout.dart';
 import 'remote_nav.dart';
 import 'wifi_hint.dart';
 
-/// Hands a file from the page to the user (the system share sheet). Returns
+/// Shares a file from the page (the system share sheet). Returns
 /// false when that did not work. [origin] is where an iPad or Mac anchors
 /// the share popover.
 typedef FileSharer = Future<bool> Function(SaveFileRequest file, Rect? origin);
@@ -453,6 +453,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       case SaveFileFailed():
         messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
       case SaveFileRequest():
+        if (await _saveHere(msg, l, messenger) || !mounted) return;
         var ok = false;
         try {
           ok = await widget.shareFile(msg, _shareOrigin());
@@ -469,6 +470,64 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
         } else {
           messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
         }
+    }
+  }
+
+  /// Asks whether to save the file on this device or to share it. Android's
+  /// share sheet cannot save a file, so somebody who wants to attach it in the
+  /// browser had no way to get at it (streborn#2962); Apple's can. False when
+  /// it is to be shared.
+  Future<bool> _saveHere(SaveFileRequest file, AppLocalizations l,
+      ScaffoldMessengerState messenger) async {
+    final platform = widget.platform;
+    if (platform == null || platform.kind.isApple) return false;
+    for (;;) {
+      if (!mounted) return true;
+      final save = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (ctx) => SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                  child: Text(file.name, textDirection: TextDirection.ltr,
+                      style: Theme.of(ctx).textTheme.bodySmall),
+                ),
+                ListTile(
+                  autofocus: platform.kind == DeviceKind.tv,
+                  leading: const Icon(Icons.save_alt),
+                  title: Text(l.fileSaveHere(platform.kind.name)),
+                  onTap: () => Navigator.pop(ctx, true),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.share_outlined),
+                  title: Text(l.fileShare),
+                  onTap: () => Navigator.pop(ctx, false),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      if (save == null) return true; // closed: neither of the two
+      if (!save) return false;
+      switch (await platform.saveFile(file.name, file.mime, file.bytes)) {
+        case SaveOutcome.saved:
+          messenger.showSnackBar(SnackBar(content: Text(l.fileSaved)));
+          return true;
+        case SaveOutcome.failed:
+          messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
+          return true;
+        case SaveOutcome.unavailable:
+          return false;
+        case SaveOutcome.cancelled:
+          // Back to the question: making the file again takes the speaker long.
+      }
     }
   }
 

@@ -68,6 +68,16 @@ class NetworkLink {
   final bool signIn;
 }
 
+/// How saving a file with the system's own dialog ended.
+enum SaveOutcome {
+  saved,
+  cancelled,
+  failed,
+
+  /// The system has no such dialog (many TVs), or this is not Android.
+  unavailable,
+}
+
 /// The native side sends a list of `{kind, interface, default, signIn}`. Null
 /// when it does not know, which is not the same as an empty list (no network at all).
 List<NetworkLink>? parseNetworkLinks(Object? raw) {
@@ -120,6 +130,10 @@ abstract class DevicePlatform {
   /// Whether the volume keys control the speaker (true) or the phone. On
   /// only while a speaker's page is on screen.
   Future<void> captureVolumeKeys(bool on);
+
+  /// Lets the user pick a folder and saves the file there. Android only: the
+  /// share sheet of iOS and macOS has "Save to Files" itself.
+  Future<SaveOutcome> saveFile(String name, String mime, Uint8List bytes);
 }
 
 /// [DevicePlatform] over the app's own method channel
@@ -204,6 +218,21 @@ class ChannelDevicePlatform implements DevicePlatform {
     try {
       await _channel.invokeMethod<void>('captureVolumeKeys', on);
     } catch (_) {}
+  }
+
+  @override
+  Future<SaveOutcome> saveFile(
+      String name, String mime, Uint8List bytes) async {
+    if (kind.isApple) return SaveOutcome.unavailable;
+    try {
+      final answer = await _channel.invokeMethod<String>(
+          'saveFile', {'name': name, 'mime': mime, 'bytes': bytes});
+      return SaveOutcome.values.asNameMap()[answer] ?? SaveOutcome.failed;
+    } on MissingPluginException {
+      return SaveOutcome.unavailable;
+    } catch (_) {
+      return SaveOutcome.failed;
+    }
   }
 
   Future<Object?> _onCall(MethodCall call) async {
@@ -293,6 +322,17 @@ class StaticDevicePlatform implements DevicePlatform {
 
   @override
   Future<void> captureVolumeKeys(bool on) async => volumeKeysCaptured = on;
+
+  /// What the save dialog answers, one per time it opens.
+  List<SaveOutcome> saveAnswers = [];
+  final savedNames = <String>[];
+
+  @override
+  Future<SaveOutcome> saveFile(
+      String name, String mime, Uint8List bytes) async {
+    savedNames.add(name);
+    return saveAnswers.isEmpty ? SaveOutcome.saved : saveAnswers.removeAt(0);
+  }
 
   /// Pretends the OS reported [a].
   void report(LocalNetworkAccess a) => _access.add(a);
