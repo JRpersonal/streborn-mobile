@@ -33,6 +33,22 @@ void main() {
           isA<SaveFileFailed>());
     });
 
+    test('knows that a key changed', () {
+      expect(parseBridgeMessage('{"type":"keys"}'), isA<KeysChanged>());
+      final changes = RegExp(keyChangePath.replaceAll(r'\/', '/'));
+      for (final p in [
+        '/api/presets', '/api/presets/3', '/api/box/preset-move', //
+        '/api/box/preset-swap', '/api/box/preset-copy',
+        '/api/box/save-playing', '/api/queue/save-slot',
+      ]) {
+        expect(changes.hasMatch(p), isTrue, reason: p);
+      }
+      for (final p in ['/api/play/3', '/api/box/volume', '/api/box/sync-presets']) {
+        expect(changes.hasMatch(p), isFalse, reason: p);
+      }
+      expect(pageScript(), contains('/$keyChangePath/.test(path)'));
+    });
+
     test('drops anything else', () {
       expect(parseBridgeMessage('not json'), isNull);
       expect(parseBridgeMessage('[]'), isNull);

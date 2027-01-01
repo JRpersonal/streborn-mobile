@@ -252,6 +252,11 @@ final class StrPlatform: NSObject, FlutterPlugin {
     case "stopLocalNetworkCheck":
       stopCheck()
       result(nil)
+    case "keysChanged":
+      if #available(iOS 16.0, *) {
+        Task { @MainActor in SiriNames.shared.keysChanged() }
+      }
+      result(nil)
     case "captureVolumeKeys":
       if call.arguments as? Bool == true {
         volumeKeys.start()
