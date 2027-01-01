@@ -48,7 +48,7 @@
   "aboutTrademark": "「SoundTouch」および「Bose」は、Bose Corporationの登録商標です。",
   "aboutUnofficial": "ST Rebornはコミュニティによる非公式プロジェクトです。Boseとは提携しておらず、Boseの承認や許可も受けていません。",
   "aboutAsIs": "現状のまま提供され、いかなる保証もありません。ご利用は自己責任でお願いします。",
-  "aboutSiri": "「ST Reborn」と言葉に入れると、Siriでスピーカーを操作できます。\n「ST RebornでRadio Paradiseを再生」\n「ST Rebornで音楽の音量を上げて」\n放送局はキーに登録されている必要があり、そのキーのあるスピーカーで再生されます。スピーカーを選ぶには「ST Rebornでキッチンのキーを再生」と言ってください。続いてSiriがどのキーかを尋ねます。音量の場合、スピーカーが複数あるとSiriがどのスピーカーかを尋ねます。Siriでできることは、ショートカットアプリのST Rebornの項目にすべて表示されます。",
+  "aboutSiri": "「ST Reborn」と言葉に入れると、Siriでスピーカーを操作できます。\n「ST RebornでRadio Paradiseを再生」\n「ST Rebornで音楽の音量を上げて」\n放送局はキーの表示どおりに言ってください。そのキーのあるスピーカーで再生されます。\n複数のスピーカーにある場合は「ST Rebornで放送局を再生」と言うと、Siriがどれかを尋ね、スピーカーも表示します。音量の場合、スピーカーが複数あるとSiriがどれかを尋ねます。Siriでできることは、ショートカットアプリのST Rebornの項目にすべて表示されます。",
   "aboutPrivacy": "このアプリはローカルネットワーク上のスピーカーを操作します。放送局の検索は放送局一覧 radio-browser.info に送られ、一部の画像はインターネットから読み込まれます。分析、トラッキング、広告は一切ありません。",
   "aboutCopyright": "STR (SoundTouch Reborn)、Copyright 2026 Jens Roggenfelder (JRpersonal)。Apache License 2.0のもとでライセンスされています。",
   "aboutRate": "ST Reborn を評価",

@@ -189,7 +189,6 @@ void main() {
       // Siri does not speak these; the text names the Shortcuts actions instead.
       const withoutSiri = {'cs', 'lt', 'lv', 'pl', 'uk'};
       const station = r'Play ${station} with ${applicationName}';
-      const key = r'Play a key on ${speaker} with ${applicationName}';
       for (final lang in {'en', ...phonePageLanguages}) {
         final arb = jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
             as Map<String, dynamic>;
@@ -207,14 +206,14 @@ void main() {
         String said(String phrase) =>
             own[phrase]!.replaceAll(r'${applicationName}', 'ST Reborn');
         final lines = about.split('\n');
-        expect(lines, hasLength(4), reason: lang);
+        expect(lines, hasLength(5), reason: lang);
         expect(lines[0], contains('ST Reborn'), reason: lang);
         expect(lines[1], contains(said(station).replaceAll(r'${station}', 'Radio Paradise')),
             reason: lang);
         expect(lines[2], contains(said(r'Make the music louder with ${applicationName}')),
             reason: lang);
-        final named = said(key).split(r'${speaker}').map(RegExp.escape);
-        expect(lines[3], matches(RegExp(named.join(r'\S+'))), reason: lang);
+        expect(lines[4], contains(said(r'Play a station with ${applicationName}')),
+            reason: lang);
       }
     });
 
