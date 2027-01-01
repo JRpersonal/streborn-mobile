@@ -48,7 +48,7 @@
   "aboutTrademark": "„SoundTouch“ und „Bose“ sind eingetragene Marken der Bose Corporation.",
   "aboutUnofficial": "ST Reborn ist ein inoffizielles Community-Projekt. Es steht in keiner Verbindung zu Bose und wird von Bose weder unterstützt noch autorisiert.",
   "aboutAsIs": "Bereitgestellt wie besehen, ohne jede Gewähr. Die Nutzung erfolgt auf eigenes Risiko.",
-  "aboutSiri": "Siri kann deine Lautsprecher steuern, zum Beispiel mit „Mach die Musik mit ST Reborn lauter“. Alles, was Siri kann, zeigt die Kurzbefehle-App unter ST Reborn.",
+  "aboutSiri": "Siri kann deine Lautsprecher steuern, wenn du ST Reborn im Satz nennst:\n„Spiele Radio Paradise mit ST Reborn“\n„Mach die Musik mit ST Reborn lauter“\nDer Sender muss auf einer Taste liegen und spielt auf dem Lautsprecher, zu dem die Taste gehört. Möchtest du den Lautsprecher wählen, sag „Spiele eine Taste auf Küche mit ST Reborn“. Siri fragt dann nach der Taste. Bei der Lautstärke fragt Siri nach dem Lautsprecher, wenn du mehrere hast. Alles, was Siri kann, zeigt die Kurzbefehle-App unter ST Reborn.",
   "aboutPrivacy": "Die App steuert Lautsprecher in deinem lokalen Netzwerk. Die Sendersuche fragt das Verzeichnis radio-browser.info, manche Bilder kommen aus dem Internet. Keine Analyse, kein Tracking, keine Werbung.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Lizenziert unter der Apache License 2.0.",
   "aboutRate": "ST Reborn bewerten",

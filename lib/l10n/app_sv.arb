@@ -48,7 +48,7 @@
   "aboutTrademark": "”SoundTouch” och ”Bose” är registrerade varumärken som tillhör Bose Corporation.",
   "aboutUnofficial": "ST Reborn är ett inofficiellt projekt byggt av communityn. Det är inte knutet till, stött av eller godkänt av Bose.",
   "aboutAsIs": "Tillhandahålls i befintligt skick, utan någon garanti. Du använder appen på egen risk.",
-  "aboutSiri": "Siri kan styra dina högtalare, till exempel med ”Höj musiken med ST Reborn”. Appen Genvägar visar allt Siri kan göra under ST Reborn.",
+  "aboutSiri": "Siri kan styra dina högtalare när du säger ST Reborn i meningen:\n”Spela Radio Paradise med ST Reborn”\n”Höj musiken med ST Reborn”\nStationen måste ligga på en knapp och spelas på den högtalare som knappen hör till. Vill du välja högtalare säger du ”Spela en knapp på Kök med ST Reborn”. Siri frågar då efter knappen. För volymen frågar Siri efter högtalaren om du har flera. Appen Genvägar visar allt Siri kan göra under ST Reborn.",
   "aboutPrivacy": "Appen styr högtalare i ditt lokala nätverk. Stationssökningar går till katalogen radio-browser.info och vissa bilder hämtas från internet. Ingen analys, ingen spårning, ingen reklam.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensierad under Apache License 2.0.",
   "aboutRate": "Betygsätt ST Reborn",

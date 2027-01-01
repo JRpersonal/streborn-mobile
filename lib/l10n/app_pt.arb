@@ -48,7 +48,7 @@
   "aboutTrademark": "“SoundTouch” e “Bose” são marcas registradas da Bose Corporation.",
   "aboutUnofficial": "O ST Reborn é um projeto não oficial criado pela comunidade, sem vínculo com a Bose nem endosso ou autorização dela.",
   "aboutAsIs": "Fornecido como está, sem garantia de nenhum tipo. O uso é por sua conta e risco.",
-  "aboutSiri": "A Siri pode controlar suas caixas de som, por exemplo com “Aumente o volume da música com o ST Reborn”. O app Atalhos mostra em ST Reborn tudo o que a Siri pode fazer.",
+  "aboutSiri": "A Siri pode controlar suas caixas de som se você disser ST Reborn na frase:\n“Toque Radio Paradise com o ST Reborn”\n“Aumente o volume da música com o ST Reborn”\nA estação precisa estar em um botão e toca na caixa de som à qual esse botão pertence. Para escolher a caixa de som, diga “Toque um botão em Cozinha com o ST Reborn”. A Siri então pergunta qual é o botão. Para o volume, a Siri pergunta qual é a caixa de som se você tiver mais de uma. O app Atalhos mostra em ST Reborn tudo o que a Siri pode fazer.",
   "aboutPrivacy": "O app controla caixas de som na sua rede local. As buscas de estações vão para o diretório radio-browser.info e algumas imagens vêm da internet. Sem análise de uso, sem rastreamento, sem anúncios.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licenciado sob a Apache License 2.0.",
   "aboutRate": "Avaliar o ST Reborn",
