@@ -228,8 +228,19 @@ platform :ios do
 
   desc "Upload the App Store texts and screenshots (no binary, no review)"
   lane :listing do
+    # Apple takes texts and pictures only for a version that is not public
+    # yet. Between two versions there is none, and deliver would fail then.
+    key = asc_key
+    api = Spaceship::ConnectAPI
+    app = api::App.find(PACKAGE)
+    UI.user_error!("App Store Connect does not know #{PACKAGE}") if app.nil?
+    if app.get_edit_app_store_version(platform: api::Platform::IOS).nil?
+      puts("::warning::Apple has no version open for editing, so the App Store " \
+           "texts and pictures wait for the next one. Run this again then.")
+      next
+    end
     upload_to_app_store(
-      api_key: asc_key,
+      api_key: key,
       app_identifier: PACKAGE,
       metadata_path: File.join(ROOT, "fastlane/metadata/ios"),
       skip_binary_upload: true,
