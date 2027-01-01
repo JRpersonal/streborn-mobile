@@ -49,10 +49,15 @@ name is "ST Reborn".
 - **"STR is too old" hint**: when the speaker's agent reported a version
   below `minAgentVersion` (`lib/src/discovery/agent_version.dart`, today
   v1.17.0, the release that hides the donation card in the app and hardens
-  the local API), or one that cannot be read, a strip above the page says to
-  update STR with the desktop app. It never blocks the page and can be
-  closed. Versions compare by number only, so `v1.16.1-54-gabc1234` counts as
-  1.16.1 and `v1.17.0-dirty` as 1.17.0.
+  the local API), a strip above the page says that a newer STR is available.
+  Its button opens the page's own card (More > Software update) and installs
+  nothing by itself. Speakers update themselves from there since v1.0.13
+  (`firstSelfUpdateVersion`); for an older one the strip says that this one
+  update needs the desktop app. A version that cannot be read, `1.0.0` of an
+  unstamped build included, gets the button and no claim about its age. The
+  strip never blocks the page, can be closed, and goes away once the speaker
+  tells its page that it runs a newer STR. Versions compare by number only, so
+  `v1.16.1-54-gabc1234` counts as 1.16.1 and `v1.17.0-dirty` as 1.17.0.
 - **Siri and Shortcuts** (iPhone and iPad, iOS 16 or newer): play a station
   or a key, pause, resume, skip, switch a speaker on or off and change the
   volume, without opening the app. See "Siri and Shortcuts" below.

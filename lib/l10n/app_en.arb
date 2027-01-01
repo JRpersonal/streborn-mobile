@@ -129,8 +129,20 @@
   },
   "openSettings": "Open Settings",
   "vpnHint": "A VPN is on. It can hide the speakers on your home network: pause it, or allow local network access in the VPN app.",
-  "agentTooOld": "The STR software on this speaker is older than this app expects. Update it with the ST Reborn desktop app.",
-  "@agentTooOld": {
-    "description": "Banner above a speaker's page when its STR agent is older than the minimum version (lib/src/discovery/agent_version.dart) or reports a version that cannot be read."
+  "agentUpdateHere": "A newer STR is available for this speaker. You can install it right here, no computer needed.",
+  "@agentUpdateHere": {
+    "description": "Banner above a speaker's page when its STR is older than this app is built for and the speaker can update itself (lib/src/discovery/agent_version.dart)."
+  },
+  "agentUpdateByComputer": "The STR on this speaker is very old. To update it this one time, you need the ST Reborn app on your computer. Later updates work right here.",
+  "@agentUpdateByComputer": {
+    "description": "The same banner for a speaker from before the self-update: only the desktop app can update it, once."
+  },
+  "agentUpdateUnknown": "This app cannot read which STR version is on this speaker. You can check for an update right here.",
+  "@agentUpdateUnknown": {
+    "description": "The same banner when the speaker reports a version that cannot be read."
+  },
+  "agentUpdateOpen": "Software update",
+  "@agentUpdateOpen": {
+    "description": "Button in the banner. Opens the card of this name on the speaker's page and installs nothing. Use the page's own title of that card (suHead in the main repository's internal/webui/assets/index.html)."
   }
 }

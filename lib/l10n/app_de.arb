@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn darf das lokale Netzwerk nicht nutzen und erreicht deine Lautsprecher deshalb nicht. Erlaube es unter Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.} other{ST Reborn darf das lokale Netzwerk nicht nutzen und erreicht deine Lautsprecher deshalb nicht. Erlaube es unter Einstellungen > Datenschutz & Sicherheit > Lokales Netzwerk.}}",
   "openSettings": "Einstellungen öffnen",
   "vpnHint": "Ein VPN ist aktiv. Es kann die Lautsprecher in deinem Heimnetz verstecken: Pausiere es oder erlaube in der VPN-App den Zugriff aufs lokale Netzwerk.",
-  "agentTooOld": "Die STR-Software auf diesem Lautsprecher ist älter, als diese App erwartet. Aktualisiere sie mit der ST-Reborn-Desktop-App."
+  "agentUpdateHere": "Für diesen Lautsprecher gibt es ein neueres STR. Du kannst es gleich hier installieren, ganz ohne Computer.",
+  "agentUpdateByComputer": "Auf diesem Lautsprecher läuft ein sehr altes STR. Für dieses eine Update brauchst du die ST-Reborn-App am Computer. Spätere Updates installierst du direkt hier.",
+  "agentUpdateUnknown": "Diese App kann nicht erkennen, welche STR-Version auf diesem Lautsprecher läuft. Du kannst gleich hier nach einem Update suchen.",
+  "agentUpdateOpen": "Software-Update"
 }

@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn nedrīkst izmantot lokālo tīklu, tāpēc nevar sasniegt jūsu skaļruņus. Atļaujiet to šeit: System Settings > Privacy & Security > Local Network.} other{ST Reborn nedrīkst izmantot lokālo tīklu, tāpēc nevar sasniegt jūsu skaļruņus. Atļaujiet to šeit: Settings > Privacy & Security > Local Network.}}",
   "openSettings": "Atvērt iestatījumus",
   "vpnHint": "Ir ieslēgts VPN. Tas var paslēpt skaļruņus jūsu mājas tīklā: apturiet to vai VPN lietotnē atļaujiet piekļuvi lokālajam tīklam.",
-  "agentTooOld": "STR programmatūra šajā skaļrunī ir vecāka, nekā sagaida šī lietotne. Atjauniniet to ar ST Reborn datora lietotni."
+  "agentUpdateHere": "Šim skaļrunim ir pieejama jaunāka STR versija. Varat to instalēt uzreiz šeit, bez datora.",
+  "agentUpdateByComputer": "STR versija šajā skaļrunī ir ļoti veca. Šoreiz atjaunināšanai vajadzīga ST Reborn lietotne datorā. Turpmāk atjaunināt varēsiet tepat.",
+  "agentUpdateUnknown": "Šī lietotne nevar nolasīt, kura STR versija ir šajā skaļrunī. Vai ir atjauninājums, varat pārbaudīt uzreiz šeit.",
+  "agentUpdateOpen": "Programmatūras atjauninājums"
 }

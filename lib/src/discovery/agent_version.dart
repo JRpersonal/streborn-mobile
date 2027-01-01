@@ -2,9 +2,13 @@
 ///
 /// v1.17.0 is the release that hides the donation card when the phone page
 /// runs inside the app and hardens the agent's local API. A speaker on an
-/// older agent still works in the app; it gets a hint to update STR with the
-/// desktop app (the only thing that updates an agent).
+/// older agent still works in the app; it gets a hint to update STR
+/// ([agentUpdate]).
 const minAgentVersion = 'v1.17.0';
+
+/// The first STR release that updates itself from its own phone page (More >
+/// Software update). Anything older needs the desktop app once.
+const firstSelfUpdateVersion = 'v1.0.13';
 
 /// A release version as the agent reports it in `/api/agent/version`.
 ///
@@ -57,14 +61,33 @@ class AgentVersion implements Comparable<AgentVersion> {
   String toString() => 'v$major.$minor.$patch';
 }
 
-/// Whether a speaker whose agent reported [reported] should get the "update
-/// STR" hint: its version is below [minimum], or it answered with a version
-/// that cannot be read (an unstamped or hand-made build). An empty string
-/// means the version is not known (the speaker has not answered), and that
-/// is no reason for a hint.
-bool agentNeedsUpdate(String reported, {String minimum = minAgentVersion}) {
-  if (reported.trim().isEmpty) return false;
+/// What to tell the user about the STR version on a speaker.
+enum AgentUpdate {
+  /// Nothing: recent enough, or the speaker has not answered.
+  none,
+
+  /// Too old for this app, and the speaker updates itself from its page.
+  onPage,
+
+  /// From before [firstSelfUpdateVersion]: the desktop app has to update it.
+  byComputer,
+
+  /// It answered with a version that says nothing (an unstamped or hand-made
+  /// build). Its page most likely has the update card.
+  unknown,
+}
+
+/// What a speaker whose agent reported [reported] needs. An empty string means
+/// the version is not known (the speaker has not answered), and that is no
+/// reason for a hint. `1.0.0` is what an unstamped build reports; no release
+/// carries that number.
+AgentUpdate agentUpdate(String reported) {
+  if (reported.trim().isEmpty) return AgentUpdate.none;
   final v = AgentVersion.tryParse(reported);
-  if (v == null) return true;
-  return v < AgentVersion.tryParse(minimum)!;
+  if (v == null || v == const AgentVersion(1, 0, 0)) return AgentUpdate.unknown;
+  if (v < AgentVersion.tryParse(firstSelfUpdateVersion)!) {
+    return AgentUpdate.byComputer;
+  }
+  if (v < AgentVersion.tryParse(minAgentVersion)!) return AgentUpdate.onPage;
+  return AgentUpdate.none;
 }

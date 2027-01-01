@@ -59,45 +59,41 @@ void main() {
     });
   });
 
-  group('agentNeedsUpdate', () {
-    test('the minimum parses', () {
-      expect(AgentVersion.tryParse(minAgentVersion), isNotNull);
+  group('agentUpdate', () {
+    void expectAll(AgentUpdate want, List<String> versions) {
+      for (final v in versions) {
+        expect(agentUpdate(v), want, reason: '"$v"');
+      }
+    }
+
+    test('updates itself from the first self-update release on', () {
+      expectAll(AgentUpdate.onPage, [
+        firstSelfUpdateVersion, 'v1.0.13', '1.0.13-dirty', 'v1.0.14', //
+        'v1.6.3', 'v1.9.9', 'v1.16.1', 'v1.16.1-54-gabc1234',
+      ]);
     });
 
-    test('below the minimum', () {
-      expect(agentNeedsUpdate('v1.16.1', minimum: 'v1.17.0'), isTrue);
-      expect(
-        agentNeedsUpdate('v1.16.1-54-gabc1234', minimum: 'v1.17.0'),
-        isTrue,
-      );
-      expect(agentNeedsUpdate('v1.9.9', minimum: 'v1.17.0'), isTrue);
-      // An unstamped build reports 1.0.0.
-      expect(agentNeedsUpdate('1.0.0', minimum: 'v1.17.0'), isTrue);
+    test('needs the computer before it', () {
+      expectAll(AgentUpdate.byComputer, [
+        'v1.0.12', 'v1.0.12-9-g0123abc', 'v1.0.1', 'v0.9.20', //
+      ]);
     });
 
-    test('at or above the minimum, suffixes included', () {
-      expect(agentNeedsUpdate('v1.17.0', minimum: 'v1.17.0'), isFalse);
-      expect(agentNeedsUpdate('v1.17.0-dirty', minimum: 'v1.17.0'), isFalse);
-      expect(
-        agentNeedsUpdate('v1.17.0-12-g0123abc', minimum: 'v1.17.0'),
-        isFalse,
-      );
-      expect(agentNeedsUpdate('v1.18.2', minimum: 'v1.17.0'), isFalse);
-      expect(agentNeedsUpdate('v2.0.0', minimum: 'v1.17.0'), isFalse);
+    test('says nothing at or above the minimum, suffixes included', () {
+      expectAll(AgentUpdate.none, [
+        minAgentVersion, 'v1.17.0', 'v1.17.0-dirty', 'v1.17.0-12-g0123abc', //
+        'v1.18.2', 'v2.0.0',
+      ]);
     });
 
-    test('an unreadable version that answered gets the hint', () {
-      expect(agentNeedsUpdate('dev'), isTrue);
-      expect(agentNeedsUpdate('abc1234-dirty'), isTrue);
+    test('a version that says nothing is not called old', () {
+      // An unstamped build reports 1.0.0; no release has that number.
+      expectAll(AgentUpdate.unknown,
+          ['dev', 'abc1234-dirty', '1.0.0', 'v1.0.0-3-g0123abc']);
     });
 
-    test('an unknown version does not', () {
-      expect(agentNeedsUpdate(''), isFalse);
-      expect(agentNeedsUpdate('   '), isFalse);
-    });
-
-    test('defaults to minAgentVersion', () {
-      expect(agentNeedsUpdate(minAgentVersion), isFalse);
+    test('no hint while the version is not known', () {
+      expectAll(AgentUpdate.none, ['', '   ']);
     });
   });
 }
