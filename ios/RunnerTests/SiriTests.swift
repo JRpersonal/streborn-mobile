@@ -344,8 +344,13 @@ final class SpeakerIntentTests: XCTestCase {
     _ = try await i.perform()
     i.number = .former7
     _ = try await i.perform()
+    for key in [KeyNumber.key11, .key12, .former12] {
+      i.number = key
+      _ = try await i.perform()
+    }
     XCTAssertEqual(
-      speaker.commands, ["POST /api/play/7", "POST /api/play/7"], "the speaker gets the slot")
+      speaker.commands, [7, 7, 11, 12, 12].map { "POST /api/play/\($0)" },
+      "the speaker gets the slot")
   }
 
   func testTheFormerNamesOfKeys() throws {
