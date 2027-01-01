@@ -213,8 +213,8 @@ ATS setting apply to them.
   such a sentence to another music app first can only be heard on a device.
 - "WRTI" is enough for a key named "WRTI Classical", and "WDR 2" for
   "WDR 2 Rheinland" (`ShortName`, iOS 17 or newer), as long as no other station
-  has the same in its name. "WDR2" and "WDR 2" are both given to Siri, as far
-  as the phrase budget has room.
+  has the same in its name. "WDR2", "WDR 2" and last "WDR" are all given to Siri,
+  as far as the phrase budget has room.
 - Phrases are translated in `AppShortcuts.strings`, everything else in
   `Localizable.strings`, in all 21 languages. Siri itself does not speak all
   of them (no Polish, Czech, Ukrainian, Lithuanian or Latvian); the Shortcuts app

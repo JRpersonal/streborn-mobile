@@ -243,19 +243,24 @@ enum ShortName {
   /// Written in capitals, but not a name on their own.
   private static let words: Set<String> = ["RADIO", "THE"]
 
-  /// For every name its short names, best first. Empty where there is none, or
+  /// For every name its short names, best first, a call sign without its number
+  /// last ("WDR" for "WDR 2 Rheinland"). Empty where there is none, or
   /// where it would also fit a station with another name ("BBC" with two BBC
   /// stations, "WDR" next to "WDR5", "WDR 2" with two regions of WDR 2).
   static func all(_ names: [String]) -> [[String]] {
     let known = Set(names.map(runs))
     return names.map { name in
       let own = runs(name)
-      let base = numbered(name) ?? callSign(of: name) ?? name
+      let free = { (said: [String]) in
+        !said.isEmpty && !known.contains { $0 != own && contains($0, said) }
+      }
+      let sign = callSign(of: name)
+      let base = numbered(name) ?? sign ?? name
       let said = runs(base)
-      guard !said.isEmpty, !known.contains(where: { $0 != own && contains($0, said) })
-      else { return [] }
+      guard free(said) else { return [] }
+      let bare = sign.flatMap { runs($0) != said && free(runs($0)) ? $0 : nil }
       let whole = SpeakerBook.simplified(name)
-      return [base, respaced(said, like: base)].compactMap { $0 }
+      return [base, respaced(said, like: base), bare].compactMap { $0 }
         .filter { SpeakerBook.simplified($0) != whole }
     }
   }

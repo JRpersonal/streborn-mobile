@@ -96,14 +96,16 @@ final class SpeakerBookTests: XCTestCase {
     func short(_ names: String...) -> [[String]] { ShortName.all(names) }
     XCTAssertEqual(
       short("WDR 2 Rheinland", "WDR 4", "WDR 5"), [["WDR 2", "WDR2"], ["WDR4"], ["WDR5"]])
+    XCTAssertEqual(short("WDR 2 Rheinland", "SWR3"), [["WDR 2", "WDR2", "WDR"], ["SWR 3"]])
+    XCTAssertEqual(short("WDR 2 Rheinland", "WDR 4"), [["WDR 2", "WDR2"], ["WDR4"]])
     XCTAssertEqual(short("WDR 2 Rheinland", "WDR 2 Ruhrgebiet"), [[], []], "could be either")
     XCTAssertEqual(short("WDR 2 Rheinland", "WDR2"), [[], []], "that is another station")
     XCTAssertEqual(short("WDR 2", "WDR2"), [["WDR2"], ["WDR 2"]], "the same station")
-    XCTAssertEqual(short("SWR3", "NDR 2 Niedersachsen"), [["SWR 3"], ["NDR 2", "NDR2"]])
+    XCTAssertEqual(short("SWR3", "NDR 2 Niedersachsen"), [["SWR 3"], ["NDR 2", "NDR2", "NDR"]])
     XCTAssertEqual(short("Bayern 3", "Bayern 3 Live"), [[], []])
     XCTAssertEqual(short("Bayern 3 Live", "1LIVE", "1LIVE diggi"), [["Bayern 3"], [], []])
     XCTAssertEqual(short("1LIVE"), [["1 LIVE"]])
-    XCTAssertEqual(short("Radio 1", "BBC Radio 2 London"), [[], ["BBC Radio 2"]])
+    XCTAssertEqual(short("Radio 1", "BBC Radio 2 London"), [[], ["BBC Radio 2", "BBC"]])
     XCTAssertEqual(short("Radio 1 Berlin", "BBC Radio 1"), [[], []], "could be either")
     XCTAssertEqual(short("FFH", "Hitradio FFH", "Radio 98 FM", "Radio 100.5"), [[], [], [], []])
   }
@@ -134,10 +136,10 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertEqual(PhraseBudget.fitting(short: short, room: 4), [["a", "b"], [], ["c"], ["e"]])
     XCTAssertEqual(PhraseBudget.fitting(short: short, room: 2), [["a"], [], ["c"], []])
     XCTAssertEqual(PhraseBudget.fitting(short: short, room: -1), [[], [], [], []])
-    // The worst case: every one of 72 keys on six speakers has two.
+    // The worst case: every one of 72 keys on six speakers has three.
     let room = PhraseBudget.stationNames(speakers: 6)
     let most = PhraseBudget.fitting(
-      short: Array(repeating: ["WDR 2", "WDR2"], count: 72), room: room - 72)
+      short: Array(repeating: ["WDR 2", "WDR2", "WDR"], count: 72), room: room - 72)
     let names = 72 + most.joined().count
     XCTAssertEqual(names, room)
     XCTAssertLessThanOrEqual(
