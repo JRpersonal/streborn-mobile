@@ -106,7 +106,8 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertEqual(short("Bayern 3 Live", "1LIVE", "1LIVE diggi"), [["Bayern 3"], [], []])
     XCTAssertEqual(short("1LIVE"), [["1 LIVE"]])
     XCTAssertEqual(short("Radio 1", "BBC Radio 2 London"), [[], ["BBC Radio 2", "BBC"]])
-    XCTAssertEqual(short("Radio 1 Berlin", "BBC Radio 1"), [[], []], "could be either")
+    XCTAssertEqual(
+      short("Radio 1 Berlin", "BBC Radio 1"), [[], ["BBC"]], "Radio 1 could be either")
     XCTAssertEqual(short("FFH", "Hitradio FFH", "Radio 98 FM", "Radio 100.5"), [[], [], [], []])
   }
 
