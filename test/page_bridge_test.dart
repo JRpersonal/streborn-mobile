@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streborn_mobile/src/ui/navigation_policy.dart';
@@ -47,6 +48,61 @@ void main() {
         expect(changes.hasMatch(p), isFalse, reason: p);
       }
       expect(pageScript(), contains('/$keyChangePath/.test(path)'));
+    });
+
+    test('the page script reports a changed key once the speaker took it', () {
+      // Node comes with the CI machines; the page itself is plain JavaScript.
+      final dir = Directory.systemTemp.createTempSync('str-page-script');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/page.js')
+        ..writeAsStringSync('''
+const posted = [], asked = [];
+const el = {classList: {add() {}}, appendChild() {}};
+globalThis.window = globalThis;
+globalThis.location = {href: 'http://192.0.2.10:8888/'};
+globalThis.document = {documentElement: el, head: el, createElement: () => ({}),
+  querySelectorAll: () => [], addEventListener() {}};
+globalThis.HTMLAnchorElement = function() {};
+HTMLAnchorElement.prototype.click = function() {};
+Object.defineProperty(globalThis, 'localStorage', {value: {getItem: () => null}});
+globalThis.STRebornApp = {postMessage: (m) => posted.push(JSON.parse(m).type)};
+globalThis.fetch = (u) => {
+  asked.push(u);
+  if (u.endsWith('/5')) return Promise.reject(new Error('gone'));
+  return Promise.resolve({ok: !u.endsWith('/9'), from: u});
+};
+${pageScript()}
+(async () => {
+  const out = [];
+  for (const [u, method] of [
+    ['/api/presets'], ['/api/presets/3', 'PUT'], ['/api/presets/3?a=1', 'delete'],
+    ['/api/presets/9', 'PUT'], ['/api/presets/5', 'PUT'], ['/api/play/3', 'POST'],
+    ['http://192.0.2.10:8888/api/box/preset-move', 'POST'],
+  ]) {
+    const before = posted.length;
+    let answer;
+    try { answer = (await fetch(u, method && {method})).from === u; } catch (e) { answer = e.message; }
+    await new Promise((r) => setTimeout(r, 0));
+    out.push([answer, posted.slice(before).join()]);
+  }
+  console.log(JSON.stringify({out, asked: asked.length}));
+})();
+''');
+      final ProcessResult r;
+      try {
+        r = Process.runSync('node', [file.path]);
+      } on ProcessException {
+        markTestSkipped('no node on this machine');
+        return;
+      }
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+      expect(jsonDecode(r.stdout as String), {
+        'out': [
+          [true, ''], [true, 'keys'], [true, 'keys'], //
+          [true, ''], ['gone', ''], [true, ''], [true, 'keys'],
+        ],
+        'asked': 7,
+      });
     });
 
     test('drops anything else', () {
