@@ -30,8 +30,10 @@
 "Which key?" = "Quelle touche ?";
 "How loud, from 0 to 100?" = "Quel volume, de 0 à 100 ?";
 "%@, key %lld" = "%@, touche %lld";
+"%@, key %lld (key %lld twice)" = "%@, touche %lld (touche %lld deux fois)";
 "%@ starts on %@." = "%@ démarre sur %@.";
 "Key %lld starts on %@." = "La touche %lld démarre sur %@.";
+"Key %lld (key %lld twice) starts on %@." = "La touche %1$lld (touche %2$lld deux fois) démarre sur %3$@.";
 "%@ is paused." = "%@ est en pause.";
 "The music on %@ continues." = "La musique continue sur %@.";
 "Next track on %@." = "Titre suivant sur %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn n'a pas accès au réseau local. Autorisez-le dans Réglages, sous Confidentialité et sécurité, Réseau local.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ ne répond pas. Vérifiez que l'enceinte est branchée et que cet appareil est sur le même Wi-Fi.";
 "Key %lld on %@ is empty." = "La touche %lld de %@ est vide.";
+"Key %lld (key %lld twice) on %@ is empty." = "La touche %1$lld (touche %2$lld deux fois) de %3$@ est vide.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ a besoin d'une version plus récente de STR pour cela. Mettez-la à jour avec l'application ST Reborn sur votre ordinateur.";
 "%@ is switched off." = "%@ est éteinte.";
 "%@ is no longer on a key of %@." = "%@ n'est plus sur une touche de %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Touche 10";
 "Key 11" = "Touche 11";
 "Key 12" = "Touche 12";
+"Key 22" = "Touche 22";
+"Key 33" = "Touche 33";
+"Key 44" = "Touche 44";
+"Key 55" = "Touche 55";
+"Key 66" = "Touche 66";
+"Key 1 twice" = "Touche 1 deux fois";
+"Key 2 twice" = "Touche 2 deux fois";
+"Key 3 twice" = "Touche 3 deux fois";
+"Key 4 twice" = "Touche 4 deux fois";
+"Key 5 twice" = "Touche 5 deux fois";
+"Key 6 twice" = "Touche 6 deux fois";

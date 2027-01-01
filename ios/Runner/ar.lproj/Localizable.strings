@@ -30,8 +30,10 @@
 "Which key?" = "أي زر؟";
 "How loud, from 0 to 100?" = "ما مستوى الصوت، من 0 إلى 100؟";
 "%@, key %lld" = "%@، الزر %lld";
+"%@, key %lld (key %lld twice)" = "%@، الزر %lld (الزر %lld مرتين)";
 "%@ starts on %@." = "يبدأ تشغيل %@ على %@.";
 "Key %lld starts on %@." = "يبدأ تشغيل الزر %lld على %@.";
+"Key %lld (key %lld twice) starts on %@." = "يبدأ تشغيل الزر %1$lld (الزر %2$lld مرتين) على %3$@.";
 "%@ is paused." = "%@ متوقفة مؤقتًا.";
 "The music on %@ continues." = "تستمر الموسيقى على %@.";
 "Next track on %@." = "المقطع التالي على %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "لا يُسمح لتطبيق ST Reborn باستخدام الشبكة المحلية. اسمح بذلك في الإعدادات ضمن الخصوصية والأمن، الشبكة المحلية.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ لا تستجيب. تأكّد من أن السمّاعة موصولة بالكهرباء وأن هذا الجهاز على شبكة Wi-Fi نفسها.";
 "Key %lld on %@ is empty." = "الزر %lld على %@ فارغ.";
+"Key %lld (key %lld twice) on %@ is empty." = "الزر %1$lld (الزر %2$lld مرتين) على %3$@ فارغ.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "تحتاج %@ إلى إصدار أحدث من STR لهذا الأمر. حدّثها باستخدام تطبيق ST Reborn على الكمبيوتر.";
 "%@ is switched off." = "%@ مطفأة.";
 "%@ is no longer on a key of %@." = "لم يعد %@ على أي زر من أزرار %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "الزر 10";
 "Key 11" = "الزر 11";
 "Key 12" = "الزر 12";
+"Key 22" = "الزر 22";
+"Key 33" = "الزر 33";
+"Key 44" = "الزر 44";
+"Key 55" = "الزر 55";
+"Key 66" = "الزر 66";
+"Key 1 twice" = "الزر 1 مرتين";
+"Key 2 twice" = "الزر 2 مرتين";
+"Key 3 twice" = "الزر 3 مرتين";
+"Key 4 twice" = "الزر 4 مرتين";
+"Key 5 twice" = "الزر 5 مرتين";
+"Key 6 twice" = "الزر 6 مرتين";

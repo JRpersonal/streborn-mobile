@@ -30,8 +30,10 @@
 "Which key?" = "哪個預設鍵？";
 "How loud, from 0 to 100?" = "音量要多大？請說 0 到 100。";
 "%@, key %lld" = "%@，預設鍵 %lld";
+"%@, key %lld (key %lld twice)" = "%@，預設鍵 %lld（預設鍵 %lld 按兩次）";
 "%@ starts on %@." = "%1$@ 開始在 %2$@ 上播放。";
 "Key %lld starts on %@." = "預設鍵 %1$lld 開始在 %2$@ 上播放。";
+"Key %lld (key %lld twice) starts on %@." = "預設鍵 %1$lld（預設鍵 %2$lld 按兩次）開始在 %3$@ 上播放。";
 "%@ is paused." = "%@ 已暫停。";
 "The music on %@ continues." = "%@ 繼續播放音樂。";
 "Next track on %@." = "%@ 播放下一首。";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn 無法使用區域網路。請在「設定」的「隱私權與安全性」中，允許「區域網路」。";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ 沒有回應。請檢查喇叭是否通電，以及這部裝置是否連上同一個 Wi-Fi。";
 "Key %lld on %@ is empty." = "%2$@ 的預設鍵 %1$lld 是空的。";
+"Key %lld (key %lld twice) on %@ is empty." = "%3$@ 的預設鍵 %1$lld（預設鍵 %2$lld 按兩次）是空的。";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ 需要較新的 STR 版本才能這樣做。請用電腦上的 ST Reborn App 更新。";
 "%@ is switched off." = "%@ 已關閉。";
 "%@ is no longer on a key of %@." = "%1$@ 已不在 %2$@ 的任何預設鍵上。";
@@ -63,3 +66,14 @@
 "Key 10" = "預設鍵 10";
 "Key 11" = "預設鍵 11";
 "Key 12" = "預設鍵 12";
+"Key 22" = "預設鍵 22";
+"Key 33" = "預設鍵 33";
+"Key 44" = "預設鍵 44";
+"Key 55" = "預設鍵 55";
+"Key 66" = "預設鍵 66";
+"Key 1 twice" = "預設鍵 1 按兩次";
+"Key 2 twice" = "預設鍵 2 按兩次";
+"Key 3 twice" = "預設鍵 3 按兩次";
+"Key 4 twice" = "預設鍵 4 按兩次";
+"Key 5 twice" = "預設鍵 5 按兩次";
+"Key 6 twice" = "預設鍵 6 按兩次";

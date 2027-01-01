@@ -96,7 +96,7 @@
   "aboutTrademark": "\"SoundTouch\" and \"Bose\" are registered trademarks of Bose Corporation.",
   "aboutUnofficial": "ST Reborn is an unofficial, community-built project, not affiliated with, endorsed by, or authorized by Bose.",
   "aboutAsIs": "Provided as-is, without warranty of any kind. You use it at your own risk.",
-  "aboutSiri": "Siri can control your speakers if you say ST Reborn in the sentence:\n“Play Radio Paradise with ST Reborn”\n“Make the music louder with ST Reborn”\nThe station has to be on a key of the speaker. Say it as the app shows it on the key.\nIf several speakers have it, say “Play a station with ST Reborn”. Siri asks which one and shows the speaker. The Shortcuts app lists everything Siri can do under ST Reborn.",
+  "aboutSiri": "Siri can control your speakers if you say ST Reborn in the sentence:\n“Play Radio Paradise with ST Reborn”\n“Make the music louder with ST Reborn”\nThe station has to be on a key of the speaker. Say it as the app shows it on the key.\nIf several speakers have it, say “Play a station with ST Reborn”. Siri asks which one and shows the speaker. The Shortcuts app lists everything Siri can do under ST Reborn.\nKey 11 means: press key 1 twice. Siri understands “Play Key 11 with ST Reborn”.",
   "aboutPrivacy": "The app controls speakers on your local network. Station searches go to the directory radio-browser.info, and some pictures come from the internet. No analytics, no tracking, no ads.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licensed under the Apache License 2.0.",
   "aboutRate": "Rate ST Reborn",

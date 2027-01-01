@@ -140,7 +140,18 @@ enum SpeakerBook {
   }
 }
 
-/// One of a speaker's keys 1 to 12 that holds something.
+/// What a key is called wherever a person reads or hears it: "3" for key 3,
+/// and "33" for key 3 pressed twice, so slots 7 to 12 are 11, 22, 33, 44, 55
+/// and 66. The number says what to press. Slots stay 1 to 12 in every call to
+/// the speaker. The same as `presets.KeyName` in the STR agent.
+enum KeyName {
+  static func number(of slot: Int) -> Int { twice(slot).map { $0 * 11 } ?? slot }
+
+  /// The key to press twice for this slot; nil on the first row.
+  static func twice(_ slot: Int) -> Int? { slot > 6 ? slot - 6 : nil }
+}
+
+/// One of a speaker's keys, slot 1 to 12, that holds something.
 struct SpeakerKey: Equatable, Codable {
   var slot: Int
   var name: String
@@ -196,8 +207,9 @@ enum PhraseBudget {
   static let limit = 900
   static let perStation = 6
   static let perSpeaker = 10
-  /// Phrases without a name, and those with a key number times 12.
-  static let fixed = 56
+  /// Phrases without a name, and those with a key number times 17: twelve keys
+  /// and the former names of five (`KeyNumber`).
+  static let fixed = 66
 
   /// How many station names Siri can be given next to this many speakers.
   static func stationNames(speakers: Int) -> Int {

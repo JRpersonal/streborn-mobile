@@ -48,7 +48,7 @@
   "aboutTrademark": "“SoundTouch”和“Bose”是 Bose Corporation 的注册商标。",
   "aboutUnofficial": "ST Reborn 是由社区开发的非官方项目，与 Bose 没有关联，也未获得 Bose 的认可或授权。",
   "aboutAsIs": "按现状提供，不作任何保证。使用风险由你自行承担。",
-  "aboutSiri": "只要在句子里说出 ST Reborn，Siri 就可以控制你的音箱：\n“用ST Reborn播放Radio Paradise”\n“用ST Reborn调高音乐音量”\n电台必须存在音箱的某个预设键上。请按应用中该键显示的名称说。\n如果多个音箱都有这个电台，可以说“用ST Reborn播放电台”，Siri 会问是哪个并显示音箱。在“快捷指令”应用的 ST Reborn 下可以看到 Siri 能做的一切。",
+  "aboutSiri": "只要在句子里说出 ST Reborn，Siri 就可以控制你的音箱：\n“用ST Reborn播放Radio Paradise”\n“用ST Reborn调高音乐音量”\n电台必须存在音箱的某个预设键上。请按应用中该键显示的名称说。\n如果多个音箱都有这个电台，可以说“用ST Reborn播放电台”，Siri 会问是哪个并显示音箱。在“快捷指令”应用的 ST Reborn 下可以看到 Siri 能做的一切。\n预设键 11 表示：按两次预设键 1。Siri 能听懂“用ST Reborn播放预设键 11”。",
   "aboutPrivacy": "本应用控制你本地网络中的音箱。电台搜索会访问 radio-browser.info 目录，部分图片来自互联网。没有统计分析，没有跟踪，没有广告。",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal)。依据 Apache License 2.0 授权。",
   "aboutRate": "为 ST Reborn 评分",

@@ -60,14 +60,22 @@ struct StationEntity: AppEntity {
 
   var id: String { ref.id }
 
+  /// The speaker and the key, with the press in words where the number alone
+  /// does not say it: older speakers' pages call the same key "7 (1 ×2)".
+  private var place: LocalizedStringResource {
+    let key = KeyName.number(of: ref.slot)
+    if let twice = KeyName.twice(ref.slot) {
+      return "\(speakerName), key \(key) (key \(twice) twice)"
+    }
+    return "\(speakerName), key \(key)"
+  }
+
   var displayRepresentation: DisplayRepresentation {
     if #available(iOS 17.0, *), !short.isEmpty {
       return DisplayRepresentation(
-        title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)",
-        synonyms: short.map { "\($0)" })
+        title: "\(ref.name)", subtitle: place, synonyms: short.map { "\($0)" })
     }
-    return DisplayRepresentation(
-      title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)")
+    return DisplayRepresentation(title: "\(ref.name)", subtitle: place)
   }
 }
 
@@ -134,16 +142,40 @@ struct StationQuery: EntityStringQuery {
   }
 }
 
+/// The raw value of the twelve keys is the slot; shortcuts people made keep
+/// it. The title is the name of the key (`KeyName`). Five keys also go by the
+/// number they were called before, at the end of the list. There is no former
+/// 11: that is key 1 pressed twice now. These are cases and not synonyms,
+/// because synonyms need iOS 17 and Xcode takes only a fixed list here.
 @available(iOS 16.0, *)
 enum KeyNumber: Int, AppEnum {
   case key1 = 1
   case key2, key3, key4, key5, key6, key7, key8, key9, key10, key11, key12
+  case former7 = 107
+  case former8, former9, former10
+  case former12 = 112
+
+  var slot: Int { rawValue > 100 ? rawValue - 100 : rawValue }
 
   static var typeDisplayRepresentation: TypeDisplayRepresentation = "Key"
   static var caseDisplayRepresentations: [KeyNumber: DisplayRepresentation] = [
-    .key1: "Key 1", .key2: "Key 2", .key3: "Key 3", .key4: "Key 4",
-    .key5: "Key 5", .key6: "Key 6", .key7: "Key 7", .key8: "Key 8",
-    .key9: "Key 9", .key10: "Key 10", .key11: "Key 11", .key12: "Key 12",
+    .key1: "Key 1",
+    .key2: "Key 2",
+    .key3: "Key 3",
+    .key4: "Key 4",
+    .key5: "Key 5",
+    .key6: "Key 6",
+    .key7: DisplayRepresentation(title: "Key 11", subtitle: "Key 1 twice"),
+    .key8: DisplayRepresentation(title: "Key 22", subtitle: "Key 2 twice"),
+    .key9: DisplayRepresentation(title: "Key 33", subtitle: "Key 3 twice"),
+    .key10: DisplayRepresentation(title: "Key 44", subtitle: "Key 4 twice"),
+    .key11: DisplayRepresentation(title: "Key 55", subtitle: "Key 5 twice"),
+    .key12: DisplayRepresentation(title: "Key 66", subtitle: "Key 6 twice"),
+    .former7: DisplayRepresentation(title: "Key 7", subtitle: "Key 1 twice"),
+    .former8: DisplayRepresentation(title: "Key 8", subtitle: "Key 2 twice"),
+    .former9: DisplayRepresentation(title: "Key 9", subtitle: "Key 3 twice"),
+    .former10: DisplayRepresentation(title: "Key 10", subtitle: "Key 4 twice"),
+    .former12: DisplayRepresentation(title: "Key 12", subtitle: "Key 6 twice"),
   ]
 }
 
@@ -162,7 +194,11 @@ extension SpeakerFailure: CustomLocalizedStringResourceConvertible {
     case .notAnswering(let name):
       return "\(name) does not answer. Check that the speaker has power and that this device is in the same Wi-Fi."
     case .emptyKey(let slot, let name):
-      return "Key \(slot) on \(name) is empty."
+      let key = KeyName.number(of: slot)
+      if let twice = KeyName.twice(slot) {
+        return "Key \(key) (key \(twice) twice) on \(name) is empty."
+      }
+      return "Key \(key) on \(name) is empty."
     case .needsUpdate(let name):
       return "\(name) needs a newer STR version for this. Update it with the ST Reborn app on your computer."
     case .switchedOff(let name):
@@ -265,11 +301,15 @@ struct PlayKeyIntent: AppIntent {
     }
     let client = SpeakerClient()
     let t = try await client.locate(s)
-    let slot = number.rawValue
+    let slot = number.slot
     let name = await client.keys(of: t)?.first { $0.slot == slot }?.name ?? ""
     try await client.send(.play(slot: slot), to: t)
-    if name.isEmpty { return .result(dialog: "Key \(slot) starts on \(s.displayName).") }
-    return .result(dialog: "\(name) starts on \(s.displayName).")
+    if !name.isEmpty { return .result(dialog: "\(name) starts on \(s.displayName).") }
+    let key = KeyName.number(of: slot)
+    if let twice = KeyName.twice(slot) {
+      return .result(dialog: "Key \(key) (key \(twice) twice) starts on \(s.displayName).")
+    }
+    return .result(dialog: "Key \(key) starts on \(s.displayName).")
   }
 }
 

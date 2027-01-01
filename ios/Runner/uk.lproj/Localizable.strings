@@ -30,8 +30,10 @@
 "Which key?" = "Яка кнопка?";
 "How loud, from 0 to 100?" = "Яка гучність, від 0 до 100?";
 "%@, key %lld" = "%@, кнопка %lld";
+"%@, key %lld (key %lld twice)" = "%@, кнопка %lld (кнопка %lld двічі)";
 "%@ starts on %@." = "%@ починає грати на колонці %@.";
 "Key %lld starts on %@." = "Кнопка %lld починає грати на колонці %@.";
+"Key %lld (key %lld twice) starts on %@." = "Кнопка %1$lld (кнопка %2$lld двічі) починає грати на колонці %3$@.";
 "%@ is paused." = "Колонку %@ призупинено.";
 "The music on %@ continues." = "Музика на колонці %@ грає далі.";
 "Next track on %@." = "Наступна пісня на колонці %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn не має доступу до локальної мережі. Дозвольте його в Параметрах: Приватність і безпека, Локальна мережа.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Колонка %@ не відповідає. Перевірте, чи є в неї живлення і чи цей пристрій у тій самій мережі Wi-Fi.";
 "Key %lld on %@ is empty." = "Кнопка %lld на колонці %@ порожня.";
+"Key %lld (key %lld twice) on %@ is empty." = "Кнопка %1$lld (кнопка %2$lld двічі) на колонці %3$@ порожня.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Колонці %@ для цього потрібна новіша версія STR. Оновіть її за допомогою застосунку ST Reborn на комп'ютері.";
 "%@ is switched off." = "Колонку %@ вимкнено.";
 "%@ is no longer on a key of %@." = "%@ більше немає на жодній кнопці колонки %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Кнопка 10";
 "Key 11" = "Кнопка 11";
 "Key 12" = "Кнопка 12";
+"Key 22" = "Кнопка 22";
+"Key 33" = "Кнопка 33";
+"Key 44" = "Кнопка 44";
+"Key 55" = "Кнопка 55";
+"Key 66" = "Кнопка 66";
+"Key 1 twice" = "Кнопка 1 двічі";
+"Key 2 twice" = "Кнопка 2 двічі";
+"Key 3 twice" = "Кнопка 3 двічі";
+"Key 4 twice" = "Кнопка 4 двічі";
+"Key 5 twice" = "Кнопка 5 двічі";
+"Key 6 twice" = "Кнопка 6 двічі";

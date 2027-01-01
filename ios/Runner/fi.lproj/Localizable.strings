@@ -30,8 +30,10 @@
 "Which key?" = "Mikä painike?";
 "How loud, from 0 to 100?" = "Kuinka kovalle, nollasta sataan?";
 "%@, key %lld" = "%@, painike %lld";
+"%@, key %lld (key %lld twice)" = "%@, painike %lld (painike %lld kahdesti)";
 "%@ starts on %@." = "%@ alkaa soida kaiuttimessa %@.";
 "Key %lld starts on %@." = "Painike %lld alkaa soida kaiuttimessa %@.";
+"Key %lld (key %lld twice) starts on %@." = "Painike %1$lld (painike %2$lld kahdesti) alkaa soida kaiuttimessa %3$@.";
 "%@ is paused." = "%@ on keskeytetty.";
 "The music on %@ continues." = "Musiikki jatkuu kaiuttimessa %@.";
 "Next track on %@." = "Seuraava kappale kaiuttimessa %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn ei saa käyttää paikallisverkkoa. Salli se asetuksissa kohdassa Tietosuoja ja suojaus, Paikallinen verkko.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ ei vastaa. Tarkista, että kaiutin saa virtaa ja että tämä laite on samassa Wi-Fi-verkossa.";
 "Key %lld on %@ is empty." = "Painike %lld kaiuttimessa %@ on tyhjä.";
+"Key %lld (key %lld twice) on %@ is empty." = "Painike %1$lld (painike %2$lld kahdesti) kaiuttimessa %3$@ on tyhjä.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ tarvitsee tähän uudemman STR-version. Päivitä se tietokoneesi ST Reborn -sovelluksella.";
 "%@ is switched off." = "%@ on sammutettu.";
 "%@ is no longer on a key of %@." = "%@ ei ole enää missään kaiuttimen %@ painikkeessa.";
@@ -63,3 +66,14 @@
 "Key 10" = "Painike 10";
 "Key 11" = "Painike 11";
 "Key 12" = "Painike 12";
+"Key 22" = "Painike 22";
+"Key 33" = "Painike 33";
+"Key 44" = "Painike 44";
+"Key 55" = "Painike 55";
+"Key 66" = "Painike 66";
+"Key 1 twice" = "Painike 1 kahdesti";
+"Key 2 twice" = "Painike 2 kahdesti";
+"Key 3 twice" = "Painike 3 kahdesti";
+"Key 4 twice" = "Painike 4 kahdesti";
+"Key 5 twice" = "Painike 5 kahdesti";
+"Key 6 twice" = "Painike 6 kahdesti";
