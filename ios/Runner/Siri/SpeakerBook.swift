@@ -86,16 +86,41 @@ enum SpeakerBook {
   }
 
   /// Exact names first; otherwise names that contain the words, or are
-  /// contained in them ("the kitchen speaker").
+  /// contained in them ("the kitchen speaker"). "WDR2" and "WDR 2" are the same.
   static func matching<T>(_ text: String, in items: [T], name: (T) -> String) -> [T] {
-    let wanted = simplified(text)
+    let wanted = glued(text)
     guard !wanted.isEmpty else { return [] }
-    let exact = items.filter { simplified(name($0)) == wanted }
+    let exact = items.filter { glued(name($0)) == wanted }
     if !exact.isEmpty { return exact }
     return items.filter {
-      let n = simplified(name($0))
-      return !n.isEmpty && (n.contains(wanted) || wanted.contains(n))
+      let n = glued(name($0))
+      return !n.isEmpty && (holds(n, wanted) || holds(wanted, n))
     }
+  }
+
+  /// `simplified` without the spaces between letters and digits.
+  static func glued(_ s: String) -> String {
+    let c = Array(simplified(s))
+    return String(
+      c.indices.filter { i in
+        guard c[i] == " ", i > 0, i + 1 < c.count else { return true }
+        return c[i - 1].isNumber == c[i + 1].isNumber
+      }.map { c[$0] })
+  }
+
+  /// Whether [part] is in [all] without cutting a number in two: "Radio 1" is
+  /// not in "Radio 100".
+  private static func holds(_ all: String, _ part: String) -> Bool {
+    var from = all.startIndex
+    while let r = all.range(of: part, range: from..<all.endIndex) {
+      let before = r.lowerBound > all.startIndex ? all[all.index(before: r.lowerBound)] : " "
+      let after = r.upperBound < all.endIndex ? all[r.upperBound] : " "
+      if !(before.isNumber && part.first!.isNumber), !(after.isNumber && part.last!.isNumber) {
+        return true
+      }
+      from = all.index(after: r.lowerBound)
+    }
+    return false
   }
 
   static func simplified(_ s: String) -> String {
@@ -195,31 +220,85 @@ enum PhraseBudget {
     }
     return (first + again).prefix(room).sorted()
   }
+
+  /// The short names that still fit next to the whole ones: the best one of
+  /// every station before the second one of any.
+  static func fitting(short: [[String]], room: Int) -> [[String]] {
+    var left = max(0, room)
+    var out = short.map { _ in [String]() }
+    for turn in 0..<(short.map(\.count).max() ?? 0) {
+      for (i, names) in short.enumerated() where turn < names.count && left > 0 {
+        out[i].append(names[turn])
+        left -= 1
+      }
+    }
+    return out
+  }
 }
 
-/// The call sign people say instead of the whole name: "WRTI" for
-/// "WRTI Classical".
+/// What people say instead of the whole name: "WRTI" for "WRTI Classical",
+/// "WDR 2" for "WDR 2 Rheinland". A number is also given in its other spelling
+/// ("WDR2", "SWR 3"), because nobody knows which one Siri writes down.
 enum ShortName {
   /// Written in capitals, but not a name on their own.
   private static let words: Set<String> = ["RADIO", "THE"]
 
-  /// One entry per name; nil where there is no call sign, or where it would
-  /// also fit a station with another name ("BBC" with two BBC stations, "WDR"
-  /// next to "WDR5").
-  static func all(_ names: [String]) -> [String?] {
-    let known = Set(names.map(SpeakerBook.simplified))
+  /// For every name its short names, best first. Empty where there is none, or
+  /// where it would also fit a station with another name ("BBC" with two BBC
+  /// stations, "WDR" next to "WDR5", "WDR 2" with two regions of WDR 2).
+  static func all(_ names: [String]) -> [[String]] {
+    let known = Set(names.map(runs))
     return names.map { name in
-      guard let short = callSign(of: name) else { return nil }
-      let own = SpeakerBook.simplified(name)
-      let word = SpeakerBook.simplified(short)
-      let shared = known.contains { other in
-        other != own
-          && other.split(separator: " ").contains {
-            $0.hasPrefix(word) && $0.dropFirst(word.count).allSatisfy(\.isNumber)
-          }
-      }
-      return shared ? nil : short
+      let own = runs(name)
+      let base = numbered(name) ?? callSign(of: name) ?? name
+      let said = runs(base)
+      guard !said.isEmpty, !known.contains(where: { $0 != own && contains($0, said) })
+      else { return [] }
+      let whole = SpeakerBook.simplified(name)
+      return [base, respaced(said, like: base)].compactMap { $0 }
+        .filter { SpeakerBook.simplified($0) != whole }
     }
+  }
+
+  /// "wdr2 rheinland" and "WDR 2 Rheinland" both give [wdr, 2, rheinland].
+  static func runs(_ name: String) -> [String] {
+    var out: [String] = []
+    var last: Character = " "
+    for c in SpeakerBook.simplified(name) {
+      if c != " " {
+        if last == " " || last.isNumber != c.isNumber {
+          out.append(String(c))
+        } else {
+          out[out.count - 1].append(c)
+        }
+      }
+      last = c
+    }
+    return out
+  }
+
+  private static func contains(_ all: [String], _ part: [String]) -> Bool {
+    guard all.count >= part.count else { return false }
+    return (0...(all.count - part.count)).contains { Array(all[$0..<($0 + part.count)]) == part }
+  }
+
+  /// One or two words and a number at the start: "NDR 2", "BBC Radio 2". Not
+  /// a frequency ("90.1", "98 FM") and not "80s".
+  private static func numbered(_ name: String) -> String? {
+    let pattern =
+      #"^(?:\p{L}+[\s-]+)?\p{L}+[\s-]*[0-9]{1,3}(?![\p{L}0-9]|[.,:/][0-9]|\s*(?:FM|AM|HD|MHz)\b)"#
+    return name.range(of: pattern, options: .regularExpression).map { String(name[$0]) }
+  }
+
+  /// "WDR 2" as "WDR2", "SWR3" as "SWR 3", "1LIVE" as "1 LIVE".
+  private static func respaced(_ runs: [String], like base: String) -> String? {
+    guard runs.count == 2,
+      let letters = runs.first(where: { $0.allSatisfy(\.isLetter) }), (2...4).contains(letters.count),
+      let number = runs.first(where: { $0.allSatisfy(\.isNumber) }), number.count <= 3
+    else { return nil }
+    let kept = base.filter { $0.isLetter || $0.isNumber }
+    guard kept.count == base.count else { return kept }
+    return "\(kept.prefix(runs[0].count)) \(kept.dropFirst(runs[0].count))"
   }
 
   static func callSign(of name: String) -> String? {

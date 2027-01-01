@@ -56,15 +56,15 @@ struct StationEntity: AppEntity {
   var ref: StationRef
   var speakerName: String
   /// What people say for short (`ShortName`). Siri knows it from iOS 17 on.
-  var short: String?
+  var short: [String] = []
 
   var id: String { ref.id }
 
   var displayRepresentation: DisplayRepresentation {
-    if #available(iOS 17.0, *), let short = short {
+    if #available(iOS 17.0, *), !short.isEmpty {
       return DisplayRepresentation(
         title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)",
-        synonyms: ["\(short)"])
+        synonyms: short.map { "\($0)" })
     }
     return DisplayRepresentation(
       title: "\(ref.name)", subtitle: "\(speakerName), key \(ref.slot)")
@@ -93,12 +93,10 @@ struct StationQuery: EntityStringQuery {
     let all = await Self.all()
     let room = PhraseBudget.stationNames(speakers: SpeakerBook.load().count)
     let kept = PhraseBudget.fitting(all.map(\.ref.name), room: room)
-    var left = room - kept.count
-    return kept.map { i in
+    let short = PhraseBudget.fitting(short: kept.map { all[$0].short }, room: room - kept.count)
+    return zip(kept, short).map { i, names in
       var e = all[i]
-      if e.short != nil {
-        if left > 0 { left -= 1 } else { e.short = nil }
-      }
+      e.short = names
       return e
     }
   }

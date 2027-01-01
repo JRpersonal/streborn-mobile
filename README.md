@@ -194,7 +194,8 @@ ATS setting apply to them.
   `SpeakerShortcuts.swift` the phrases Siri knows without any setup (ten at
   most, each with the app's name and at most one parameter).
 - The station names on the keys are read from the speakers when the app comes
-  to the front, and kept in `UserDefaults` (`siri.keys.v1`).
+  to the front and after the speaker's page in the app changed a key
+  (`keyChangePath` in `page_bridge.dart`), and kept in `UserDefaults` (`siri.keys.v1`).
 - Apple allows 1000 trigger phrases per app, and a phrase with a station or
   speaker in it counts once per name. `PhraseBudget` in `SpeakerBook.swift`
   keeps the total at 900 or less: six speakers with twelve stations each fit
@@ -210,8 +211,10 @@ ATS setting apply to them.
 - The app has no SiriKit media category, and only for apps with one does Apple
   promise that "Play some music in <app>" reaches them. Whether Siri gives
   such a sentence to another music app first can only be heard on a device.
-- "WRTI" is enough for a key named "WRTI Classical" (`ShortName`, iOS 17 or
-  newer), as long as no other station has that call sign in its name.
+- "WRTI" is enough for a key named "WRTI Classical", and "WDR 2" for
+  "WDR 2 Rheinland" (`ShortName`, iOS 17 or newer), as long as no other station
+  has the same in its name. "WDR2" and "WDR 2" are both given to Siri, as far
+  as the phrase budget has room.
 - Phrases are translated in `AppShortcuts.strings`, everything else in
   `Localizable.strings`, in all 21 languages. Siri itself does not speak all
   of them (no Polish, Czech, Ukrainian, Lithuanian or Latvian); the Shortcuts app

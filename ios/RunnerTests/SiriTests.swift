@@ -61,19 +61,51 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertNil(ref.currentSlot(in: [SpeakerKey(slot: 3, name: "Other")]))
   }
 
+  func testNamesWithANumber() {
+    let names = ["WDR 2 Rheinland", "WDR 4", "WDR 5", "SWR3", "1LIVE", "Radio 100", "Hitradio FFH"]
+    func find(_ s: String) -> [String] { SpeakerBook.matching(s, in: names, name: { $0 }) }
+    for said in ["WDR2", "WDR 2", "wdr-2", "WDR.2"] {
+      XCTAssertEqual(find(said), ["WDR 2 Rheinland"], said)
+    }
+    XCTAssertEqual(find("WDR4"), ["WDR 4"])
+    XCTAssertEqual(find("SWR 3"), ["SWR3"])
+    XCTAssertEqual(find("1 Live"), ["1LIVE"])
+    XCTAssertEqual(find("WDR"), ["WDR 2 Rheinland", "WDR 4", "WDR 5"])
+    XCTAssertEqual(find("FFH"), ["Hitradio FFH"])
+    XCTAssertEqual(find("Radio 1"), [], "not Radio 100")
+  }
+
   func testShortNames() {
-    func short(_ names: String...) -> [String?] { ShortName.all(names) }
-    XCTAssertEqual(short("WRTI Classical", "Jazz"), ["WRTI", nil])
-    XCTAssertEqual(short("WRTI 90.1 FM"), ["WRTI"])
-    XCTAssertEqual(short("SWR3 Lounge", "SWR3 Lounge"), ["SWR3", "SWR3"], "on two speakers")
-    XCTAssertEqual(short("BBC Radio Two", "BBC Radio Four"), [nil, nil], "could be either")
-    XCTAssertEqual(short("WDR Event", "WDR5"), [nil, nil], "WDR5 is a WDR too")
-    XCTAssertEqual(short("WDR Event", "WDRadio"), ["WDR", nil], "another word")
-    XCTAssertEqual(short("SWR3 Lounge", "SWR Aktuell"), ["SWR3", nil])
-    XCTAssertEqual(short("WRTI Classical", "WRTI"), [nil, nil], "that is another station")
-    XCTAssertEqual(short("WRTI", "Radio Paradise", "THE Current", "TOP 40", "RADIO BOB"),
-      [nil, nil, nil, nil, nil])
-    XCTAssertEqual(short("", "80s Hits", "FM Classic", "Hits"), [nil, nil, nil, nil])
+    func short(_ names: String...) -> [[String]] { ShortName.all(names) }
+    XCTAssertEqual(short("WRTI Classical", "Jazz"), [["WRTI"], []])
+    XCTAssertEqual(short("WRTI 90.1 FM"), [["WRTI"]])
+    XCTAssertEqual(
+      short("SWR3 Lounge", "SWR3 Lounge"), [["SWR3", "SWR 3"], ["SWR3", "SWR 3"]],
+      "on two speakers")
+    XCTAssertEqual(short("BBC Radio Two", "BBC Radio Four"), [[], []], "could be either")
+    XCTAssertEqual(short("WDR Event", "WDR5"), [[], ["WDR 5"]], "WDR5 is a WDR too")
+    XCTAssertEqual(short("WDR Event", "WDRadio"), [["WDR"], []], "another word")
+    XCTAssertEqual(short("SWR3 Lounge", "SWR Aktuell"), [["SWR3", "SWR 3"], []])
+    XCTAssertEqual(short("WRTI Classical", "WRTI"), [[], []], "that is another station")
+    XCTAssertEqual(
+      short("WRTI", "Radio Paradise", "THE Current", "RADIO BOB"), [[], [], [], []])
+    XCTAssertEqual(short("", "80s Hits", "FM Classic", "Hits"), [[], [], [], []])
+  }
+
+  func testShortNamesWithANumber() {
+    func short(_ names: String...) -> [[String]] { ShortName.all(names) }
+    XCTAssertEqual(
+      short("WDR 2 Rheinland", "WDR 4", "WDR 5"), [["WDR 2", "WDR2"], ["WDR4"], ["WDR5"]])
+    XCTAssertEqual(short("WDR 2 Rheinland", "WDR 2 Ruhrgebiet"), [[], []], "could be either")
+    XCTAssertEqual(short("WDR 2 Rheinland", "WDR2"), [[], []], "that is another station")
+    XCTAssertEqual(short("WDR 2", "WDR2"), [["WDR2"], ["WDR 2"]], "the same station")
+    XCTAssertEqual(short("SWR3", "NDR 2 Niedersachsen"), [["SWR 3"], ["NDR 2", "NDR2"]])
+    XCTAssertEqual(short("Bayern 3", "Bayern 3 Live"), [[], []])
+    XCTAssertEqual(short("Bayern 3 Live", "1LIVE", "1LIVE diggi"), [["Bayern 3"], [], []])
+    XCTAssertEqual(short("1LIVE"), [["1 LIVE"]])
+    XCTAssertEqual(short("Radio 1", "BBC Radio 2 London"), [[], ["BBC Radio 2"]])
+    XCTAssertEqual(short("Radio 1 Berlin", "BBC Radio 1"), [[], []], "could be either")
+    XCTAssertEqual(short("FFH", "Hitradio FFH", "Radio 98 FM", "Radio 100.5"), [[], [], [], []])
   }
 
   func testStationNamesStayBelowTheLimit() {
@@ -94,6 +126,23 @@ final class SpeakerBookTests: XCTestCase {
     XCTAssertEqual(Set(names).count, 47)
     let room = PhraseBudget.stationNames(speakers: 6)
     XCTAssertEqual(PhraseBudget.fitting(names, room: room), Array(0..<71))
+  }
+
+  func testShortNamesTakeOnlyTheRoomThatIsLeft() {
+    let short = [["a", "b"], [], ["c", "d"], ["e"]]
+    XCTAssertEqual(PhraseBudget.fitting(short: short, room: 9), short)
+    XCTAssertEqual(PhraseBudget.fitting(short: short, room: 4), [["a", "b"], [], ["c"], ["e"]])
+    XCTAssertEqual(PhraseBudget.fitting(short: short, room: 2), [["a"], [], ["c"], []])
+    XCTAssertEqual(PhraseBudget.fitting(short: short, room: -1), [[], [], [], []])
+    // The worst case: every one of 72 keys on six speakers has two.
+    let room = PhraseBudget.stationNames(speakers: 6)
+    let most = PhraseBudget.fitting(
+      short: Array(repeating: ["WDR 2", "WDR2"], count: 72), room: room - 72)
+    let names = 72 + most.joined().count
+    XCTAssertEqual(names, room)
+    XCTAssertLessThanOrEqual(
+      PhraseBudget.fixed + 6 * PhraseBudget.perSpeaker + names * PhraseBudget.perStation,
+      PhraseBudget.limit)
   }
 
   func testKeysFromTheSpeaker() {
@@ -293,7 +342,7 @@ final class SpeakerIntentTests: XCTestCase {
   func testStationByItsShortName() async throws {
     speaker.presets = #"[{"slot":1,"name":"News"},{"slot":2,"name":"WRTI Classical"}]"#
     let stations = try await StationQuery().suggestedEntities()
-    XCTAssertEqual(stations.map(\.short), [nil, "WRTI"])
+    XCTAssertEqual(stations.map(\.short), [[], ["WRTI"]])
     if #available(iOS 17.0, *) {
       XCTAssertEqual(
         stations.map { $0.displayRepresentation.synonyms.map { String(localized: $0) } },
