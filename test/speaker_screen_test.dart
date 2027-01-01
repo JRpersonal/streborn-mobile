@@ -841,6 +841,63 @@ void main() {
         expect(banner, findsNothing);
       });
 
+      testWidgets('updated in the background: gone after coming back', (
+        tester,
+      ) async {
+        final s = answered('AABBCCDDEE14', 'v1.16.0');
+        await pumpScreen(tester, speaker: s);
+        final c = platform.controller!;
+        for (final st in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(st);
+          await tester.pump();
+        }
+        expect(c.history, hasLength(2));
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        expect(banner, findsOneWidget);
+        c.channels['STRebornApp']!('{"type":"running","version":"v1.27.0"}');
+        await tester.pump();
+        expect(banner, findsNothing);
+        // The list holds the same object.
+        expect(s.version, 'v1.27.0');
+      });
+
+      testWidgets('a switch to a speaker updated meanwhile shows no hint', (
+        tester,
+      ) async {
+        final known = Completer<Speaker?>();
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE15', 'v1.27.0'),
+          onSwitched: (_) => known.future,
+        );
+        platform.delegate!.urlChange!(
+          const UrlChange(url: 'http://10.0.0.11:8888/'),
+        );
+        await tester.pump();
+        // The page tells it while the app still looks the speaker up.
+        platform.controller!.channels['STRebornApp']!(
+          '{"type":"running","version":"v1.27.0"}',
+        );
+        await tester.pump();
+        final b = Speaker(
+          host: '10.0.0.11',
+          port: 8888,
+          ids: {'AABBCCDDEE16'},
+          version: 'v1.16.0',
+          verified: true,
+        );
+        known.complete(b);
+        await settle(tester);
+        expect(banner, findsNothing);
+        expect(b.version, 'v1.27.0');
+      });
+
       testWidgets('a TV remote reaches the button from the page', (
         tester,
       ) async {

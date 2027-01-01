@@ -77,7 +77,7 @@ globalThis.fetch = (u) => {
   asked.push(u);
   if (u.endsWith('/5')) return Promise.reject(new Error('gone'));
   const r = {ok: !u.endsWith('/9'), from: u};
-  r.clone = () => ({json: async () => ({current: 'v1.16.0'})});
+  r.clone = () => ({json: async () => u.endsWith('/version') ? {version: 'v1.27.0'} : {current: 'v1.16.0'}});
   return Promise.resolve(r);
 };
 ${pageScript()}
@@ -89,6 +89,8 @@ ${pageScript()}
     ['http://192.0.2.10:8888/api/box/preset-move', 'POST'],
     ['http://192.0.2.11:8888/api/agent/self-update'],
     ['/api/agent/self-update'], ['/api/agent/self-update'],
+    ['http://192.0.2.11:8888/api/agent/version'],
+    ['/api/agent/version'], ['/api/agent/version'],
   ]) {
     const before = posted.length;
     let answer;
@@ -114,8 +116,9 @@ ${pageScript()}
           // Another speaker's version is not this one's; the same one is
           // told once.
           [true, ''], [true, 'running'], [true, ''],
+          [true, ''], [true, 'running'], [true, ''],
         ],
-        'asked': 10,
+        'asked': 13,
       });
     });
 

@@ -149,6 +149,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   Color? _bg;
   String _switchingTo = '';
 
+  /// The version a page told last, and the address of that page.
+  (String, String)? _told;
+
   /// The user asked for the update card before the page was there.
   bool _updateWanted = false;
 
@@ -410,6 +413,9 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     _switchingTo = '';
     final next =
         s ?? Speaker(host: uri.host, port: uri.port, name: _pageTitle ?? '');
+    if (_told case (final at, final version) when at == uri.authority) {
+      next.version = version;
+    }
     setState(() {
       _updateWanted = false;
       _speaker = next;
@@ -485,7 +491,10 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
       case LayoutPicked(:final layout):
         await _quietly(() async => widget.layouts?.save(layout));
       case RunningVersion(:final version):
+        // The page tells it once, maybe before [_switchedTo] knows the speaker.
+        _told = (_resumeUrl.authority, version);
         if (_speaker.version != version && !_onOtherSpeaker(_resumeUrl)) {
+          // The same object the speaker list holds.
           setState(() => _speaker.version = version);
         }
       case KeysChanged():

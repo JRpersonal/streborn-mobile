@@ -145,8 +145,9 @@ const keyChangePath =
 ///    keys ([keyChangePath]). It only looks at the page's own requests and
 ///    sends none.
 ///  * Reports `{"type":"running","version":"v1.27.0"}` when the speaker tells
-///    its update card which STR it runs, at the first answer and after an
-///    update, so the app's "newer STR" hint goes away by itself.
+///    its page which STR it runs, at the first answer and after an update, so
+///    the app's "newer STR" hint goes away by itself. Every page asks that
+///    while it loads and every few seconds; its update card asks too.
 String pageScript() => '''
 (function(){
   if (window.__strAppInjected) return;
@@ -205,9 +206,9 @@ String pageScript() => '''
         if (method !== 'GET' && /$keyChangePath/.test(path)) {
           sent.then(function(r){ if (r.ok) post({type: 'keys'}); }, function(){});
         }
-        if (path === '/api/agent/self-update' && url.origin === location.origin) {
+        if ((path === '/api/agent/version' || path === '/api/agent/self-update') && url.origin === location.origin) {
           sent.then(function(r){ return r.ok ? r.clone().json() : null; }).then(function(s){
-            var v = s && s.current;
+            var v = s && (s.current || s.version);
             if (typeof v !== 'string' || !v || v === running) return;
             running = v;
             post({type: 'running', version: v});
@@ -259,7 +260,7 @@ class KeysChanged extends BridgeMessage {
   const KeysChanged();
 }
 
-/// The STR version the speaker runs now, as it told its update card.
+/// The STR version the speaker runs now, as it told its page.
 class RunningVersion extends BridgeMessage {
   const RunningVersion(this.version);
   final String version;
