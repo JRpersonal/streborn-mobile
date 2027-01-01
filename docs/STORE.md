@@ -9,7 +9,7 @@ owner can make. Signing and uploads are in [RELEASING.md](RELEASING.md).
 | App name | ST Reborn |
 | Package name / bundle id | `de.streborn.app` |
 | Listing texts | `store/texts/<language>.txt`, one source for both stores; `python tool/store_texts.py` writes them into `fastlane/metadata/` |
-| Languages | the app's 20 (`store/languages.json`); the App Store has no Lithuanian and Latvian. Default: English (United States) |
+| Languages | the app's 21 (`store/languages.json`); the App Store has no Lithuanian and Latvian. Default: English (United States) |
 | Icons | `store/play-icon-512.png` (Play), `store/app-store-icon-1024.png` (App Store; also inside the build) |
 | Website / marketing URL | https://st-reborn.de (German: https://st-reborn.de/de/) |
 | Support URL | https://st-reborn.de |
@@ -300,7 +300,7 @@ The full argument is in [README.md, "App Store note (guideline
   yet and names them;
 - lifecycle handling for the speakers' sake: discovery stops and the web view
   is blanked when the app is hidden, so speakers can reach deep standby;
-- localisation in the twenty languages of the speaker's phone page
+- localisation in the twenty-one languages of the speaker's phone page
   (Arabic right to left), including the local network prompt;
 - the network state: a hint with the settings path when local network
   access is refused (discovery restarts by itself once it is allowed), a

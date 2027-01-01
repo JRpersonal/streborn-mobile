@@ -78,8 +78,8 @@ const LANGUAGES = JSON.parse(await readFile(path.join(ROOT, 'store', 'languages.
 // The demo speakers carry English names; every other set shows its own, on
 // the page as on the native screens. Longest first, so "Living Room NAS" is
 // not cut in two.
-const speakerNames = ({ rooms: [living, kitchen, bedroom, office] }) => [
-  ['Living Room NAS', `${living} NAS`],
+const speakerNames = ({ rooms: [living, kitchen, bedroom, office], nas }) => [
+  ['Living Room NAS', nas || `${living} NAS`],
   ['Living Room', living],
   ['Kitchen', kitchen],
   ['Bedroom', bedroom],
@@ -182,7 +182,12 @@ try {
         userAgent: d.ua + IN_APP, colorScheme: 'light', reducedMotion: 'reduce',
       });
       await ctx.addInitScript((l) => {
-        try { localStorage.setItem('str.remote.lang', l); } catch (e) { /* storage off */ }
+        try {
+          localStorage.setItem('str.remote.lang', l);
+          // A stored language looks like an old visitor, who gets a one-time
+          // note about the new layout. It does not belong into a picture.
+          localStorage.setItem('str.ui2LookSeen', '1');
+        } catch (e) { /* storage off */ }
       }, lang);
       const names = [...STATION_NAMES, ...speakerNames(language)];
       await ctx.route('**/*', (route) => phone.handle(renamingRoute(route, names)));

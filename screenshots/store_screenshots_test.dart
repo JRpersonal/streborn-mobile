@@ -233,7 +233,7 @@ Future<void> _shootAll(WidgetTester tester, Device d, Language lang) async {
       onWifi: true,
     );
     await _wait(tester, 12);
-    expect(find.byIcon(Icons.computer_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.share_outlined), findsOneWidget);
     await _shoot(tester, out, '05-setup-guide');
 
     await tester.pumpWidget(const SizedBox());

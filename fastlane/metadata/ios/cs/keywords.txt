@@ -1,0 +1,1 @@
+STR,reproduktor,ovladač,internetové rádio,předvolby,wifi,domácí síť,multiroom,hudba,stanice
