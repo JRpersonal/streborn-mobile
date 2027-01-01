@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Stell die Lautstärke mit ${applicationName} ein";
 "Make ${speaker} louder with ${applicationName}" = "Mach ${speaker} mit ${applicationName} lauter";
 "Make the music louder with ${applicationName}" = "Mach die Musik mit ${applicationName} lauter";
+"Turn up the volume with ${applicationName}" = "Mach lauter mit ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Mach ${speaker} mit ${applicationName} leiser";
 "Make the music quieter with ${applicationName}" = "Mach die Musik mit ${applicationName} leiser";
+"Turn down the volume with ${applicationName}" = "Mach leiser mit ${applicationName}";

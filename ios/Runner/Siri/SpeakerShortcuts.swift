@@ -99,6 +99,7 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Make \(\.$speaker) louder with \(.applicationName)",
         "Make the music louder with \(.applicationName)",
+        "Turn up the volume with \(.applicationName)",
       ],
       shortTitle: "Louder", systemImageName: "speaker.plus")
     AppShortcut(
@@ -106,6 +107,7 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Make \(\.$speaker) quieter with \(.applicationName)",
         "Make the music quieter with \(.applicationName)",
+        "Turn down the volume with \(.applicationName)",
       ],
       shortTitle: "Quieter", systemImageName: "speaker.minus")
   }

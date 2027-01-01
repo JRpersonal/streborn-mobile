@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Säädä äänenvoimakkuutta sovelluksella ${applicationName}";
 "Make ${speaker} louder with ${applicationName}" = "Laita ${speaker} kovemmalle sovelluksella ${applicationName}";
 "Make the music louder with ${applicationName}" = "Laita musiikki kovemmalle sovelluksella ${applicationName}";
+"Turn up the volume with ${applicationName}" = "Lisää äänenvoimakkuutta sovelluksella ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Laita ${speaker} hiljemmalle sovelluksella ${applicationName}";
 "Make the music quieter with ${applicationName}" = "Laita musiikki hiljemmalle sovelluksella ${applicationName}";
+"Turn down the volume with ${applicationName}" = "Vähennä äänenvoimakkuutta sovelluksella ${applicationName}";

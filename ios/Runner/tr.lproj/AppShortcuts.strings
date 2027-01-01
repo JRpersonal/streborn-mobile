@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "${applicationName} ile ses düzeyini ayarla";
 "Make ${speaker} louder with ${applicationName}" = "${applicationName} ile ${speaker} sesini yükselt";
 "Make the music louder with ${applicationName}" = "${applicationName} ile müziğin sesini yükselt";
+"Turn up the volume with ${applicationName}" = "${applicationName} ile sesi yükselt";
 "Make ${speaker} quieter with ${applicationName}" = "${applicationName} ile ${speaker} sesini kıs";
 "Make the music quieter with ${applicationName}" = "${applicationName} ile müziğin sesini kıs";
+"Turn down the volume with ${applicationName}" = "${applicationName} ile sesi kıs";
