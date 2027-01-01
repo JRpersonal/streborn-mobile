@@ -194,6 +194,7 @@ Future<void> _shootAll(WidgetTester tester, Device d, Language lang) async {
     _page.value = pages['play'];
     await tester.tap(find.text(n.living));
     await _wait(tester, 2);
+    await _pageLoaded(tester);
     await _shoot(tester, out, '02-playing');
     _page.value = pages['keys'];
     await tester.pump();
@@ -277,6 +278,20 @@ Future<void> _pumpApp(
       ),
     ),
   );
+}
+
+/// Waits until the speaker page's loading bar is gone. Part of opening the
+/// page is real work that fake time does not move on, so [_wait] alone can
+/// leave the bar in the picture.
+Future<void> _pageLoaded(WidgetTester tester) async {
+  final bar = find.byType(LinearProgressIndicator);
+  for (var i = 0; i < 500 && bar.evaluate().isNotEmpty; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  expect(bar, findsNothing, reason: 'the speaker page is still loading');
 }
 
 /// Lets discovery, timers and page transitions run for [seconds] of fake
