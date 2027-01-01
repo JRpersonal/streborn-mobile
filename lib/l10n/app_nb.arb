@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn får ikke bruke det lokale nettverket og når derfor ikke høyttalerne dine. Tillat det i Systeminnstillinger > Personvern og sikkerhet > Lokalt nettverk.} other{ST Reborn får ikke bruke det lokale nettverket og når derfor ikke høyttalerne dine. Tillat det i Innstillinger > Personvern og sikkerhet > Lokalt nettverk.}}",
   "openSettings": "Åpne Innstillinger",
   "vpnHint": "En VPN er på. Den kan skjule høyttalerne i hjemmenettverket ditt: sett den på pause, eller tillat tilgang til det lokale nettverket i VPN-appen.",
-  "agentTooOld": "STR-programvaren på denne høyttaleren er eldre enn appen forventer. Oppdater den med ST Reborn-appen for datamaskin."
+  "agentUpdateHere": "Det finnes en nyere STR for denne høyttaleren. Start oppdateringen rett her i appen, uten datamaskin.",
+  "agentUpdateByComputer": "STR på denne høyttaleren er svært gammel. Denne ene gangen trenger du ST Reborn-appen på datamaskinen for å oppdatere. Senere oppdateringer starter du her i appen.",
+  "agentUpdateUnknown": "Appen kan ikke lese hvilken STR-versjon som er på denne høyttaleren. Du kan se etter en oppdatering rett her.",
+  "agentUpdateOpen": "Programvareoppdatering"
 }

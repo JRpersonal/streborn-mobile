@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn må ikke bruge det lokale netværk og kan derfor ikke nå dine højttalere. Tillad det i Systemindstillinger > Anonymitet & sikkerhed > Lokalt netværk.} other{ST Reborn må ikke bruge det lokale netværk og kan derfor ikke nå dine højttalere. Tillad det i Indstillinger > Anonymitet & sikkerhed > Lokalt netværk.}}",
   "openSettings": "Åbn Indstillinger",
   "vpnHint": "En VPN er slået til. Den kan skjule højttalerne på dit hjemmenetværk: sæt den på pause, eller tillad adgang til det lokale netværk i VPN-appen.",
-  "agentTooOld": "STR-softwaren på denne højttaler er ældre, end appen forventer. Opdater den med ST Reborn-appen til computeren."
+  "agentUpdateHere": "Der er en nyere STR til denne højttaler. Start opdateringen lige her i appen, uden computer.",
+  "agentUpdateByComputer": "STR på denne højttaler er meget gammel. Denne ene gang skal du bruge ST Reborn-appen på computeren til at opdatere. Senere opdateringer starter du her i appen.",
+  "agentUpdateUnknown": "Appen kan ikke læse, hvilken STR-version der er på denne højttaler. Du kan søge efter en opdatering lige her.",
+  "agentUpdateOpen": "Softwareopdatering"
 }

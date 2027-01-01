@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn mag het lokale netwerk niet gebruiken en kan je speakers daardoor niet bereiken. Sta het toe in Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk.} other{ST Reborn mag het lokale netwerk niet gebruiken en kan je speakers daardoor niet bereiken. Sta het toe in Instellingen > Privacy en beveiliging > Lokaal netwerk.}}",
   "openSettings": "Instellingen openen",
   "vpnHint": "Er staat een VPN aan. Die kan de speakers in je thuisnetwerk verbergen: pauzeer hem, of sta in de VPN-app toegang tot het lokale netwerk toe.",
-  "agentTooOld": "De STR-software op deze speaker is ouder dan deze app verwacht. Werk hem bij met de ST Reborn-desktop-app."
+  "agentUpdateHere": "Er is een nieuwere STR voor deze speaker. Start de update meteen hier in de app, zonder computer.",
+  "agentUpdateByComputer": "De STR op deze speaker is erg oud. Voor deze ene update heb je de ST Reborn-app op je computer nodig. Latere updates start je hier in de app.",
+  "agentUpdateUnknown": "Deze app kan niet zien welke STR-versie op deze speaker staat. Je kunt hier meteen naar een update zoeken.",
+  "agentUpdateOpen": "Software-update"
 }

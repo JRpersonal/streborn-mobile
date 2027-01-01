@@ -54,6 +54,36 @@ bool parsePageBack(Object? raw) {
   return s == 'true' || num.tryParse(s) == 1;
 }
 
+/// Opens the page's own update card: a press on its More tab, which makes the
+/// page look for an update, then a scroll to the card. Installs nothing. The
+/// tab and the card carry these ids in every release since v1.0.13. Cards
+/// above it appear a moment later and push it down, so it scrolls once more
+/// unless the user has touched the page by then. Answers 1 when the card is
+/// open, 0 on a page that has none (an older STR), -1 when the page is not
+/// there.
+const openUpdateScript = '''
+(function(){
+  try {
+    var tab = document.getElementById('tabMore');
+    if (!tab) return -1;
+    var card = document.getElementById('suCard');
+    if (!card) return 0;
+    var touched = false;
+    ['touchstart', 'wheel', 'keydown'].forEach(function(t){
+      document.addEventListener(t, function(){ touched = true; }, {once: true, passive: true});
+    });
+    tab.click();
+    function show(){ if (!touched) card.scrollIntoView({block: 'center'}); }
+    show();
+    setTimeout(show, 800);
+    return 1;
+  } catch (e) { return -1; }
+})()''';
+
+/// [openUpdateScript]'s answer, -1 when there is none.
+int parseOpenUpdate(Object? raw) =>
+    (raw is num ? raw : num.tryParse('$raw'))?.round() ?? -1;
+
 /// Largest file the page may hand over (the diagnostic file is well below
 /// 1 MB; this only keeps a broken page from filling the phone).
 const maxBridgeFileBytes = 16 * 1024 * 1024;
@@ -114,6 +144,10 @@ const keyChangePath =
 ///  * Reports `{"type":"keys"}` once the speaker has taken a change of its
 ///    keys ([keyChangePath]). It only looks at the page's own requests and
 ///    sends none.
+///  * Reports `{"type":"running","version":"v1.27.0"}` when the speaker tells
+///    its page which STR it runs, at the first answer and after an update, so
+///    the app's "newer STR" hint goes away by itself. Every page asks that
+///    while it loads and every few seconds; its update card asks too.
 String pageScript() => '''
 (function(){
   if (window.__strAppInjected) return;
@@ -163,14 +197,22 @@ String pageScript() => '''
     if (a && save(a)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   try {
-    var ask = window.fetch;
+    var ask = window.fetch, running = '';
     window.fetch = function(u, o){
       var sent = ask.apply(this, arguments);
       try {
         var method = String((o && o.method) || (u && u.method) || 'GET').toUpperCase();
-        var path = new URL(String((u && u.url) || u), location.href).pathname;
+        var url = new URL(String((u && u.url) || u), location.href), path = url.pathname;
         if (method !== 'GET' && /$keyChangePath/.test(path)) {
           sent.then(function(r){ if (r.ok) post({type: 'keys'}); }, function(){});
+        }
+        if ((path === '/api/agent/version' || path === '/api/agent/self-update') && url.origin === location.origin) {
+          sent.then(function(r){ return r.ok ? r.clone().json() : null; }).then(function(s){
+            var v = s && (s.current || s.version);
+            if (typeof v !== 'string' || !v || v === running) return;
+            running = v;
+            post({type: 'running', version: v});
+          }).catch(function(){});
         }
       } catch (e) {}
       return sent;
@@ -218,6 +260,12 @@ class KeysChanged extends BridgeMessage {
   const KeysChanged();
 }
 
+/// The STR version the speaker runs now, as it told its page.
+class RunningVersion extends BridgeMessage {
+  const RunningVersion(this.version);
+  final String version;
+}
+
 /// Parses one channel message. Accepts the file either as base64 (`data`,
 /// what the injected script sends) or as plain text (`text`, the simplest
 /// thing for the page to send itself). Returns null for anything else.
@@ -233,6 +281,12 @@ BridgeMessage? parseBridgeMessage(String raw) {
   final type = m['type'];
   if (type == 'saveFailed') return const SaveFileFailed();
   if (type == 'keys') return const KeysChanged();
+  if (type == 'running') {
+    final v = m['version'];
+    return v is String && v.isNotEmpty && v.length <= 64
+        ? RunningVersion(v)
+        : null;
+  }
   if (type == 'layout') {
     final layout = PageLayout.of(m['value']);
     return layout == null ? null : LayoutPicked(layout);

@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn 无权使用本地网络，所以无法连接你的音箱。请在“系统设置 > 隐私与安全性 > 本地网络”中允许访问。} other{ST Reborn 无权使用本地网络，所以无法连接你的音箱。请在“设置 > 隐私与安全性 > 本地网络”中允许访问。}}",
   "openSettings": "打开设置",
   "vpnHint": "VPN 已开启。它可能会让你看不到家庭网络中的音箱：请暂停 VPN，或在 VPN 应用中允许访问本地网络。",
-  "agentTooOld": "这台音箱上的 STR 软件版本低于本应用的要求。请用 ST Reborn 电脑应用更新它。"
+  "agentUpdateHere": "这台音箱有新版 STR 可用。请直接在本应用里开始更新，不需要电脑。",
+  "agentUpdateByComputer": "这台音箱上的 STR 版本很旧。只有这一次更新需要用电脑上的 ST Reborn 应用，以后你可以在本应用里开始更新。",
+  "agentUpdateUnknown": "本应用无法读取这台音箱上的 STR 版本。你可以直接在这里检查更新。",
+  "agentUpdateOpen": "软件更新"
 }

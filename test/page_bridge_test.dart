@@ -36,6 +36,13 @@ void main() {
 
     test('knows that a key changed', () {
       expect(parseBridgeMessage('{"type":"keys"}'), isA<KeysChanged>());
+      expect(
+        (parseBridgeMessage('{"type":"running","version":"v1.27.0"}')
+                as RunningVersion)
+            .version,
+        'v1.27.0',
+      );
+      expect(parseBridgeMessage('{"type":"running"}'), isNull);
       final changes = RegExp(keyChangePath.replaceAll(r'\/', '/'));
       for (final p in [
         '/api/presets', '/api/presets/3', '/api/box/preset-move', //
@@ -59,7 +66,7 @@ void main() {
 const posted = [], asked = [];
 const el = {classList: {add() {}}, appendChild() {}};
 globalThis.window = globalThis;
-globalThis.location = {href: 'http://192.0.2.10:8888/'};
+globalThis.location = {href: 'http://192.0.2.10:8888/', origin: 'http://192.0.2.10:8888'};
 globalThis.document = {documentElement: el, head: el, createElement: () => ({}),
   querySelectorAll: () => [], addEventListener() {}};
 globalThis.HTMLAnchorElement = function() {};
@@ -69,7 +76,9 @@ globalThis.STRebornApp = {postMessage: (m) => posted.push(JSON.parse(m).type)};
 globalThis.fetch = (u) => {
   asked.push(u);
   if (u.endsWith('/5')) return Promise.reject(new Error('gone'));
-  return Promise.resolve({ok: !u.endsWith('/9'), from: u});
+  const r = {ok: !u.endsWith('/9'), from: u};
+  r.clone = () => ({json: async () => u.endsWith('/version') ? {version: 'v1.27.0'} : {current: 'v1.16.0'}});
+  return Promise.resolve(r);
 };
 ${pageScript()}
 (async () => {
@@ -78,6 +87,10 @@ ${pageScript()}
     ['/api/presets'], ['/api/presets/3', 'PUT'], ['/api/presets/3?a=1', 'delete'],
     ['/api/presets/9', 'PUT'], ['/api/presets/5', 'PUT'], ['/api/play/3', 'POST'],
     ['http://192.0.2.10:8888/api/box/preset-move', 'POST'],
+    ['http://192.0.2.11:8888/api/agent/self-update'],
+    ['/api/agent/self-update'], ['/api/agent/self-update'],
+    ['http://192.0.2.11:8888/api/agent/version'],
+    ['/api/agent/version'], ['/api/agent/version'],
   ]) {
     const before = posted.length;
     let answer;
@@ -100,8 +113,12 @@ ${pageScript()}
         'out': [
           [true, ''], [true, 'keys'], [true, 'keys'], //
           [true, ''], ['gone', ''], [true, ''], [true, 'keys'],
+          // Another speaker's version is not this one's; the same one is
+          // told once.
+          [true, ''], [true, 'running'], [true, ''],
+          [true, ''], [true, 'running'], [true, ''],
         ],
-        'asked': 7,
+        'asked': 13,
       });
     });
 

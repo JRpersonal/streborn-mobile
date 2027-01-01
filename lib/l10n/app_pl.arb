@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn nie ma dostępu do sieci lokalnej, więc nie może połączyć się z Twoimi głośnikami. Zezwól na to w: Ustawienia systemowe > Prywatność i ochrona > Sieć lokalna.} other{ST Reborn nie ma dostępu do sieci lokalnej, więc nie może połączyć się z Twoimi głośnikami. Zezwól na to w: Ustawienia > Prywatność i ochrona > Sieć lokalna.}}",
   "openSettings": "Otwórz Ustawienia",
   "vpnHint": "Włączony jest VPN. Może ukrywać głośniki w Twojej sieci domowej: wstrzymaj go albo zezwól w aplikacji VPN na dostęp do sieci lokalnej.",
-  "agentTooOld": "Oprogramowanie STR na tym głośniku jest starsze, niż oczekuje ta aplikacja. Zaktualizuj je w aplikacji ST Reborn na komputer."
+  "agentUpdateHere": "Dla tego głośnika jest dostępna nowsza wersja STR. Uruchom aktualizację od razu tutaj w aplikacji, bez komputera.",
+  "agentUpdateByComputer": "Wersja STR na tym głośniku jest bardzo stara. Tym jednym razem do aktualizacji potrzebujesz aplikacji ST Reborn na komputerze. Kolejne aktualizacje uruchomisz tutaj w aplikacji.",
+  "agentUpdateUnknown": "Ta aplikacja nie może odczytać, jaka wersja STR jest na tym głośniku. Aktualizację możesz sprawdzić od razu tutaj.",
+  "agentUpdateOpen": "Aktualizacja oprogramowania"
 }

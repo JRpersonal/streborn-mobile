@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn nemá přístup k místní síti, takže se nemůže spojit s vašimi reproduktory. Povolte ho v Nastavení systému > Soukromí a zabezpečení > Místní síť.} other{ST Reborn nemá přístup k místní síti, takže se nemůže spojit s vašimi reproduktory. Povolte ho v Nastavení > Soukromí a zabezpečení > Místní síť.}}",
   "openSettings": "Otevřít Nastavení",
   "vpnHint": "Je zapnutá VPN. Může skrývat reproduktory ve vaší domácí síti: pozastavte ji, nebo v aplikaci VPN povolte přístup k místní síti.",
-  "agentTooOld": "Software STR v tomto reproduktoru je starší, než tato aplikace potřebuje. Aktualizujte ho v aplikaci ST Reborn na počítači."
+  "agentUpdateHere": "Pro tento reproduktor je k dispozici novější STR. Spusťte aktualizaci přímo tady v aplikaci, bez počítače.",
+  "agentUpdateByComputer": "STR v tomto reproduktoru je velmi staré. Tentokrát k aktualizaci potřebujete aplikaci ST Reborn na počítači. Další aktualizace spustíte tady v aplikaci.",
+  "agentUpdateUnknown": "Tato aplikace nedokáže zjistit, jaká verze STR v tomto reproduktoru běží. Aktualizaci můžete vyhledat přímo tady.",
+  "agentUpdateOpen": "Aktualizace softwaru"
 }

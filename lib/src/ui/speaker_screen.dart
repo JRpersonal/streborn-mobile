@@ -148,6 +148,15 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   bool _routed = false;
   Color? _bg;
   String _switchingTo = '';
+
+  /// The version a page told last, and the address of that page.
+  (String, String)? _told;
+
+  /// The user asked for the update card before the page was there.
+  bool _updateWanted = false;
+
+  /// The speaker and version ([_outdatedKey]) whose page has no update card.
+  String? _noUpdateCard;
   final _bodyKey = GlobalKey();
 
   /// On a TV the remote's arrows and OK move a frame over the page.
@@ -316,6 +325,7 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     if (_blanked || uri == null || !uri.scheme.startsWith('http')) return;
     if (!_failed) widget.review?.pageShown();
     await _quietly(() => _web.runJavaScript(pageScript()));
+    if (_updateWanted && !_failed) unawaited(_openUpdate());
     if (_tv && _pageFocus.hasFocus) {
       await _quietly(() => _web.runJavaScript(remoteEnterScript));
     }
@@ -333,14 +343,40 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
   /// The hint is for a speaker that answered `/api/agent/version` (every
   /// speaker the list opens did, in this discovery run) with a version below
   /// [minAgentVersion] or one that cannot be read.
-  bool get _showOutdated =>
-      _speaker.verified &&
-      agentNeedsUpdate(_speaker.version) &&
-      !_outdatedClosed.contains(_outdatedKey);
+  AgentUpdate get _update {
+    if (!_speaker.verified || _outdatedClosed.contains(_outdatedKey)) {
+      return AgentUpdate.none;
+    }
+    final u = agentUpdate(_speaker.version);
+    // The page has shown that it cannot update the speaker.
+    return u != AgentUpdate.none && _noUpdateCard == _outdatedKey
+        ? AgentUpdate.byComputer
+        : u;
+  }
 
   String get _outdatedKey => '${_speaker.key}@${_speaker.version}';
 
   void _closeOutdated() => setState(() => _outdatedClosed.add(_outdatedKey));
+
+  /// Opens the update card on the speaker's page. A page that is still loading
+  /// opens it once it is there, one that did not load is loaded first.
+  Future<void> _openUpdate() async {
+    _updateWanted = false;
+    if (_loading || _failed || _blanked) {
+      _updateWanted = true;
+      if (_failed && !_loading) await _reload();
+      return;
+    }
+    // On a TV the remote goes on with the page.
+    if (_tv) _pageFocus.requestFocus();
+    var opened = -1;
+    try {
+      opened = parseOpenUpdate(await _web
+          .runJavaScriptReturningResult(openUpdateScript)
+          .timeout(_pageBackTimeout));
+    } catch (_) {}
+    if (opened == 0 && mounted) setState(() => _noUpdateCard = _outdatedKey);
+  }
 
   bool _onOtherSpeaker(Uri uri) =>
       uri.host != _speaker.host || uri.port != _speaker.port;
@@ -377,7 +413,11 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     _switchingTo = '';
     final next =
         s ?? Speaker(host: uri.host, port: uri.port, name: _pageTitle ?? '');
+    if (_told case (final at, final version) when at == uri.authority) {
+      next.version = version;
+    }
     setState(() {
+      _updateWanted = false;
       _speaker = next;
       _pageTitle = null;
     });
@@ -450,6 +490,13 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     switch (msg) {
       case LayoutPicked(:final layout):
         await _quietly(() async => widget.layouts?.save(layout));
+      case RunningVersion(:final version):
+        // The page tells it once, maybe before [_switchedTo] knows the speaker.
+        _told = (_resumeUrl.authority, version);
+        if (_speaker.version != version && !_onOtherSpeaker(_resumeUrl)) {
+          // The same object the speaker list holds.
+          setState(() => _speaker.version = version);
+        }
       case KeysChanged():
         await widget.platform?.keysChanged();
       case SaveFileFailed():
@@ -816,8 +863,12 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
               child: Column(
                 children: [
                   if (_tv && _loading && !_offline) const LinearProgressIndicator(minHeight: 2),
-                  if (_showOutdated)
-                    _OutdatedBanner(onClose: _tv ? null : _closeOutdated),
+                  if (_update case final u when u != AgentUpdate.none)
+                    _OutdatedBanner(
+                      update: u,
+                      onOpen: _offline ? null : _openUpdate,
+                      onClose: _tv ? null : _closeOutdated,
+                    ),
                   Expanded(
                     // A remote reaches the hint's button only without the page.
                     child: _failed || (_tv && _offline)
@@ -948,12 +999,18 @@ class _PromptDialogState extends State<_PromptDialog> {
   }
 }
 
-/// "STR on this speaker is too old": a strip above the page, never in its
-/// way. Closing it hides it for this speaker until the app starts again.
+/// "There is a newer STR for this speaker": a strip above the page, never in
+/// its way. Closing it hides it for this speaker until the app starts again.
 class _OutdatedBanner extends StatelessWidget {
-  const _OutdatedBanner({required this.onClose});
+  const _OutdatedBanner(
+      {required this.update, required this.onOpen, required this.onClose});
 
-  /// Null on a TV, where a remote could not reach the button.
+  final AgentUpdate update;
+
+  /// Opens the update card on the page; null while that cannot work.
+  final VoidCallback? onOpen;
+
+  /// Null on a TV, where Up from the page leads to the one other button.
   final VoidCallback? onClose;
 
   @override
@@ -973,9 +1030,26 @@ class _OutdatedBanner extends StatelessWidget {
               Icon(Icons.system_update, color: scheme.onSecondaryContainer),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  l.agentTooOld,
-                  style: TextStyle(color: scheme.onSecondaryContainer),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      switch (update) {
+                        AgentUpdate.byComputer => l.agentUpdateByComputer,
+                        AgentUpdate.unknown => l.agentUpdateUnknown,
+                        _ => l.agentUpdateHere,
+                      },
+                      style: TextStyle(color: scheme.onSecondaryContainer),
+                    ),
+                    if (update != AgentUpdate.byComputer)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: 4),
+                        child: FilledButton(
+                          onPressed: onOpen,
+                          child: Text(l.agentUpdateOpen),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               if (onClose != null) IconButton(

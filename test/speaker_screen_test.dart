@@ -750,6 +750,7 @@ void main() {
         verified: true,
       );
       final banner = find.byKey(const ValueKey('agent-outdated'));
+      final openButton = find.widgetWithText(FilledButton, 'Software update');
 
       testWidgets('shows above the page for an old agent', (tester) async {
         await pumpScreen(
@@ -758,9 +759,10 @@ void main() {
         );
         expect(banner, findsOneWidget);
         expect(
-          find.textContaining('older than this app expects'),
+          find.textContaining('Start the update right here in the app'),
           findsOneWidget,
         );
+        expect(find.textContaining('you need the ST Reborn app'), findsNothing);
         // Above the page, which stays on screen: not a dialog.
         expect(find.byType(WebViewWidget), findsOneWidget);
         expect(
@@ -772,6 +774,153 @@ void main() {
       testWidgets('shows for a version that cannot be read', (tester) async {
         await pumpScreen(tester, speaker: answered('AABBCCDDEE02', 'dev'));
         expect(banner, findsOneWidget);
+        expect(find.textContaining('cannot read which STR'), findsOneWidget);
+        expect(openButton, findsOneWidget);
+        expect(find.textContaining('computer'), findsNothing);
+      });
+
+      testWidgets('sends a speaker without self-update to the computer', (
+        tester,
+      ) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE09', 'v1.0.12'));
+        expect(
+          find.textContaining('you need the ST Reborn app on your computer'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('You start later updates'), findsOneWidget);
+        expect(openButton, findsNothing);
+      });
+
+      testWidgets('the button opens the update card and only that', (
+        tester,
+      ) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE10', 'v1.0.13'));
+        final c = platform.controller!;
+        // Tapped while the page loads: it opens once the page is there.
+        await tester.tap(openButton);
+        await settle(tester);
+        expect(c.scripts, isNot(contains(openUpdateScript)));
+        c.scriptResult = 1;
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        expect(c.scripts.where((s) => s == openUpdateScript), hasLength(1));
+        await tester.tap(openButton);
+        await settle(tester);
+        expect(c.scripts.where((s) => s == openUpdateScript), hasLength(2));
+        expect(c.history, hasLength(1));
+        expect(banner, findsOneWidget);
+      });
+
+      testWidgets('a page without the card means the computer', (tester) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE11', 'dev'));
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        final c = platform.controller!;
+        // No answer proves nothing.
+        c.scriptResult = -1;
+        await tester.tap(openButton);
+        await settle(tester);
+        expect(openButton, findsOneWidget);
+        c.scriptResult = 0;
+        await tester.tap(openButton);
+        await settle(tester);
+        expect(openButton, findsNothing);
+        expect(find.textContaining('on your computer'), findsOneWidget);
+      });
+
+      testWidgets('goes away once the speaker runs a newer STR', (
+        tester,
+      ) async {
+        await pumpScreen(tester, speaker: answered('AABBCCDDEE12', 'v1.16.0'));
+        final page = platform.controller!.channels['STRebornApp']!;
+        page('{"type":"running","version":"v1.16.0"}');
+        await tester.pump();
+        expect(banner, findsOneWidget);
+        page('{"type":"running","version":"v1.27.0"}');
+        await tester.pump();
+        expect(banner, findsNothing);
+      });
+
+      testWidgets('updated in the background: gone after coming back', (
+        tester,
+      ) async {
+        final s = answered('AABBCCDDEE14', 'v1.16.0');
+        await pumpScreen(tester, speaker: s);
+        final c = platform.controller!;
+        for (final st in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(st);
+          await tester.pump();
+        }
+        expect(c.history, hasLength(2));
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        expect(banner, findsOneWidget);
+        c.channels['STRebornApp']!('{"type":"running","version":"v1.27.0"}');
+        await tester.pump();
+        expect(banner, findsNothing);
+        // The list holds the same object.
+        expect(s.version, 'v1.27.0');
+      });
+
+      testWidgets('a switch to a speaker updated meanwhile shows no hint', (
+        tester,
+      ) async {
+        final known = Completer<Speaker?>();
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE15', 'v1.27.0'),
+          onSwitched: (_) => known.future,
+        );
+        platform.delegate!.urlChange!(
+          const UrlChange(url: 'http://10.0.0.11:8888/'),
+        );
+        await tester.pump();
+        // The page tells it while the app still looks the speaker up.
+        platform.controller!.channels['STRebornApp']!(
+          '{"type":"running","version":"v1.27.0"}',
+        );
+        await tester.pump();
+        final b = Speaker(
+          host: '10.0.0.11',
+          port: 8888,
+          ids: {'AABBCCDDEE16'},
+          version: 'v1.16.0',
+          verified: true,
+        );
+        known.complete(b);
+        await settle(tester);
+        expect(banner, findsNothing);
+        expect(b.version, 'v1.27.0');
+      });
+
+      testWidgets('a TV remote reaches the button from the page', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          speaker: answered('AABBCCDDEE13', 'v1.16.0'),
+          device: StaticDevicePlatform(DeviceKind.tv),
+        );
+        platform.delegate!.finished!('http://192.0.2.10:8888/');
+        await settle(tester);
+        final c = platform.controller!;
+        c.scriptResult = '{"r":"edge"}';
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await settle(tester);
+        c.scriptResult = 1;
+        await tester.sendKeyEvent(LogicalKeyboardKey.select);
+        await settle(tester);
+        expect(c.scripts, contains(openUpdateScript));
+        // The remote is back on the page.
+        c.scriptResult = '{"r":"done"}';
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await settle(tester);
+        expect(c.scripts.last, contains("key('down')"));
       });
 
       testWidgets('stays away for a current agent', (tester) async {
@@ -816,7 +965,7 @@ void main() {
           locale: const Locale('de'),
         );
         expect(
-          find.textContaining('älter, als diese App erwartet'),
+          find.textContaining('ein neueres STR'),
           findsOneWidget,
         );
       });

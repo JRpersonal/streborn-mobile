@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn no tiene permiso para usar la red local, así que no puede llegar a tus altavoces. Permítelo en Ajustes del Sistema > Privacidad y seguridad > Red local.} other{ST Reborn no tiene permiso para usar la red local, así que no puede llegar a tus altavoces. Permítelo en Ajustes > Privacidad y seguridad > Red local.}}",
   "openSettings": "Abrir Ajustes",
   "vpnHint": "Hay una VPN activa. Puede ocultar los altavoces de tu red doméstica: ponla en pausa o permite el acceso a la red local en la aplicación de la VPN.",
-  "agentTooOld": "El software STR de este altavoz es más antiguo de lo que espera esta aplicación. Actualízalo con la aplicación de escritorio ST Reborn."
+  "agentUpdateHere": "Hay una versión más reciente de STR para este altavoz. Inicia la actualización aquí mismo, en la aplicación, sin ordenador.",
+  "agentUpdateByComputer": "El STR de este altavoz es muy antiguo. Solo por esta vez necesitas la aplicación ST Reborn en tu ordenador para actualizarlo. Las próximas actualizaciones las inicias aquí, en la aplicación.",
+  "agentUpdateUnknown": "Esta aplicación no puede leer qué versión de STR tiene este altavoz. Puedes buscar una actualización aquí mismo.",
+  "agentUpdateOpen": "Actualización de software"
 }

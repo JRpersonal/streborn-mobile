@@ -69,5 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn 無權使用區域網路，所以無法連上你的喇叭。請在「系統設定 > 隱私權與安全性 > 區域網路」中允許。} other{ST Reborn 無權使用區域網路，所以無法連上你的喇叭。請在「設定 > 隱私權與安全性 > 區域網路」中允許。}}",
   "openSettings": "打開設定",
   "vpnHint": "VPN 已開啟。它可能會讓你看不到家用網路上的喇叭：請暫停 VPN，或在 VPN App 中允許取用區域網路。",
-  "agentTooOld": "這台喇叭上的 STR 軟體版本低於本 App 的需求。請用 ST Reborn 電腦 App 更新。"
+  "agentUpdateHere": "這台喇叭有新版 STR 可用。請直接在本 App 裡開始更新，不需要電腦。",
+  "agentUpdateByComputer": "這台喇叭上的 STR 版本很舊。只有這一次更新需要用電腦上的 ST Reborn App，以後你可以在本 App 裡開始更新。",
+  "agentUpdateUnknown": "本 App 無法讀取這台喇叭上的 STR 版本。你可以直接在這裡檢查更新。",
+  "agentUpdateOpen": "軟體更新"
 }
