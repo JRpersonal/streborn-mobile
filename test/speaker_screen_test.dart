@@ -759,7 +759,7 @@ void main() {
         );
         expect(banner, findsOneWidget);
         expect(
-          find.textContaining('A newer STR is available'),
+          find.textContaining('Start the update right here in the app'),
           findsOneWidget,
         );
         expect(find.textContaining('you need the ST Reborn app'), findsNothing);
@@ -787,7 +787,7 @@ void main() {
           find.textContaining('you need the ST Reborn app on your computer'),
           findsOneWidget,
         );
-        expect(find.textContaining('Later updates'), findsOneWidget);
+        expect(find.textContaining('You start later updates'), findsOneWidget);
         expect(openButton, findsNothing);
       });
 

@@ -69,8 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn n'a pas le droit d'utiliser le réseau local et ne peut donc pas joindre vos enceintes. Autorisez-le dans Réglages Système > Confidentialité et sécurité > Réseau local.} other{ST Reborn n'a pas le droit d'utiliser le réseau local et ne peut donc pas joindre vos enceintes. Autorisez-le dans Réglages > Confidentialité et sécurité > Réseau local.}}",
   "openSettings": "Ouvrir Réglages",
   "vpnHint": "Un VPN est actif. Il peut masquer les enceintes de votre réseau domestique : mettez-le en pause ou autorisez l'accès au réseau local dans l'application VPN.",
-  "agentUpdateHere": "Une version plus récente de STR est disponible pour cette enceinte. Vous pouvez l'installer directement ici, sans ordinateur.",
-  "agentUpdateByComputer": "La version de STR sur cette enceinte est très ancienne. Pour cette mise à jour, et seulement cette fois, il vous faut l'application ST Reborn sur votre ordinateur. Les suivantes se feront directement ici.",
+  "agentUpdateHere": "Une version plus récente de STR est disponible pour cette enceinte. Lancez la mise à jour ici, dans l'application, sans ordinateur.",
+  "agentUpdateByComputer": "La version de STR sur cette enceinte est très ancienne. Pour cette mise à jour, et seulement cette fois, il vous faut l'application ST Reborn sur votre ordinateur. Vous lancerez les suivantes ici, dans l'application.",
   "agentUpdateUnknown": "Cette application n'arrive pas à lire la version de STR sur cette enceinte. Vous pouvez chercher une mise à jour directement ici.",
   "agentUpdateOpen": "Mise à jour du logiciel"
 }

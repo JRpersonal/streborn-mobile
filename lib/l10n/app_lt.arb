@@ -69,8 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn negali naudoti vietinio tinklo, todėl nepasiekia jūsų kolonėlių. Leiskite tai čia: System Settings > Privacy & Security > Local Network.} other{ST Reborn negali naudoti vietinio tinklo, todėl nepasiekia jūsų kolonėlių. Leiskite tai čia: Settings > Privacy & Security > Local Network.}}",
   "openSettings": "Atidaryti nustatymus",
   "vpnHint": "Įjungtas VPN. Jis gali paslėpti kolonėles jūsų namų tinkle: pristabdykite jį arba VPN programoje leiskite prieigą prie vietinio tinklo.",
-  "agentUpdateHere": "Šiai kolonėlei yra naujesnė STR versija. Galite ją įdiegti iškart čia, be kompiuterio.",
-  "agentUpdateByComputer": "STR versija šioje kolonėlėje labai sena. Šį vieną kartą jai atnaujinti reikia ST Reborn programos kompiuteryje. Vėliau atnaujinsite tiesiog čia.",
+  "agentUpdateHere": "Šiai kolonėlei yra naujesnė STR versija. Paleiskite atnaujinimą čia, programoje, be kompiuterio.",
+  "agentUpdateByComputer": "STR versija šioje kolonėlėje labai sena. Šį vieną kartą jai atnaujinti reikia ST Reborn programos kompiuteryje. Vėlesnius atnaujinimus paleisite čia, programoje.",
   "agentUpdateUnknown": "Ši programa negali nustatyti, kuri STR versija yra šioje kolonėlėje. Ar yra atnaujinimas, galite patikrinti iškart čia.",
   "agentUpdateOpen": "Programinės įrangos atnaujinimas"
 }

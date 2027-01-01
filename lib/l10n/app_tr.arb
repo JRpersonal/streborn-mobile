@@ -69,8 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn'un yerel ağı kullanma izni yok, bu yüzden hoparlörlerine ulaşamıyor. Sistem Ayarları > Gizlilik ve Güvenlik > Yerel Ağ bölümünden izin ver.} other{ST Reborn'un yerel ağı kullanma izni yok, bu yüzden hoparlörlerine ulaşamıyor. Ayarlar > Gizlilik ve Güvenlik > Yerel Ağ bölümünden izin ver.}}",
   "openSettings": "Ayarları aç",
   "vpnHint": "Bir VPN açık. Ev ağındaki hoparlörleri gizleyebilir: VPN'i duraklat ya da VPN uygulamasında yerel ağ erişimine izin ver.",
-  "agentUpdateHere": "Bu hoparlör için daha yeni bir STR var. Bilgisayara gerek kalmadan hemen buradan yükleyebilirsin.",
-  "agentUpdateByComputer": "Bu hoparlördeki STR çok eski. Bu seferlik güncellemek için bilgisayarında ST Reborn uygulaması gerekiyor. Sonraki güncellemeleri buradan yapabilirsin.",
+  "agentUpdateHere": "Bu hoparlör için daha yeni bir STR var. Güncellemeyi hemen burada, uygulamada başlat. Bilgisayar gerekmez.",
+  "agentUpdateByComputer": "Bu hoparlördeki STR çok eski. Bu seferlik güncellemek için bilgisayarında ST Reborn uygulaması gerekiyor. Sonraki güncellemeleri burada, uygulamada başlatırsın.",
   "agentUpdateUnknown": "Bu uygulama, hoparlördeki STR sürümünü okuyamıyor. Güncelleme olup olmadığına hemen buradan bakabilirsin.",
   "agentUpdateOpen": "Yazılım güncellemesi"
 }

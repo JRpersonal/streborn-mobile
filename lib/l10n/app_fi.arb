@@ -69,8 +69,8 @@
   "localNetworkDenied": "{device, select, mac{ST Reborn ei saa käyttää paikallisverkkoa, joten se ei tavoita kaiuttimiasi. Salli se kohdassa Järjestelmäasetukset > Tietosuoja ja suojaus > Paikallinen verkko.} other{ST Reborn ei saa käyttää paikallisverkkoa, joten se ei tavoita kaiuttimiasi. Salli se kohdassa Asetukset > Tietosuoja ja suojaus > Paikallinen verkko.}}",
   "openSettings": "Avaa Asetukset",
   "vpnHint": "VPN on päällä. Se voi piilottaa kotiverkkosi kaiuttimet: keskeytä se tai salli pääsy paikallisverkkoon VPN-sovelluksessa.",
-  "agentUpdateHere": "Tälle kaiuttimelle on saatavilla uudempi STR. Voit asentaa sen suoraan täällä ilman tietokonetta.",
-  "agentUpdateByComputer": "Tämän kaiuttimen STR on hyvin vanha. Tällä kertaa tarvitset päivitykseen tietokoneen ST Reborn -sovelluksen. Seuraavat päivitykset onnistuvat suoraan täällä.",
+  "agentUpdateHere": "Tälle kaiuttimelle on saatavilla uudempi STR. Käynnistä päivitys suoraan täällä sovelluksessa ilman tietokonetta.",
+  "agentUpdateByComputer": "Tämän kaiuttimen STR on hyvin vanha. Tällä kertaa tarvitset päivitykseen tietokoneen ST Reborn -sovelluksen. Seuraavat päivitykset käynnistät täällä sovelluksessa.",
   "agentUpdateUnknown": "Sovellus ei pysty lukemaan, mikä STR-versio tässä kaiuttimessa on. Voit etsiä päivitystä suoraan täällä.",
   "agentUpdateOpen": "Ohjelmistopäivitys"
 }

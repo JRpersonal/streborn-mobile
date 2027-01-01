@@ -129,11 +129,11 @@
   },
   "openSettings": "Open Settings",
   "vpnHint": "A VPN is on. It can hide the speakers on your home network: pause it, or allow local network access in the VPN app.",
-  "agentUpdateHere": "A newer STR is available for this speaker. You can install it right here, no computer needed.",
+  "agentUpdateHere": "There is a newer STR for this speaker. Start the update right here in the app, no computer needed.",
   "@agentUpdateHere": {
-    "description": "Banner above a speaker's page when its STR is older than this app is built for and the speaker can update itself (lib/src/discovery/agent_version.dart)."
+    "description": "Banner above a speaker's page when its STR is older than this app is built for and the update can be started on its page (lib/src/discovery/agent_version.dart). Say what the user does; never that the speaker updates itself, or people wait for it."
   },
-  "agentUpdateByComputer": "The STR on this speaker is very old. To update it this one time, you need the ST Reborn app on your computer. Later updates work right here.",
+  "agentUpdateByComputer": "The STR on this speaker is very old. To update it this one time, you need the ST Reborn app on your computer. You start later updates right here in the app.",
   "@agentUpdateByComputer": {
     "description": "The same banner for a speaker from before the self-update: only the desktop app can update it, once."
   },

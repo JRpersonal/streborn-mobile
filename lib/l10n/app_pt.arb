@@ -69,8 +69,8 @@
   "localNetworkDenied": "{device, select, mac{O ST Reborn não tem permissão para usar a rede local e por isso não alcança as suas caixas de som. Permita em Ajustes do Sistema > Privacidade e Segurança > Rede Local.} other{O ST Reborn não tem permissão para usar a rede local e por isso não alcança as suas caixas de som. Permita em Ajustes > Privacidade e Segurança > Rede Local.}}",
   "openSettings": "Abrir Ajustes",
   "vpnHint": "Há uma VPN ativa. Ela pode esconder as caixas de som da sua rede doméstica: pause a VPN ou permita o acesso à rede local no app da VPN.",
-  "agentUpdateHere": "Há uma versão mais nova do STR para esta caixa de som. Você pode instalá-la aqui mesmo, sem computador.",
-  "agentUpdateByComputer": "O STR desta caixa de som é muito antigo. Só desta vez, você precisa do app ST Reborn no computador para atualizá-lo. As próximas atualizações são feitas aqui mesmo.",
+  "agentUpdateHere": "Há uma versão mais nova do STR para esta caixa de som. Inicie a atualização aqui mesmo, no app, sem computador.",
+  "agentUpdateByComputer": "O STR desta caixa de som é muito antigo. Só desta vez, você precisa do app ST Reborn no computador para atualizá-lo. As próximas atualizações você inicia aqui, no app.",
   "agentUpdateUnknown": "Este app não consegue ler qual versão do STR está nesta caixa de som. Você pode procurar uma atualização aqui mesmo.",
   "agentUpdateOpen": "Atualização de software"
 }
