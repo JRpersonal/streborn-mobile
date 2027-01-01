@@ -48,7 +48,7 @@
   "aboutTrademark": "„SoundTouch” un „Bose” ir Bose Corporation reģistrētas preču zīmes.",
   "aboutUnofficial": "ST Reborn ir neoficiāls kopienas projekts. Tas nav saistīts ar Bose, Bose to neatbalsta un nav to autorizējis.",
   "aboutAsIs": "Tiek nodrošināts tāds, kāds ir, bez jebkādas garantijas. Jūs to izmantojat uz savu risku.",
-  "aboutSiri": "Skaļruņus varat vadīt arī lietotnē Shortcuts. Visas komandas, piemēram, “Padarīt mūziku skaļāku ar ST Reborn”, tajā atradīsiet pie ST Reborn. Siri latviski vēl nerunā.",
+  "aboutSiri": "Skaļruņus varat vadīt arī lietotnē Shortcuts. Pie ST Reborn tajā atradīsiet, piemēram, “Atskaņot staciju vai atskaņošanas sarakstu” un “Skaļāk”. Stacijai jābūt uz pogas, un tā skan skaļrunī, kuram šī poga pieder.\nSkaļruni izvēlaties darbībā “Atskaņot pogu”. Mainot skaļumu, lietotne jautā, kurš skaļrunis, ja jums ir vairāki. Siri latviski vēl nerunā.",
   "aboutPrivacy": "Lietotne vada skaļruņus jūsu lokālajā tīklā. Staciju meklēšana vēršas pie kataloga radio-browser.info, un daži attēli nāk no interneta. Nekādas analītikas, nekādas izsekošanas, nekādu reklāmu.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Licencēts saskaņā ar Apache License 2.0.",
   "aboutRate": "Novērtēt ST Reborn",

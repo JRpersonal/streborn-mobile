@@ -450,6 +450,8 @@ class _SpeakerScreenState extends State<SpeakerScreen> {
     switch (msg) {
       case LayoutPicked(:final layout):
         await _quietly(() async => widget.layouts?.save(layout));
+      case KeysChanged():
+        await widget.platform?.keysChanged();
       case SaveFileFailed():
         messenger.showSnackBar(SnackBar(content: Text(l.fileSaveFailed)));
       case SaveFileRequest():

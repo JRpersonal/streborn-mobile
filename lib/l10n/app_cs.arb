@@ -48,7 +48,7 @@
   "aboutTrademark": "„SoundTouch“ a „Bose“ jsou registrované ochranné známky společnosti Bose Corporation.",
   "aboutUnofficial": "ST Reborn je neoficiální komunitní projekt. Společnost Bose s ním není nijak spojená, nepodporuje ho ani ho neschválila.",
   "aboutAsIs": "Poskytuje se tak, jak je, bez jakékoli záruky. Používáte ho na vlastní riziko.",
-  "aboutSiri": "Reproduktory můžete ovládat i přes aplikaci Zkratky. Všechny povely, například „Zesil hudbu přes ST Reborn“, najdete v ní pod ST Reborn. Siri zatím česky neumí.",
+  "aboutSiri": "Reproduktory můžete ovládat i přes aplikaci Zkratky. Pod ST Reborn v ní najdete například „Přehrát stanici nebo playlist“ a „Hlasitěji“. Stanice musí být na předvolbě a hraje na reproduktoru, ke kterému předvolba patří.\nReproduktor si vyberete u akce „Přehrát předvolbu“. U hlasitosti se aplikace zeptá na reproduktor, pokud jich máte víc. Siri zatím česky neumí.",
   "aboutPrivacy": "Aplikace ovládá reproduktory ve vaší místní síti. Hledání stanic využívá adresář radio-browser.info a některé obrázky se načítají z internetu. Žádná analytika, žádné sledování, žádné reklamy.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Pod licencí Apache License 2.0.",
   "aboutRate": "Ohodnotit ST Reborn",

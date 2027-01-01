@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Nustatyti garsumą su ${applicationName}";
 "Make ${speaker} louder with ${applicationName}" = "Pagarsinti ${speaker} su ${applicationName}";
 "Make the music louder with ${applicationName}" = "Pagarsinti muziką su ${applicationName}";
+"Turn up the volume with ${applicationName}" = "Padidinti garsumą su ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Patildyti ${speaker} su ${applicationName}";
 "Make the music quieter with ${applicationName}" = "Patildyti muziką su ${applicationName}";
+"Turn down the volume with ${applicationName}" = "Sumažinti garsumą su ${applicationName}";

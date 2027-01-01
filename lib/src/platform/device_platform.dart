@@ -131,6 +131,10 @@ abstract class DevicePlatform {
   /// only while a speaker's page is on screen.
   Future<void> captureVolumeKeys(bool on);
 
+  /// A key of a speaker holds something else now: Siri learns the new names.
+  /// Only Apple platforms do anything.
+  Future<void> keysChanged();
+
   /// Lets the user pick a folder and saves the file there. Android only: the
   /// share sheet of iOS and macOS has "Save to Files" itself.
   Future<SaveOutcome> saveFile(String name, String mime, Uint8List bytes);
@@ -255,6 +259,9 @@ class ChannelDevicePlatform implements DevicePlatform {
   Future<void> stopLocalNetworkCheck() => _invoke('stopLocalNetworkCheck');
 
   @override
+  Future<void> keysChanged() => _invoke('keysChanged');
+
+  @override
   Future<bool> openSettings() async {
     if (!kind.isApple) return false;
     try {
@@ -290,6 +297,7 @@ class StaticDevicePlatform implements DevicePlatform {
   int checksStarted = 0;
   int checksStopped = 0;
   int settingsOpened = 0;
+  int keyChanges = 0;
   int wifiSettingsOpened = 0;
   bool volumeKeysCaptured = false;
 
@@ -322,6 +330,9 @@ class StaticDevicePlatform implements DevicePlatform {
 
   @override
   Future<void> captureVolumeKeys(bool on) async => volumeKeysCaptured = on;
+
+  @override
+  Future<void> keysChanged() async => keyChanges++;
 
   /// What the save dialog answers, one per time it opens.
   List<SaveOutcome> saveAnswers = [];

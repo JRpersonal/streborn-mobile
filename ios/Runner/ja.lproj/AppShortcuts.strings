@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "${applicationName}で音量を設定";
 "Make ${speaker} louder with ${applicationName}" = "${applicationName}で${speaker}の音量を上げて";
 "Make the music louder with ${applicationName}" = "${applicationName}で音楽の音量を上げて";
+"Turn up the volume with ${applicationName}" = "${applicationName}で音量を上げて";
 "Make ${speaker} quieter with ${applicationName}" = "${applicationName}で${speaker}の音量を下げて";
 "Make the music quieter with ${applicationName}" = "${applicationName}で音楽の音量を下げて";
+"Turn down the volume with ${applicationName}" = "${applicationName}で音量を下げて";

@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "用${applicationName}設定音量";
 "Make ${speaker} louder with ${applicationName}" = "用${applicationName}調高${speaker}的音量";
 "Make the music louder with ${applicationName}" = "用${applicationName}調高音樂音量";
+"Turn up the volume with ${applicationName}" = "用${applicationName}調高音量";
 "Make ${speaker} quieter with ${applicationName}" = "用${applicationName}調低${speaker}的音量";
 "Make the music quieter with ${applicationName}" = "用${applicationName}調低音樂音量";
+"Turn down the volume with ${applicationName}" = "用${applicationName}調低音量";

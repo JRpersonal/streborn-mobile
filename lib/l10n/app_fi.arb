@@ -48,7 +48,7 @@
   "aboutTrademark": "”SoundTouch” ja ”Bose” ovat Bose Corporationin rekisteröityjä tavaramerkkejä.",
   "aboutUnofficial": "ST Reborn on epävirallinen yhteisöprojekti. Se ei ole sidoksissa Boseen, eikä Bose tue tai ole hyväksynyt sitä.",
   "aboutAsIs": "Tarjotaan sellaisenaan ilman minkäänlaista takuuta. Käytät sovellusta omalla vastuullasi.",
-  "aboutSiri": "Siri voi ohjata kaiuttimiasi, esimerkiksi sanomalla ”Laita musiikki kovemmalle sovelluksella ST Reborn”. Pikakomennot-sovellus näyttää kohdassa ST Reborn kaiken, mitä Siri osaa.",
+  "aboutSiri": "Siri voi ohjata kaiuttimiasi, kun sanot lauseessa ST Reborn:\n”Toista Radio Paradise sovelluksella ST Reborn”\n”Laita musiikki kovemmalle sovelluksella ST Reborn”\nAseman täytyy olla tallennettuna kaiuttimen painikkeeseen. Sano nimi niin kuin se lukee painikkeessa sovelluksessa.\nJos asema on useassa kaiuttimessa, sano ”Toista asema sovelluksella ST Reborn”. Siri kysyy sitten, mikä niistä, ja näyttää kaiuttimen. Pikakomennot-sovellus näyttää kohdassa ST Reborn kaiken, mitä Siri osaa.",
   "aboutPrivacy": "Sovellus ohjaa kaiuttimia paikallisverkossasi. Asemahaut menevät radio-browser.info-hakemistoon, ja osa kuvista tulee internetistä. Ei analytiikkaa, ei seurantaa, ei mainoksia.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Lisensoitu Apache License 2.0 -lisenssillä.",
   "aboutRate": "Arvioi ST Reborn",

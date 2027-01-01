@@ -99,6 +99,7 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Make \(\.$speaker) louder with \(.applicationName)",
         "Make the music louder with \(.applicationName)",
+        "Turn up the volume with \(.applicationName)",
       ],
       shortTitle: "Louder", systemImageName: "speaker.plus")
     AppShortcut(
@@ -106,14 +107,15 @@ struct SpeakerShortcuts: AppShortcutsProvider {
       phrases: [
         "Make \(\.$speaker) quieter with \(.applicationName)",
         "Make the music quieter with \(.applicationName)",
+        "Turn down the volume with \(.applicationName)",
       ],
       shortTitle: "Quieter", systemImageName: "speaker.minus")
   }
 }
 
 /// Tells Siri when the names it listens for have changed: another speaker
-/// list, or (looked at when the app comes to the front) other stations on the
-/// keys.
+/// list, or other stations on the keys (looked at when the app comes to the
+/// front and after the speaker's page changed a key).
 @available(iOS 16.0, *)
 @MainActor
 final class SiriNames {
@@ -124,6 +126,7 @@ final class SiriNames {
   private var speakers: [String] = []
   private var lastUpdate = Date.distantPast
   private var observers: [NSObjectProtocol] = []
+  private var waiting: Task<Void, Never>?
 
   func start() {
     guard observers.isEmpty else { return }
@@ -136,6 +139,16 @@ final class SiriNames {
         forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
       ) { _ in Task { @MainActor in SiriNames.shared.cameToFront() } },
     ]
+  }
+
+  /// The speaker's page in the app changed a key. Several changes in a row are
+  /// one look at the speakers.
+  func keysChanged(after seconds: Double = 2) {
+    waiting?.cancel()
+    waiting = Task { @MainActor in
+      try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+      if !Task.isCancelled { self.update() }
+    }
   }
 
   private func listChanged() {

@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Still inn volumet med ${applicationName}";
 "Make ${speaker} louder with ${applicationName}" = "Skru opp ${speaker} med ${applicationName}";
 "Make the music louder with ${applicationName}" = "Skru opp musikken med ${applicationName}";
+"Turn up the volume with ${applicationName}" = "Skru opp lyden med ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Skru ned ${speaker} med ${applicationName}";
 "Make the music quieter with ${applicationName}" = "Skru ned musikken med ${applicationName}";
+"Turn down the volume with ${applicationName}" = "Skru ned lyden med ${applicationName}";

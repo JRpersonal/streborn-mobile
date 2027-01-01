@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -181,6 +182,38 @@ void main() {
         for (final word in ['with', 'on', 'in']) {
           expect(resume, contains('"$start $word \\(.applicationName)"'));
         }
+      }
+    });
+
+    test('the about page quotes what Siri or the Shortcuts app really has', () {
+      // Siri does not speak these; the text names the Shortcuts actions instead.
+      const withoutSiri = {'cs', 'lt', 'lv', 'pl', 'uk'};
+      const station = r'Play ${station} with ${applicationName}';
+      for (final lang in {'en', ...phonePageLanguages}) {
+        final arb = jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
+            as Map<String, dynamic>;
+        final about = arb['aboutSiri'] as String;
+        expect(about, contains('ST Reborn'), reason: lang);
+        expect(about, isNot(matches(RegExp('[–—]| - '))), reason: lang);
+        if (withoutSiri.contains(lang)) {
+          final own = read(lang, 'Localizable');
+          for (final title in ['Play station or playlist', 'Louder', 'Play a key']) {
+            expect(about, contains(own[title]), reason: lang);
+          }
+          continue;
+        }
+        final own = read(lang, 'AppShortcuts');
+        String said(String phrase) =>
+            own[phrase]!.replaceAll(r'${applicationName}', 'ST Reborn');
+        final lines = about.split('\n');
+        expect(lines, hasLength(5), reason: lang);
+        expect(lines[0], contains('ST Reborn'), reason: lang);
+        expect(lines[1], contains(said(station).replaceAll(r'${station}', 'Radio Paradise')),
+            reason: lang);
+        expect(lines[2], contains(said(r'Make the music louder with ${applicationName}')),
+            reason: lang);
+        expect(lines[4], contains(said(r'Play a station with ${applicationName}')),
+            reason: lang);
       }
     });
 

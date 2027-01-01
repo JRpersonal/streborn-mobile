@@ -230,6 +230,15 @@ void main() {
           lessThan(c.calls.indexOf('loadRequest')));
     });
 
+    testWidgets('a changed key on the page reaches Siri', (tester) async {
+      final device = StaticDevicePlatform(DeviceKind.iphone);
+      await pumpScreen(tester, device: device);
+      expect(device.keyChanges, 0);
+      platform.controller!.channels['STRebornApp']!('{"type":"keys"}');
+      await settle(tester);
+      expect(device.keyChanges, 1);
+    });
+
     testWidgets('confirm() answers with the user\'s choice', (tester) async {
       await pumpScreen(tester);
       final c = platform.controller!;

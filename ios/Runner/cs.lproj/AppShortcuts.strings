@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Nastav hlasitost přes ${applicationName}";
 "Make ${speaker} louder with ${applicationName}" = "Zesil reproduktor ${speaker} přes ${applicationName}";
 "Make the music louder with ${applicationName}" = "Zesil hudbu přes ${applicationName}";
+"Turn up the volume with ${applicationName}" = "Zvyš hlasitost přes ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Ztiš reproduktor ${speaker} přes ${applicationName}";
 "Make the music quieter with ${applicationName}" = "Ztiš hudbu přes ${applicationName}";
+"Turn down the volume with ${applicationName}" = "Sniž hlasitost přes ${applicationName}";

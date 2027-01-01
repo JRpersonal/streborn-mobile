@@ -45,5 +45,7 @@
 "Set the volume with ${applicationName}" = "Iestatīt skaļumu ar ${applicationName}";
 "Make ${speaker} louder with ${applicationName}" = "Padarīt ${speaker} skaļāku ar ${applicationName}";
 "Make the music louder with ${applicationName}" = "Padarīt mūziku skaļāku ar ${applicationName}";
+"Turn up the volume with ${applicationName}" = "Palielināt skaļumu ar ${applicationName}";
 "Make ${speaker} quieter with ${applicationName}" = "Padarīt ${speaker} klusāku ar ${applicationName}";
 "Make the music quieter with ${applicationName}" = "Padarīt mūziku klusāku ar ${applicationName}";
+"Turn down the volume with ${applicationName}" = "Samazināt skaļumu ar ${applicationName}";

@@ -92,6 +92,12 @@ const donationHidingCss =
     'a[href*="paypal.me"],a[href*="paypal.com"]{display:none!important}'
     '.card:has(> .sponsors),.card:has(> #lblSupport){display:none!important}';
 
+/// Paths of the agent that change what lies on a key, as a JavaScript pattern:
+/// save, rename and empty, move, swap, copy to other speakers, and saving what
+/// plays.
+const keyChangePath =
+    r'^\/api\/(presets(\/\d+)?|box\/(preset-(move|swap|copy)|save-playing)|queue\/save-slot)$';
+
 /// The script run after every page load (`onPageFinished`). Idempotent: a
 /// second run on the same document does nothing.
 ///
@@ -105,6 +111,9 @@ const donationHidingCss =
 ///    offers to save or share it.
 ///  * Reports the picked layout as `{"type":"layout","value":"0"|"1"}`, at
 ///    the load and whenever a tap changed it.
+///  * Reports `{"type":"keys"}` once the speaker has taken a change of its
+///    keys ([keyChangePath]). It only looks at the page's own requests and
+///    sends none.
 String pageScript() => '''
 (function(){
   if (window.__strAppInjected) return;
@@ -153,6 +162,20 @@ String pageScript() => '''
     var a = t && t.closest ? t.closest('a[download]') : null;
     if (a && save(a)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  try {
+    var ask = window.fetch;
+    window.fetch = function(u, o){
+      var sent = ask.apply(this, arguments);
+      try {
+        var method = String((o && o.method) || (u && u.method) || 'GET').toUpperCase();
+        var path = new URL(String((u && u.url) || u), location.href).pathname;
+        if (method !== 'GET' && /$keyChangePath/.test(path)) {
+          sent.then(function(r){ if (r.ok) post({type: 'keys'}); }, function(){});
+        }
+      } catch (e) {}
+      return sent;
+    };
+  } catch (e) {}
   var layout = null;
   function tellLayout() {
     var v = null;
@@ -190,6 +213,11 @@ class LayoutPicked extends BridgeMessage {
   final PageLayout layout;
 }
 
+/// A key of the speaker holds something else now.
+class KeysChanged extends BridgeMessage {
+  const KeysChanged();
+}
+
 /// Parses one channel message. Accepts the file either as base64 (`data`,
 /// what the injected script sends) or as plain text (`text`, the simplest
 /// thing for the page to send itself). Returns null for anything else.
@@ -204,6 +232,7 @@ BridgeMessage? parseBridgeMessage(String raw) {
   if (m is! Map) return null;
   final type = m['type'];
   if (type == 'saveFailed') return const SaveFileFailed();
+  if (type == 'keys') return const KeysChanged();
   if (type == 'layout') {
     final layout = PageLayout.of(m['value']);
     return layout == null ? null : LayoutPicked(layout);
