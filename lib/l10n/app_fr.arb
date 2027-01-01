@@ -48,7 +48,7 @@
   "aboutTrademark": "« SoundTouch » et « Bose » sont des marques déposées de Bose Corporation.",
   "aboutUnofficial": "ST Reborn est un projet communautaire non officiel. Il n'est ni affilié à Bose, ni soutenu, ni autorisé par Bose.",
   "aboutAsIs": "Fourni tel quel, sans aucune garantie. Vous l'utilisez à vos propres risques.",
-  "aboutSiri": "Siri peut piloter vos enceintes si vous dites ST Reborn dans la phrase :\n« Joue Radio Paradise avec ST Reborn »\n« Monte le son avec ST Reborn »\nDites la station comme sur la touche. Elle joue sur l'enceinte de cette touche.\nSi plusieurs enceintes l'ont, dites « Joue une station avec ST Reborn ». Siri demande alors laquelle et affiche l'enceinte. Pour le volume, Siri demande laquelle si vous en avez plusieurs. L'app Raccourcis montre sous ST Reborn tout ce que Siri sait faire.",
+  "aboutSiri": "Siri peut piloter vos enceintes si vous dites ST Reborn dans la phrase :\n« Joue Radio Paradise avec ST Reborn »\n« Monte le son avec ST Reborn »\nLa station doit se trouver sur une touche de l'enceinte. Dites le nom de la station tel qu'il apparaît sur la touche dans l'app.\nSi plusieurs enceintes l'ont, dites « Joue une station avec ST Reborn ». Siri demande alors laquelle et affiche l'enceinte. L'app Raccourcis montre sous ST Reborn tout ce que Siri sait faire.",
   "aboutPrivacy": "L'application pilote les enceintes de votre réseau local. La recherche de stations interroge l'annuaire radio-browser.info et certaines images viennent d'internet. Pas d'analyse, pas de pistage, pas de publicité.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Sous licence Apache License 2.0.",
   "aboutRate": "Noter ST Reborn",
