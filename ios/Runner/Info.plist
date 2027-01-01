@@ -30,6 +30,7 @@
 		<string>nb</string>
 		<string>fi</string>
 		<string>it</string>
+		<string>cs</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>

@@ -1,0 +1,23 @@
+ST Reborn najde ve vaší domácí síti reproduktory, na kterých běží STR, a jedním klepnutím otevře jejich dálkový ovladač.
+
+Nejdřív nastavte reproduktory v bezplatné aplikaci ST Reborn pro Windows, Mac nebo Linux. Stáhnete ji na st-reborn.de. Na každý reproduktor nainstaluje STR jen jednou. Potom už vám v telefonu nebo tabletu stačí tato aplikace.
+
+Funguje s reproduktory Bose SoundTouch, na kterých běží bezplatný software STR.
+
+Co aplikace umí
+• Hledá reproduktory několika způsoby najednou: podle toho, jak se samy hlásí v síti, podle seznamu ostatních, který si každý reproduktor vede, a rychlou kontrolou všech adres ve vaší síti Wi-Fi.
+• Pamatuje si reproduktory, které už našla. Pokud máte jen jeden, rovnou ho otevře.
+• Otevře vlastní stránku reproduktoru s ovládáním: přehrávání a pauza, hlasitost, předvolby, hledání stanic, vlastní hudba a skupiny.
+• Když se některý reproduktor nenajde, můžete ho přidat podle adresy.
+
+Co potřebujete
+• Reproduktory, na kterých už běží STR. Bez STR aplikace nenajde nic, co by mohla ovládat. Když uvidí reproduktory bez STR, řekne vám to a nasměruje vás na aplikaci pro počítač.
+• Telefon nebo tablet ve stejné domácí síti jako reproduktory. Aplikace je najde jen tam, ne přes internet ani mobilní síť.
+
+Soukromí
+Žádný účet, žádné reklamy, žádné sledování, žádná analytika. Aplikace komunikuje s reproduktory ve vaší síti. Když hledáte stanici, zadaná slova se odešlou do veřejného adresáře radio-browser.info a některá loga a obaly se načítají z internetu. Odkazy na weby, jako je st-reborn.de, se otevírají v prohlížeči.
+
+O projektu
+STR vyvíjím ve volném čase, aby tyto reproduktory fungovaly i po vypnutí své cloudové služby. ST Reborn je zdarma a má otevřený zdrojový kód (Apache License 2.0).
+
+„SoundTouch“ a „Bose“ jsou registrované ochranné známky společnosti Bose Corporation. ST Reborn je neoficiální komunitní projekt. Není spojený se společností Bose a Bose ho nepodporuje ani neschválila. Aplikace se poskytuje tak, jak je, a používáte ji na vlastní riziko.

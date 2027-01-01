@@ -15,7 +15,7 @@ import 'support/fakes.dart';
 /// from the speaker list to the remote control.
 const phonePageLanguages = [
   'en', 'de', 'nl', 'fr', 'es', 'pl', 'tr', 'ar', 'ja', 'lt', 'lv', 'uk', //
-  'zh', 'zh_Hant', 'pt', 'sv', 'da', 'nb', 'fi', 'it', //
+  'zh', 'zh_Hant', 'pt', 'sv', 'da', 'nb', 'fi', 'it', 'cs', //
 ];
 
 /// The tag Android and iOS know a language by: `zh` is Simplified Chinese,

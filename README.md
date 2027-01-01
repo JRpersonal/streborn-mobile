@@ -90,12 +90,12 @@ name is "ST Reborn".
 
 ## Languages
 
-The app speaks the twenty languages of the speaker's phone page, so the user
+The app speaks the twenty-one languages of the speaker's phone page, so the user
 meets one language from the speaker list to the remote control: English,
 German, Dutch, French, Spanish, Polish, Turkish, Arabic (right to left),
 Japanese, Lithuanian, Latvian, Ukrainian, Chinese (Simplified and
-Traditional), Portuguese (Brazil), Swedish, Danish, Norwegian, Finnish and
-Italian. Each has
+Traditional), Portuguese (Brazil), Swedish, Danish, Norwegian, Finnish,
+Italian and Czech. Each has
 `lib/l10n/app_<lang>.arb` (the words follow the phone page's own
 translations: speaker, update, desktop app), an `InfoPlist.strings` with the
 local network prompt, an entry in `CFBundleLocalizations` (so WKWebView
@@ -213,8 +213,8 @@ ATS setting apply to them.
 - "WRTI" is enough for a key named "WRTI Classical" (`ShortName`, iOS 17 or
   newer), as long as no other station has that call sign in its name.
 - Phrases are translated in `AppShortcuts.strings`, everything else in
-  `Localizable.strings`, in all 20 languages. Siri itself does not speak all
-  of them (no Polish, Ukrainian, Lithuanian or Latvian); the Shortcuts app
+  `Localizable.strings`, in all 21 languages. Siri itself does not speak all
+  of them (no Polish, Czech, Ukrainian, Lithuanian or Latvian); the Shortcuts app
   shows them anyway.
 - CI reads the App Intents metadata out of the built app
   (`tool/check_app_intents.py`) and runs the Swift tests on a simulator.
@@ -344,7 +344,7 @@ flutter run                    # with a phone connected via USB debugging
 
 On a Mac: `flutter build ios`, or open `ios/Runner.xcworkspace` in Xcode,
 set the signing team and run on a device. The project already carries the
-bundle id, display name, local network strings (all twenty languages), Bonjour service
+bundle id, display name, local network strings (all twenty-one languages), Bonjour service
 types and the ATS exception.
 
 ## Project layout
@@ -352,7 +352,7 @@ types and the ATS exception.
 ```
 lib/
   main.dart                       entry point
-  l10n/app_<lang>.arb             UI strings (twenty languages); the Dart
+  l10n/app_<lang>.arb             UI strings (twenty-one languages); the Dart
                                   files next to them are generated
   src/app.dart                    MaterialApp, theme (M3, light/dark), wiring
   src/discovery/

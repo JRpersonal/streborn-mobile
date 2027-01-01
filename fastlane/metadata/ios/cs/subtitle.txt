@@ -1,0 +1,1 @@
+Ovladač pro reproduktory s STR
