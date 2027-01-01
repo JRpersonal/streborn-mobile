@@ -1,6 +1,6 @@
 ST Reborn najde ve vaší domácí síti reproduktory, na kterých běží STR, a jedním klepnutím otevře jejich dálkový ovladač.
 
-Nejdřív nastavte reproduktory v bezplatné aplikaci ST Reborn pro Windows, Mac nebo Linux. Stáhnete ji na st-reborn.de. Na každý reproduktor nainstaluje STR jen jednou. Potom už vám v telefonu nebo tabletu stačí tato aplikace.
+Nejdřív nastavte reproduktory v bezplatné aplikaci ST Reborn pro Windows, Mac nebo Linux. Stáhnete ji ze st-reborn.de. Na každý reproduktor nainstaluje STR jen jednou. Potom už vám v telefonu nebo tabletu stačí tato aplikace.
 
 Funguje s reproduktory Bose SoundTouch, na kterých běží bezplatný software STR.
 
@@ -19,6 +19,6 @@ Soukromí
 Žádný účet, žádné reklamy, žádné sledování, žádná analytika. Aplikace komunikuje s reproduktory ve vaší síti. Když hledáte stanici, zadaná slova se odešlou do veřejného adresáře radio-browser.info a některá loga a obaly se načítají z internetu. Odkazy na weby, jako je st-reborn.de, se otevírají v prohlížeči.
 
 O projektu
-STR vyvíjím ve volném čase, aby tyto reproduktory fungovaly i po vypnutí své cloudové služby. ST Reborn je zdarma a má otevřený zdrojový kód (Apache License 2.0).
+STR vyvíjím ve volném čase, aby tyto reproduktory fungovaly i po vypnutí cloudové služby. ST Reborn je zdarma a má otevřený zdrojový kód (Apache License 2.0).
 
-„SoundTouch“ a „Bose“ jsou registrované ochranné známky společnosti Bose Corporation. ST Reborn je neoficiální komunitní projekt. Není spojený se společností Bose a Bose ho nepodporuje ani neschválila. Aplikace se poskytuje tak, jak je, a používáte ji na vlastní riziko.
+„SoundTouch“ a „Bose“ jsou registrované ochranné známky společnosti Bose Corporation. ST Reborn je neoficiální komunitní projekt. Společnost Bose s ním není nijak spojená, nepodporuje ho ani ho neschválila. Aplikace se poskytuje tak, jak je, a používáte ji na vlastní riziko.

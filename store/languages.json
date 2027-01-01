@@ -7,7 +7,7 @@
   {"app": "it", "play": "it-IT", "appstore": "it", "page": "it", "web": "it", "font": null, "rooms": ["Soggiorno", "Cucina", "Camera", "Studio"]},
   {"app": "pt", "play": "pt-BR", "appstore": "pt-BR", "page": "pt", "web": "pt-br", "font": null, "rooms": ["Sala", "Cozinha", "Quarto", "Escritório"]},
   {"app": "pl", "play": "pl-PL", "appstore": "pl", "page": "pl", "web": "pl", "font": null, "rooms": ["Salon", "Kuchnia", "Sypialnia", "Gabinet"]},
-  {"app": "cs", "play": "cs-CZ", "appstore": "cs", "page": "cs", "web": "cs", "font": null, "rooms": ["Obývací pokoj", "Kuchyně", "Ložnice", "Pracovna"]},
+  {"app": "cs", "play": "cs-CZ", "appstore": "cs", "page": "cs", "web": "cs", "font": null, "rooms": ["Obývací pokoj", "Kuchyně", "Ložnice", "Pracovna"], "nas": "NAS Obývací pokoj"},
   {"app": "tr", "play": "tr-TR", "appstore": "tr", "page": "tr", "web": "tr", "font": null, "rooms": ["Oturma Odası", "Mutfak", "Yatak Odası", "Çalışma Odası"]},
   {"app": "sv", "play": "sv-SE", "appstore": "sv", "page": "sv", "web": "sv", "font": null, "rooms": ["Vardagsrum", "Kök", "Sovrum", "Kontor"]},
   {"app": "da", "play": "da-DK", "appstore": "da", "page": "da", "web": "da", "font": null, "rooms": ["Stue", "Køkken", "Soveværelse", "Kontor"]},

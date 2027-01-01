@@ -1,1 +1,1 @@
-Najde v domácí síti reproduktory s STR a otevře jejich dálkový ovladač.
+Najde v domácí síti reproduktory se STR a otevře jejich dálkový ovladač.

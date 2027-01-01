@@ -11,14 +11,14 @@
 "Play ${number} with ${applicationName}" = "${number} přes ${applicationName}";
 "Play a key on ${speaker} with ${applicationName}" = "Přehraj předvolbu na reproduktoru ${speaker} přes ${applicationName}";
 "Play ${number} on ${applicationName}" = "${number} v aplikaci ${applicationName}";
-"Pause ${speaker} with ${applicationName}" = "Pozastav reproduktor ${speaker} přes ${applicationName}";
-"Stop ${speaker} with ${applicationName}" = "Zastav reproduktor ${speaker} přes ${applicationName}";
+"Pause ${speaker} with ${applicationName}" = "Pozastav přehrávání na reproduktoru ${speaker} přes ${applicationName}";
+"Stop ${speaker} with ${applicationName}" = "Zastav přehrávání na reproduktoru ${speaker} přes ${applicationName}";
 "Stop the music with ${applicationName}" = "Zastav hudbu přes ${applicationName}";
 "Stop the music on ${applicationName}" = "Zastav hudbu pomocí ${applicationName}";
 "Stop the music in ${applicationName}" = "Zastav hudbu v aplikaci ${applicationName}";
 "Pause the music on ${applicationName}" = "Pozastav hudbu přes ${applicationName}";
 "Pause the music in ${applicationName}" = "Pozastav hudbu v aplikaci ${applicationName}";
-"Resume ${speaker} with ${applicationName}" = "Pokračuj na reproduktoru ${speaker} přes ${applicationName}";
+"Resume ${speaker} with ${applicationName}" = "Pokračuj v přehrávání na reproduktoru ${speaker} přes ${applicationName}";
 "Resume the music with ${applicationName}" = "Pokračuj v přehrávání hudby přes ${applicationName}";
 "Play music with ${applicationName}" = "Přehraj hudbu přes ${applicationName}";
 "Play music on ${applicationName}" = "Přehraj hudbu pomocí ${applicationName}";

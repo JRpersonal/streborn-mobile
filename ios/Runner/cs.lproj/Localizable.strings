@@ -16,8 +16,8 @@
 "Volume" = "Hlasitost";
 "Play ${station}" = "Přehrát ${station}";
 "Play ${number} on ${speaker}" = "Přehrát na reproduktoru ${speaker}: ${number}";
-"Pause ${speaker}" = "Pozastavit reproduktor ${speaker}";
-"Resume on ${speaker}" = "Pokračovat na reproduktoru ${speaker}";
+"Pause ${speaker}" = "Pozastavit přehrávání na reproduktoru ${speaker}";
+"Resume on ${speaker}" = "Pokračovat v přehrávání na reproduktoru ${speaker}";
 "Next track on ${speaker}" = "Další skladba na reproduktoru ${speaker}";
 "Previous track on ${speaker}" = "Předchozí skladba na reproduktoru ${speaker}";
 "Switch off ${speaker}" = "Vypnout reproduktor ${speaker}";
@@ -26,7 +26,7 @@
 "Make ${speaker} louder" = "Zesílit reproduktor ${speaker}";
 "Make ${speaker} quieter" = "Ztišit reproduktor ${speaker}";
 "Which speaker?" = "Který reproduktor?";
-"Which station or playlist?" = "Která stanice nebo playlist?";
+"Which station or playlist?" = "Která stanice nebo který playlist?";
 "Which key?" = "Která předvolba?";
 "How loud, from 0 to 100?" = "Jak nahlas, od 0 do 100?";
 "%@, key %lld" = "%@, předvolba %lld";
@@ -42,7 +42,7 @@
 "ST Reborn does not know any speakers yet. Open the app once so that it finds them." = "ST Reborn zatím nezná žádné reproduktory. Otevřete jednou aplikaci, aby je našla.";
 "This device is not on Wi-Fi. %@ can only be reached in your home network." = "Toto zařízení není připojené k Wi-Fi. Reproduktor %@ je dostupný jen ve vaší domácí síti.";
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn nemá přístup k místní síti. Povolte ho v Nastavení v části Soukromí a zabezpečení, Místní síť.";
-"%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Reproduktor %@ neodpovídá. Zkontrolujte, že je napájený a že je toto zařízení ve stejné síti Wi-Fi.";
+"%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Reproduktor %@ neodpovídá. Zkontrolujte, že má napájení a že je toto zařízení ve stejné síti Wi-Fi.";
 "Key %lld on %@ is empty." = "Předvolba %lld na reproduktoru %@ je prázdná.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Reproduktor %@ k tomu potřebuje novější verzi STR. Aktualizujte ho v aplikaci ST Reborn na počítači.";
 "%@ is switched off." = "Reproduktor %@ je vypnutý.";
