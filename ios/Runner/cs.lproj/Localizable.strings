@@ -30,8 +30,10 @@
 "Which key?" = "Která předvolba?";
 "How loud, from 0 to 100?" = "Jak nahlas, od 0 do 100?";
 "%@, key %lld" = "%@, předvolba %lld";
+"%@, key %lld (key %lld twice)" = "%@, předvolba %lld (předvolba %lld dvakrát)";
 "%@ starts on %@." = "%@ začíná hrát na reproduktoru %@.";
 "Key %lld starts on %@." = "Předvolba %lld začíná hrát na reproduktoru %@.";
+"Key %lld (key %lld twice) starts on %@." = "Předvolba %1$lld (předvolba %2$lld dvakrát) začíná hrát na reproduktoru %3$@.";
 "%@ is paused." = "Přehrávání na reproduktoru %@ je pozastavené.";
 "The music on %@ continues." = "Hudba na reproduktoru %@ hraje dál.";
 "Next track on %@." = "Další skladba na reproduktoru %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn nemá přístup k místní síti. Povolte ho v Nastavení v části Soukromí a zabezpečení, Místní síť.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Reproduktor %@ neodpovídá. Zkontrolujte, že má napájení a že je toto zařízení ve stejné síti Wi-Fi.";
 "Key %lld on %@ is empty." = "Předvolba %lld na reproduktoru %@ je prázdná.";
+"Key %lld (key %lld twice) on %@ is empty." = "Předvolba %1$lld (předvolba %2$lld dvakrát) na reproduktoru %3$@ je prázdná.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Reproduktor %@ k tomu potřebuje novější verzi STR. Aktualizujte ho v aplikaci ST Reborn na počítači.";
 "%@ is switched off." = "Reproduktor %@ je vypnutý.";
 "%@ is no longer on a key of %@." = "%@ už není na žádné předvolbě reproduktoru %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Předvolba 10";
 "Key 11" = "Předvolba 11";
 "Key 12" = "Předvolba 12";
+"Key 22" = "Předvolba 22";
+"Key 33" = "Předvolba 33";
+"Key 44" = "Předvolba 44";
+"Key 55" = "Předvolba 55";
+"Key 66" = "Předvolba 66";
+"Key 1 twice" = "Předvolba 1 dvakrát";
+"Key 2 twice" = "Předvolba 2 dvakrát";
+"Key 3 twice" = "Předvolba 3 dvakrát";
+"Key 4 twice" = "Předvolba 4 dvakrát";
+"Key 5 twice" = "Předvolba 5 dvakrát";
+"Key 6 twice" = "Předvolba 6 dvakrát";

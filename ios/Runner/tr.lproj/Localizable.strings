@@ -30,8 +30,10 @@
 "Which key?" = "Hangi tuş?";
 "How loud, from 0 to 100?" = "Ses ne kadar olsun, 0 ile 100 arasında?";
 "%@, key %lld" = "%@, tuş %lld";
+"%@, key %lld (key %lld twice)" = "%@, tuş %lld (tuş %lld iki kez)";
 "%@ starts on %@." = "%1$@, %2$@ hoparlöründe başlıyor.";
 "Key %lld starts on %@." = "Tuş %1$lld, %2$@ hoparlöründe başlıyor.";
+"Key %lld (key %lld twice) starts on %@." = "Tuş %1$lld (tuş %2$lld iki kez), %3$@ hoparlöründe başlıyor.";
 "%@ is paused." = "%@ duraklatıldı.";
 "The music on %@ continues." = "%@ hoparlöründe müzik devam ediyor.";
 "Next track on %@." = "%@ hoparlöründe sonraki parça.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn yerel ağı kullanamıyor. Ayarlar'da Gizlilik ve Güvenlik, Yerel Ağ altında izin ver.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ yanıt vermiyor. Hoparlörde elektrik olduğunu ve bu aygıtın aynı Wi-Fi ağında olduğunu kontrol et.";
 "Key %lld on %@ is empty." = "%2$@ hoparlöründe tuş %1$lld boş.";
+"Key %lld (key %lld twice) on %@ is empty." = "%3$@ hoparlöründe tuş %1$lld (tuş %2$lld iki kez) boş.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ için bu işlemde daha yeni bir STR sürümü gerekiyor. Bilgisayarındaki ST Reborn uygulamasıyla güncelle.";
 "%@ is switched off." = "%@ kapalı.";
 "%@ is no longer on a key of %@." = "%1$@ artık %2$@ hoparlörünün hiçbir tuşunda değil.";
@@ -63,3 +66,14 @@
 "Key 10" = "Tuş 10";
 "Key 11" = "Tuş 11";
 "Key 12" = "Tuş 12";
+"Key 22" = "Tuş 22";
+"Key 33" = "Tuş 33";
+"Key 44" = "Tuş 44";
+"Key 55" = "Tuş 55";
+"Key 66" = "Tuş 66";
+"Key 1 twice" = "Tuş 1 iki kez";
+"Key 2 twice" = "Tuş 2 iki kez";
+"Key 3 twice" = "Tuş 3 iki kez";
+"Key 4 twice" = "Tuş 4 iki kez";
+"Key 5 twice" = "Tuş 5 iki kez";
+"Key 6 twice" = "Tuş 6 iki kez";

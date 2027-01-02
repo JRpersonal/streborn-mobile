@@ -220,6 +220,12 @@ ATS setting apply to them.
   "WDR 2 Rheinland" (`ShortName`, iOS 17 or newer), as long as no other station
   has the same in its name. "WDR2", "WDR 2" and last "WDR" are all given to Siri,
   as far as the phrase budget has room.
+- The second row of keys is called 11, 22, 33, 44, 55 and 66 (`KeyName`), as on
+  the speaker's display and in the other apps: 11 is key 1 pressed twice. The
+  speaker itself is asked for slots 7 to 12. "Key 7", the former name, still
+  works, and so do 8, 9, 10 and 12; the Shortcuts app lists them last. "Key 11" is slot 7 now. Where
+  the name is shown it says "key 1 twice" as well, because the page of an older
+  speaker calls that key "7 (1 ×2)".
 - Phrases are translated in `AppShortcuts.strings`, everything else in
   `Localizable.strings`, in all 21 languages. Siri itself does not speak all
   of them (no Polish, Czech, Ukrainian, Lithuanian or Latvian); the Shortcuts app

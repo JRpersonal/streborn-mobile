@@ -30,8 +30,10 @@
 "Which key?" = "Kuris mygtukas?";
 "How loud, from 0 to 100?" = "Koks garsumas, nuo 0 iki 100?";
 "%@, key %lld" = "%@, mygtukas %lld";
+"%@, key %lld (key %lld twice)" = "%@, mygtukas %lld (mygtukas %lld du kartus)";
 "%@ starts on %@." = "%@ pradeda groti kolonėlėje %@.";
 "Key %lld starts on %@." = "Mygtukas %lld pradeda groti kolonėlėje %@.";
+"Key %lld (key %lld twice) starts on %@." = "Mygtukas %1$lld (mygtukas %2$lld du kartus) pradeda groti kolonėlėje %3$@.";
 "%@ is paused." = "Kolonėlė %@ pristabdyta.";
 "The music on %@ continues." = "Muzika kolonėlėje %@ groja toliau.";
 "Next track on %@." = "Kitas kūrinys kolonėlėje %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn negali naudoti vietinio tinklo. Leiskite tai nustatymuose: Privacy & Security, Local Network.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Kolonėlė %@ neatsako. Patikrinkite, ar ji gauna elektros maitinimą ir ar šis įrenginys prijungtas prie to paties Wi-Fi.";
 "Key %lld on %@ is empty." = "Mygtukas %lld kolonėlėje %@ tuščias.";
+"Key %lld (key %lld twice) on %@ is empty." = "Mygtukas %1$lld (mygtukas %2$lld du kartus) kolonėlėje %3$@ tuščias.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Kolonėlei %@ tam reikia naujesnės STR versijos. Atnaujinkite ją ST Reborn programa kompiuteryje.";
 "%@ is switched off." = "Kolonėlė %@ išjungta.";
 "%@ is no longer on a key of %@." = "%@ nebėra ant jokio kolonėlės %@ mygtuko.";
@@ -63,3 +66,14 @@
 "Key 10" = "Mygtukas 10";
 "Key 11" = "Mygtukas 11";
 "Key 12" = "Mygtukas 12";
+"Key 22" = "Mygtukas 22";
+"Key 33" = "Mygtukas 33";
+"Key 44" = "Mygtukas 44";
+"Key 55" = "Mygtukas 55";
+"Key 66" = "Mygtukas 66";
+"Key 1 twice" = "Mygtukas 1 du kartus";
+"Key 2 twice" = "Mygtukas 2 du kartus";
+"Key 3 twice" = "Mygtukas 3 du kartus";
+"Key 4 twice" = "Mygtukas 4 du kartus";
+"Key 5 twice" = "Mygtukas 5 du kartus";
+"Key 6 twice" = "Mygtukas 6 du kartus";

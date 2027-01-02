@@ -30,8 +30,10 @@
 "Which key?" = "Welke toets?";
 "How loud, from 0 to 100?" = "Hoe hard, van 0 tot 100?";
 "%@, key %lld" = "%@, toets %lld";
+"%@, key %lld (key %lld twice)" = "%@, toets %lld (toets %lld twee keer)";
 "%@ starts on %@." = "%@ start op %@.";
 "Key %lld starts on %@." = "Toets %lld start op %@.";
+"Key %lld (key %lld twice) starts on %@." = "Toets %1$lld (toets %2$lld twee keer) start op %3$@.";
 "%@ is paused." = "%@ is gepauzeerd.";
 "The music on %@ continues." = "De muziek op %@ gaat verder.";
 "Next track on %@." = "Volgend nummer op %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn mag het lokale netwerk niet gebruiken. Sta het toe in Instellingen onder Privacy en beveiliging, Lokaal netwerk.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ reageert niet. Controleer of de speaker stroom heeft en of dit apparaat op dezelfde wifi zit.";
 "Key %lld on %@ is empty." = "Toets %lld op %@ is leeg.";
+"Key %lld (key %lld twice) on %@ is empty." = "Toets %1$lld (toets %2$lld twee keer) op %3$@ is leeg.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ heeft hiervoor een nieuwere STR-versie nodig. Werk hem bij met de ST Reborn-app op je computer.";
 "%@ is switched off." = "%@ staat uit.";
 "%@ is no longer on a key of %@." = "%@ staat niet meer op een toets van %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Toets 10";
 "Key 11" = "Toets 11";
 "Key 12" = "Toets 12";
+"Key 22" = "Toets 22";
+"Key 33" = "Toets 33";
+"Key 44" = "Toets 44";
+"Key 55" = "Toets 55";
+"Key 66" = "Toets 66";
+"Key 1 twice" = "Toets 1 twee keer";
+"Key 2 twice" = "Toets 2 twee keer";
+"Key 3 twice" = "Toets 3 twee keer";
+"Key 4 twice" = "Toets 4 twee keer";
+"Key 5 twice" = "Toets 5 twee keer";
+"Key 6 twice" = "Toets 6 twee keer";

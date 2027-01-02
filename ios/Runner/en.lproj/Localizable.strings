@@ -30,8 +30,10 @@
 "Which key?" = "Which key?";
 "How loud, from 0 to 100?" = "How loud, from 0 to 100?";
 "%@, key %lld" = "%@, key %lld";
+"%@, key %lld (key %lld twice)" = "%@, key %lld (key %lld twice)";
 "%@ starts on %@." = "%@ starts on %@.";
 "Key %lld starts on %@." = "Key %lld starts on %@.";
+"Key %lld (key %lld twice) starts on %@." = "Key %lld (key %lld twice) starts on %@.";
 "%@ is paused." = "%@ is paused.";
 "The music on %@ continues." = "The music on %@ continues.";
 "Next track on %@." = "Next track on %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi.";
 "Key %lld on %@ is empty." = "Key %lld on %@ is empty.";
+"Key %lld (key %lld twice) on %@ is empty." = "Key %lld (key %lld twice) on %@ is empty.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer.";
 "%@ is switched off." = "%@ is switched off.";
 "%@ is no longer on a key of %@." = "%@ is no longer on a key of %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Key 10";
 "Key 11" = "Key 11";
 "Key 12" = "Key 12";
+"Key 22" = "Key 22";
+"Key 33" = "Key 33";
+"Key 44" = "Key 44";
+"Key 55" = "Key 55";
+"Key 66" = "Key 66";
+"Key 1 twice" = "Key 1 twice";
+"Key 2 twice" = "Key 2 twice";
+"Key 3 twice" = "Key 3 twice";
+"Key 4 twice" = "Key 4 twice";
+"Key 5 twice" = "Key 5 twice";
+"Key 6 twice" = "Key 6 twice";

@@ -30,8 +30,10 @@
 "Which key?" = "Hvilken knapp?";
 "How loud, from 0 to 100?" = "Hvor høyt, fra 0 til 100?";
 "%@, key %lld" = "%@, knapp %lld";
+"%@, key %lld (key %lld twice)" = "%@, knapp %lld (knapp %lld to ganger)";
 "%@ starts on %@." = "%@ starter på %@.";
 "Key %lld starts on %@." = "Knapp %lld starter på %@.";
+"Key %lld (key %lld twice) starts on %@." = "Knapp %1$lld (knapp %2$lld to ganger) starter på %3$@.";
 "%@ is paused." = "%@ er satt på pause.";
 "The music on %@ continues." = "Musikken på %@ fortsetter.";
 "Next track on %@." = "Neste låt på %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn får ikke bruke det lokale nettverket. Tillat det i Innstillinger under Personvern og sikkerhet, Lokalt nettverk.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ svarer ikke. Sjekk at høyttaleren har strøm og at denne enheten er på samme Wi-Fi.";
 "Key %lld on %@ is empty." = "Knapp %lld på %@ er tom.";
+"Key %lld (key %lld twice) on %@ is empty." = "Knapp %1$lld (knapp %2$lld to ganger) på %3$@ er tom.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ trenger en nyere STR-versjon til dette. Oppdater den med ST Reborn-appen på datamaskinen.";
 "%@ is switched off." = "%@ er slått av.";
 "%@ is no longer on a key of %@." = "%@ ligger ikke lenger på noen knapp på %@.";
@@ -63,3 +66,14 @@
 "Key 10" = "Knapp 10";
 "Key 11" = "Knapp 11";
 "Key 12" = "Knapp 12";
+"Key 22" = "Knapp 22";
+"Key 33" = "Knapp 33";
+"Key 44" = "Knapp 44";
+"Key 55" = "Knapp 55";
+"Key 66" = "Knapp 66";
+"Key 1 twice" = "Knapp 1 to ganger";
+"Key 2 twice" = "Knapp 2 to ganger";
+"Key 3 twice" = "Knapp 3 to ganger";
+"Key 4 twice" = "Knapp 4 to ganger";
+"Key 5 twice" = "Knapp 5 to ganger";
+"Key 6 twice" = "Knapp 6 to ganger";

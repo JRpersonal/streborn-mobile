@@ -153,7 +153,7 @@ void main() {
       expect(budget('perStation'), station);
       expect(budget('perSpeaker'), speaker);
       expect(budget('fixed'),
-          phrases.length - station - speaker - number + number * 12);
+          phrases.length - station - speaker - number + number * (12 + 5));
       expect(budget('limit'), lessThanOrEqualTo(900));
       // Six speakers with 71 named keys keep all of them.
       expect(budget('fixed') + 6 * speaker + 71 * station,
@@ -197,7 +197,8 @@ void main() {
         expect(about, isNot(matches(RegExp('[–—]| - '))), reason: lang);
         if (withoutSiri.contains(lang)) {
           final own = read(lang, 'Localizable');
-          for (final title in ['Play station or playlist', 'Louder', 'Play a key']) {
+          for (final title in
+              ['Play station or playlist', 'Louder', 'Play a key', 'Key 11']) {
             expect(about, contains(own[title]), reason: lang);
           }
           continue;
@@ -206,7 +207,7 @@ void main() {
         String said(String phrase) =>
             own[phrase]!.replaceAll(r'${applicationName}', 'ST Reborn');
         final lines = about.split('\n');
-        expect(lines, hasLength(5), reason: lang);
+        expect(lines, hasLength(6), reason: lang);
         expect(lines[0], contains('ST Reborn'), reason: lang);
         expect(lines[1], contains(said(station).replaceAll(r'${station}', 'Radio Paradise')),
             reason: lang);
@@ -214,6 +215,28 @@ void main() {
             reason: lang);
         expect(lines[4], contains(said(r'Play a station with ${applicationName}')),
             reason: lang);
+        final key = read(lang, 'Localizable')['Key 11']!;
+        expect(lines[5], startsWith(key), reason: lang);
+        expect(lines[5],
+            contains(said(r'Play ${number} with ${applicationName}').replaceAll(r'${number}', key)),
+            reason: lang);
+      }
+    });
+
+    test('the second row of keys is called 11 to 66', () {
+      final en = read('en', 'Localizable').keys;
+      for (final lang in phonePageLanguages) {
+        final own = read(lang, 'Localizable');
+        for (var n = 1; n <= 6; n++) {
+          expect(own['Key ${n * 11}'], own['Key 1']!.replaceAll('1', '${n * 11}'), reason: lang);
+          expect(own['Key $n twice'], contains('$n'), reason: lang);
+        }
+      }
+      // The former names, with the press below them. 11 is key 1 now.
+      final code = File('$siri/SpeakerIntents.swift').readAsStringSync();
+      for (final old in [7, 8, 9, 10, 12]) {
+        expect(en, contains('Key $old'));
+        expect(code, contains('title: "Key $old", subtitle: "Key ${old - 6} twice"'));
       }
     });
 

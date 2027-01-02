@@ -30,8 +30,10 @@
 "Which key?" = "どのキーですか？";
 "How loud, from 0 to 100?" = "音量はいくつにしますか？0から100で答えてください。";
 "%@, key %lld" = "%@、キー %lld";
+"%@, key %lld (key %lld twice)" = "%@、キー %lld（キー %lld を2回）";
 "%@ starts on %@." = "%2$@で%1$@の再生を始めます。";
 "Key %lld starts on %@." = "%2$@でキー %1$lld の再生を始めます。";
+"Key %lld (key %lld twice) starts on %@." = "%3$@でキー %1$lld（キー %2$lld を2回）の再生を始めます。";
 "%@ is paused." = "%@を一時停止しました。";
 "The music on %@ continues." = "%@で音楽を再開します。";
 "Next track on %@." = "%@で次の曲を再生します。";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Rebornはローカルネットワークを使えません。設定の「プライバシーとセキュリティ」の「ローカルネットワーク」で許可してください。";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@が応答しません。スピーカーの電源と、このデバイスが同じWi-Fiにつながっているかを確認してください。";
 "Key %lld on %@ is empty." = "%2$@のキー %1$lld は空です。";
+"Key %lld (key %lld twice) on %@ is empty." = "%3$@のキー %1$lld（キー %2$lld を2回）は空です。";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@にはより新しいSTRが必要です。パソコンのST Rebornアプリで更新してください。";
 "%@ is switched off." = "%@の電源は切れています。";
 "%@ is no longer on a key of %@." = "%1$@は%2$@のどのキーにもありません。";
@@ -63,3 +66,14 @@
 "Key 10" = "キー 10";
 "Key 11" = "キー 11";
 "Key 12" = "キー 12";
+"Key 22" = "キー 22";
+"Key 33" = "キー 33";
+"Key 44" = "キー 44";
+"Key 55" = "キー 55";
+"Key 66" = "キー 66";
+"Key 1 twice" = "キー 1 を2回";
+"Key 2 twice" = "キー 2 を2回";
+"Key 3 twice" = "キー 3 を2回";
+"Key 4 twice" = "キー 4 を2回";
+"Key 5 twice" = "キー 5 を2回";
+"Key 6 twice" = "キー 6 を2回";

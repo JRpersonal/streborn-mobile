@@ -331,6 +331,51 @@ final class SpeakerIntentTests: XCTestCase {
     XCTAssertEqual(speaker.commands, ["POST /api/play/3"])
   }
 
+  func testKey11IsKey1PressedTwice() async throws {
+    XCTAssertEqual((1...12).map(KeyName.number), [1, 2, 3, 4, 5, 6, 11, 22, 33, 44, 55, 66])
+    for slot in 1...12 {
+      let key = try XCTUnwrap(KeyNumber(rawValue: slot))
+      let shown = try XCTUnwrap(KeyNumber.caseDisplayRepresentations[key])
+      XCTAssertEqual(shown.title.key, "Key \(KeyName.number(of: slot))")
+      XCTAssertEqual(shown.subtitle?.key, KeyName.twice(slot).map { "Key \($0) twice" })
+    }
+    var i = PlayKeyIntent()
+    i.number = .key7
+    _ = try await i.perform()
+    i.number = .former7
+    _ = try await i.perform()
+    for key in [KeyNumber.key11, .key12, .former12] {
+      i.number = key
+      _ = try await i.perform()
+    }
+    XCTAssertEqual(
+      speaker.commands, [7, 7, 11, 12, 12].map { "POST /api/play/\($0)" },
+      "the speaker gets the slot")
+  }
+
+  func testTheFormerNamesOfKeys() throws {
+    let former: [KeyNumber] = [.former7, .former8, .former9, .former10, .former12]
+    XCTAssertEqual(former.map(\.slot), [7, 8, 9, 10, 12])
+    for key in former {
+      let shown = try XCTUnwrap(KeyNumber.caseDisplayRepresentations[key])
+      XCTAssertEqual(shown.title.key, "Key \(key.slot)")
+      XCTAssertEqual(shown.subtitle?.key, "Key \(key.slot - 6) twice")
+    }
+    let names = KeyNumber.allCases.compactMap { KeyNumber.caseDisplayRepresentations[$0]?.title.key }
+    XCTAssertEqual(names.count, 17)
+    XCTAssertEqual(Set(names).count, 17, "no name means two keys")
+  }
+
+  func testAStationSaysWhichKey() async throws {
+    let stations = try await StationQuery().suggestedEntities()
+    let shown = stations.map { s -> String in
+      guard var r = s.displayRepresentation.subtitle else { return "" }
+      r.locale = Locale(identifier: "de")
+      return String(localized: r)
+    }
+    XCTAssertEqual(shown, ["Küche, Taste 1", "Küche, Taste 33 (Taste 3 zweimal)"])
+  }
+
   func testPlayStation() async throws {
     let stations = try await StationQuery().suggestedEntities()
     XCTAssertEqual(stations.map(\.ref.name), ["News", "Jazz"])
@@ -417,6 +462,10 @@ final class SpeakerIntentTests: XCTestCase {
     XCTAssertEqual(r.key, "Key %lld on %@ is empty.")
     r.locale = Locale(identifier: "de")
     XCTAssertEqual(String(localized: r), "Taste 3 auf Küche ist leer.")
+    r = SpeakerFailure.emptyKey(7, "Küche").localizedStringResource
+    r.locale = Locale(identifier: "de")
+    XCTAssertEqual(String(localized: r), "Taste 11 (Taste 1 zweimal) auf Küche ist leer.")
+    r = SpeakerFailure.emptyKey(3, "Küche").localizedStringResource
     r.locale = Locale(identifier: "tr")
     XCTAssertEqual(String(localized: r), "Küche hoparlöründe tuş 3 boş.")
   }
@@ -427,11 +476,13 @@ final class SpeakerIntentTests: XCTestCase {
     let de = try XCTUnwrap(Bundle(path: path))
     let all: [SpeakerFailure] = [
       .noSpeakers, .notOnWifi("x"), .localNetworkDenied, .notAnswering("x"), .emptyKey(1, "x"),
+      .emptyKey(7, "x"),
       .needsUpdate("x"), .switchedOff("x"), .stationGone("y", "x"), .pairIncomplete("x"),
       .chooseInSpotify("x"), .musicServerOff, .refused("x"),
     ]
     let answers: [LocalizedStringResource] = [
       "\("x"), key \(1)", "\("y") starts on \("x").", "Key \(1) starts on \("x").",
+      "\("x"), key \(11) (key \(1) twice)", "Key \(11) (key \(1) twice) starts on \("x").",
       "\("x") is paused.", "The music on \("x") continues.", "Next track on \("x").",
       "Previous track on \("x").", "\("x") is off.", "\("x") is on.", "\("x") is at volume \(1).",
     ]

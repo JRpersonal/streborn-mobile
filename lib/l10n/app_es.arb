@@ -48,7 +48,7 @@
   "aboutTrademark": "«SoundTouch» y «Bose» son marcas registradas de Bose Corporation.",
   "aboutUnofficial": "ST Reborn es un proyecto comunitario no oficial, sin relación con Bose y sin su respaldo ni autorización.",
   "aboutAsIs": "Se ofrece tal cual, sin garantía de ningún tipo. Lo usas bajo tu propia responsabilidad.",
-  "aboutSiri": "Siri puede controlar tus altavoces si dices ST Reborn en la frase:\n«Reproduce Radio Paradise con ST Reborn»\n«Sube el volumen con ST Reborn»\nLa emisora tiene que estar en una tecla del altavoz. Di su nombre tal como aparece en la tecla en la app.\nSi la tienen varios altavoces, di «Reproduce una emisora con ST Reborn». Siri pregunta entonces cuál y muestra el altavoz. La app Atajos muestra en ST Reborn todo lo que Siri puede hacer.",
+  "aboutSiri": "Siri puede controlar tus altavoces si dices ST Reborn en la frase:\n«Reproduce Radio Paradise con ST Reborn»\n«Sube el volumen con ST Reborn»\nLa emisora tiene que estar en una tecla del altavoz. Di su nombre tal como aparece en la tecla en la app.\nSi la tienen varios altavoces, di «Reproduce una emisora con ST Reborn». Siri pregunta entonces cuál y muestra el altavoz. La app Atajos muestra en ST Reborn todo lo que Siri puede hacer.\nTecla 11 significa: presiona dos veces la tecla 1. Siri entiende «Reproduce Tecla 11 con ST Reborn».",
   "aboutPrivacy": "La aplicación controla altavoces de tu red local. La búsqueda de emisoras consulta el directorio radio-browser.info y algunas imágenes vienen de internet. Sin análisis, sin seguimiento, sin publicidad.",
   "aboutCopyright": "STR (SoundTouch Reborn), Copyright 2026 Jens Roggenfelder (JRpersonal). Con licencia Apache License 2.0.",
   "aboutRate": "Valorar ST Reborn",

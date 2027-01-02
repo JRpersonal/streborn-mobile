@@ -30,8 +30,10 @@
 "Which key?" = "Kura poga?";
 "How loud, from 0 to 100?" = "Cik skaļi, no 0 līdz 100?";
 "%@, key %lld" = "%@, poga %lld";
+"%@, key %lld (key %lld twice)" = "%@, poga %lld (poga %lld divreiz)";
 "%@ starts on %@." = "%@ sāk skanēt skaļrunī %@.";
 "Key %lld starts on %@." = "Poga %lld sāk skanēt skaļrunī %@.";
+"Key %lld (key %lld twice) starts on %@." = "Poga %1$lld (poga %2$lld divreiz) sāk skanēt skaļrunī %3$@.";
 "%@ is paused." = "Skaļrunis %@ ir pauzēts.";
 "The music on %@ continues." = "Mūzika skaļrunī %@ turpinās.";
 "Next track on %@." = "Nākamais ieraksts skaļrunī %@.";
@@ -44,6 +46,7 @@
 "ST Reborn may not use the local network. Allow it in Settings under Privacy & Security, Local Network." = "ST Reborn nedrīkst izmantot lokālo tīklu. Atļaujiet to iestatījumos: Privacy & Security, Local Network.";
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Skaļrunis %@ neatbild. Pārbaudiet, vai tam ir strāva un vai šī ierīce ir tajā pašā Wi-Fi tīklā.";
 "Key %lld on %@ is empty." = "Poga %lld skaļrunī %@ ir tukša.";
+"Key %lld (key %lld twice) on %@ is empty." = "Poga %1$lld (poga %2$lld divreiz) skaļrunī %3$@ ir tukša.";
 "%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Skaļrunim %@ šim nolūkam vajag jaunāku STR versiju. Atjauniniet to ar ST Reborn lietotni datorā.";
 "%@ is switched off." = "Skaļrunis %@ ir izslēgts.";
 "%@ is no longer on a key of %@." = "%@ vairs nav nevienā skaļruņa %@ pogā.";
@@ -63,3 +66,14 @@
 "Key 10" = "Poga 10";
 "Key 11" = "Poga 11";
 "Key 12" = "Poga 12";
+"Key 22" = "Poga 22";
+"Key 33" = "Poga 33";
+"Key 44" = "Poga 44";
+"Key 55" = "Poga 55";
+"Key 66" = "Poga 66";
+"Key 1 twice" = "Poga 1 divreiz";
+"Key 2 twice" = "Poga 2 divreiz";
+"Key 3 twice" = "Poga 3 divreiz";
+"Key 4 twice" = "Poga 4 divreiz";
+"Key 5 twice" = "Poga 5 divreiz";
+"Key 6 twice" = "Poga 6 divreiz";
