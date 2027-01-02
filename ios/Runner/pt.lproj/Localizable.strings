@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ não responde. Verifique se a caixa de som está na tomada e se este aparelho está no mesmo Wi-Fi.";
 "Key %lld on %@ is empty." = "O botão %lld de %@ está vazio.";
 "Key %lld (key %lld twice) on %@ is empty." = "O botão %1$lld (botão %2$lld duas vezes) de %3$@ está vazio.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ precisa de uma versão mais nova do STR para isso. Atualize-a com o app ST Reborn no seu computador.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@ precisa de uma versão mais nova do STR para isso. Abra a caixa de som no ST Reborn e inicie a atualização em Mais, Atualização de software. Se não a encontrar lá, use o app ST Reborn no computador.";
 "%@ is switched off." = "%@ está desligada.";
 "%@ is no longer on a key of %@." = "%@ não está mais em nenhum botão de %@.";
 "The other speaker of the stereo pair %@ does not answer." = "A outra caixa de som do par estéreo %@ não responde.";

@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ ne répond pas. Vérifiez que l'enceinte est branchée et que cet appareil est sur le même Wi-Fi.";
 "Key %lld on %@ is empty." = "La touche %lld de %@ est vide.";
 "Key %lld (key %lld twice) on %@ is empty." = "La touche %1$lld (touche %2$lld deux fois) de %3$@ est vide.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ a besoin d'une version plus récente de STR pour cela. Mettez-la à jour avec l'application ST Reborn sur votre ordinateur.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@ a besoin d'une version plus récente de STR pour cela. Ouvrez l'enceinte dans ST Reborn et lancez la mise à jour sous Plus, Mise à jour du logiciel. Si vous ne la trouvez pas, utilisez l'application ST Reborn sur votre ordinateur.";
 "%@ is switched off." = "%@ est éteinte.";
 "%@ is no longer on a key of %@." = "%@ n'est plus sur une touche de %@.";
 "The other speaker of the stereo pair %@ does not answer." = "L'autre enceinte de la paire stéréo %@ ne répond pas.";

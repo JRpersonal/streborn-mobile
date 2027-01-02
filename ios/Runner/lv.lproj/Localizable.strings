@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Skaļrunis %@ neatbild. Pārbaudiet, vai tam ir strāva un vai šī ierīce ir tajā pašā Wi-Fi tīklā.";
 "Key %lld on %@ is empty." = "Poga %lld skaļrunī %@ ir tukša.";
 "Key %lld (key %lld twice) on %@ is empty." = "Poga %1$lld (poga %2$lld divreiz) skaļrunī %3$@ ir tukša.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Skaļrunim %@ šim nolūkam vajag jaunāku STR versiju. Atjauniniet to ar ST Reborn lietotni datorā.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "Skaļrunim %@ šim nolūkam vajag jaunāku STR versiju. Atveriet to lietotnē ST Reborn un sāciet atjaunināšanu sadaļā Vairāk, Programmatūras atjauninājums. Ja to tur neatrodat, izmantojiet ST Reborn lietotni datorā.";
 "%@ is switched off." = "Skaļrunis %@ ir izslēgts.";
 "%@ is no longer on a key of %@." = "%@ vairs nav nevienā skaļruņa %@ pogā.";
 "The other speaker of the stereo pair %@ does not answer." = "Otrs stereo pāra %@ skaļrunis neatbild.";

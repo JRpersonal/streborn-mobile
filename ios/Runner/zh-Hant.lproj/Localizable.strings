@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ 沒有回應。請檢查喇叭是否通電，以及這部裝置是否連上同一個 Wi-Fi。";
 "Key %lld on %@ is empty." = "%2$@ 的預設鍵 %1$lld 是空的。";
 "Key %lld (key %lld twice) on %@ is empty." = "%3$@ 的預設鍵 %1$lld（預設鍵 %2$lld 按兩次）是空的。";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ 需要較新的 STR 版本才能這樣做。請用電腦上的 ST Reborn App 更新。";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@ 需要較新的 STR 版本才能這樣做。請在 ST Reborn 裡打開這台喇叭，在「更多」的「軟體更新」裡開始更新。如果那裡沒有，請用電腦上的 ST Reborn App。";
 "%@ is switched off." = "%@ 已關閉。";
 "%@ is no longer on a key of %@." = "%1$@ 已不在 %2$@ 的任何預設鍵上。";
 "The other speaker of the stereo pair %@ does not answer." = "立體聲組合 %@ 的另一台喇叭沒有回應。";

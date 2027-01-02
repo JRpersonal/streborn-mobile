@@ -200,7 +200,7 @@ extension SpeakerFailure: CustomLocalizedStringResourceConvertible {
       }
       return "Key \(key) on \(name) is empty."
     case .needsUpdate(let name):
-      return "\(name) needs a newer STR version for this. Update it with the ST Reborn app on your computer."
+      return "\(name) needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer."
     case .switchedOff(let name):
       return "\(name) is switched off."
     case .stationGone(let station, let name):

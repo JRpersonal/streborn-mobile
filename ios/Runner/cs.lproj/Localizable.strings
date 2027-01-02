@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Reproduktor %@ neodpovídá. Zkontrolujte, že má napájení a že je toto zařízení ve stejné síti Wi-Fi.";
 "Key %lld on %@ is empty." = "Předvolba %lld na reproduktoru %@ je prázdná.";
 "Key %lld (key %lld twice) on %@ is empty." = "Předvolba %1$lld (předvolba %2$lld dvakrát) na reproduktoru %3$@ je prázdná.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Reproduktor %@ k tomu potřebuje novější verzi STR. Aktualizujte ho v aplikaci ST Reborn na počítači.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "Reproduktor %@ k tomu potřebuje novější verzi STR. Otevřete ho v ST Reborn a spusťte aktualizaci v části Více, Aktualizace softwaru. Pokud ji tam nenajdete, použijte aplikaci ST Reborn na počítači.";
 "%@ is switched off." = "Reproduktor %@ je vypnutý.";
 "%@ is no longer on a key of %@." = "%@ už není na žádné předvolbě reproduktoru %@.";
 "The other speaker of the stereo pair %@ does not answer." = "Druhý reproduktor stereo páru %@ neodpovídá.";

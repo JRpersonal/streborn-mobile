@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ ei vastaa. Tarkista, että kaiutin saa virtaa ja että tämä laite on samassa Wi-Fi-verkossa.";
 "Key %lld on %@ is empty." = "Painike %lld kaiuttimessa %@ on tyhjä.";
 "Key %lld (key %lld twice) on %@ is empty." = "Painike %1$lld (painike %2$lld kahdesti) kaiuttimessa %3$@ on tyhjä.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ tarvitsee tähän uudemman STR-version. Päivitä se tietokoneesi ST Reborn -sovelluksella.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@ tarvitsee tähän uudemman STR-version. Avaa kaiutin ST Reborn -sovelluksessa ja käynnistä päivitys kohdasta Lisää, Ohjelmistopäivitys. Jos et löydä sitä sieltä, käytä tietokoneen ST Reborn -sovellusta.";
 "%@ is switched off." = "%@ on sammutettu.";
 "%@ is no longer on a key of %@." = "%@ ei ole enää missään kaiuttimen %@ painikkeessa.";
 "The other speaker of the stereo pair %@ does not answer." = "Stereoparin %@ toinen kaiutin ei vastaa.";

@@ -240,6 +240,19 @@ void main() {
       }
     });
 
+    test('"needs a newer STR" names the update card as the page does', () {
+      for (final lang in {'en', ...phonePageLanguages}) {
+        final arb = jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
+            as Map<String, dynamic>;
+        final said = read(lang, 'Localizable')
+            .entries
+            .singleWhere((e) => e.key.startsWith('%@ needs a newer STR'))
+            .value;
+        expect(said, contains(arb['agentUpdateOpen'] as String), reason: lang);
+        expect(said, isNot(matches(RegExp('[–—]| - '))), reason: lang);
+      }
+    });
+
     test('every fixed text in the code has a translation, and no other', () {
       final known = read('en', 'Localizable').keys.toSet();
       // Interpolated texts turn into %@ or %lld; which one, the count of

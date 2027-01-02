@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ لا تستجيب. تأكّد من أن السمّاعة موصولة بالكهرباء وأن هذا الجهاز على شبكة Wi-Fi نفسها.";
 "Key %lld on %@ is empty." = "الزر %lld على %@ فارغ.";
 "Key %lld (key %lld twice) on %@ is empty." = "الزر %1$lld (الزر %2$lld مرتين) على %3$@ فارغ.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "تحتاج %@ إلى إصدار أحدث من STR لهذا الأمر. حدّثها باستخدام تطبيق ST Reborn على الكمبيوتر.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "تحتاج %@ إلى إصدار أحدث من STR لهذا الأمر. افتح السمّاعة في ST Reborn وابدأ التحديث من المزيد، تحديث البرنامج. إن لم تجده هناك، فاستخدم تطبيق ST Reborn على حاسوبك.";
 "%@ is switched off." = "%@ مطفأة.";
 "%@ is no longer on a key of %@." = "لم يعد %@ على أي زر من أزرار %@.";
 "The other speaker of the stereo pair %@ does not answer." = "السمّاعة الأخرى في الزوج الستيريو %@ لا تستجيب.";
