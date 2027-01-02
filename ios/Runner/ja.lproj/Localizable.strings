@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@が応答しません。スピーカーの電源と、このデバイスが同じWi-Fiにつながっているかを確認してください。";
 "Key %lld on %@ is empty." = "%2$@のキー %1$lld は空です。";
 "Key %lld (key %lld twice) on %@ is empty." = "%3$@のキー %1$lld（キー %2$lld を2回）は空です。";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@にはより新しいSTRが必要です。パソコンのST Rebornアプリで更新してください。";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@にはより新しいSTRが必要です。ST Rebornでこのスピーカーを開き、「その他」の「ソフトウェア更新」から更新を始めてください。見つからない場合は、パソコンのST Rebornアプリを使ってください。";
 "%@ is switched off." = "%@の電源は切れています。";
 "%@ is no longer on a key of %@." = "%1$@は%2$@のどのキーにもありません。";
 "The other speaker of the stereo pair %@ does not answer." = "ステレオペア%@のもう片方のスピーカーが応答しません。";

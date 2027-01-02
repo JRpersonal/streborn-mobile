@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Głośnik %@ nie odpowiada. Sprawdź, czy ma zasilanie i czy to urządzenie jest w tej samej sieci Wi-Fi.";
 "Key %lld on %@ is empty." = "Przycisk %lld na głośniku %@ jest pusty.";
 "Key %lld (key %lld twice) on %@ is empty." = "Przycisk %1$lld (przycisk %2$lld dwa razy) na głośniku %3$@ jest pusty.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Głośnik %@ potrzebuje do tego nowszej wersji STR. Zaktualizuj go w aplikacji ST Reborn na komputerze.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "Głośnik %@ potrzebuje do tego nowszej wersji STR. Otwórz go w ST Reborn i uruchom aktualizację w sekcji Więcej, Aktualizacja oprogramowania. Jeśli jej tam nie ma, użyj aplikacji ST Reborn na komputerze.";
 "%@ is switched off." = "Głośnik %@ jest wyłączony.";
 "%@ is no longer on a key of %@." = "%@ nie jest już na żadnym przycisku głośnika %@.";
 "The other speaker of the stereo pair %@ does not answer." = "Drugi głośnik pary stereo %@ nie odpowiada.";

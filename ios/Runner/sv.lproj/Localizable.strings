@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "%@ svarar inte. Kontrollera att högtalaren har ström och att den här enheten är på samma wifi.";
 "Key %lld on %@ is empty." = "Knapp %lld på %@ är tom.";
 "Key %lld (key %lld twice) on %@ is empty." = "Knapp %1$lld (knapp %2$lld två gånger) på %3$@ är tom.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "%@ behöver en nyare STR-version för det här. Uppdatera den med ST Reborn-appen på din dator.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "%@ behöver en nyare STR-version för det här. Öppna högtalaren i ST Reborn och starta uppdateringen under Mer, Programuppdatering. Hittar du den inte där använder du appen ST Reborn på datorn.";
 "%@ is switched off." = "%@ är avstängd.";
 "%@ is no longer on a key of %@." = "%@ finns inte längre på någon knapp på %@.";
 "The other speaker of the stereo pair %@ does not answer." = "Den andra högtalaren i stereoparet %@ svarar inte.";

@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Колонка %@ не відповідає. Перевірте, чи є в неї живлення і чи цей пристрій у тій самій мережі Wi-Fi.";
 "Key %lld on %@ is empty." = "Кнопка %lld на колонці %@ порожня.";
 "Key %lld (key %lld twice) on %@ is empty." = "Кнопка %1$lld (кнопка %2$lld двічі) на колонці %3$@ порожня.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Колонці %@ для цього потрібна новіша версія STR. Оновіть її за допомогою застосунку ST Reborn на комп'ютері.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "Колонці %@ для цього потрібна новіша версія STR. Відкрийте її в ST Reborn і запустіть оновлення в розділі Більше, Оновлення програми. Якщо його там немає, скористайтеся застосунком ST Reborn на комп'ютері.";
 "%@ is switched off." = "Колонку %@ вимкнено.";
 "%@ is no longer on a key of %@." = "%@ більше немає на жодній кнопці колонки %@.";
 "The other speaker of the stereo pair %@ does not answer." = "Інша колонка стереопари %@ не відповідає.";

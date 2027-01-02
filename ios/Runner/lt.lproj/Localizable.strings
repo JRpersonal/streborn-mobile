@@ -47,7 +47,7 @@
 "%@ does not answer. Check that the speaker has power and that this device is in the same Wi-Fi." = "Kolonėlė %@ neatsako. Patikrinkite, ar ji gauna elektros maitinimą ir ar šis įrenginys prijungtas prie to paties Wi-Fi.";
 "Key %lld on %@ is empty." = "Mygtukas %lld kolonėlėje %@ tuščias.";
 "Key %lld (key %lld twice) on %@ is empty." = "Mygtukas %1$lld (mygtukas %2$lld du kartus) kolonėlėje %3$@ tuščias.";
-"%@ needs a newer STR version for this. Update it with the ST Reborn app on your computer." = "Kolonėlei %@ tam reikia naujesnės STR versijos. Atnaujinkite ją ST Reborn programa kompiuteryje.";
+"%@ needs a newer STR version for this. Open the speaker in ST Reborn and start the update under More, Software update. If you do not find it there, use the ST Reborn app on your computer." = "Kolonėlei %@ tam reikia naujesnės STR versijos. Atidarykite ją programoje ST Reborn ir paleiskite atnaujinimą skiltyje Daugiau, Programinės įrangos atnaujinimas. Jei jo ten nerandate, naudokite ST Reborn programą kompiuteryje.";
 "%@ is switched off." = "Kolonėlė %@ išjungta.";
 "%@ is no longer on a key of %@." = "%@ nebėra ant jokio kolonėlės %@ mygtuko.";
 "The other speaker of the stereo pair %@ does not answer." = "Kita stereo poros %@ kolonėlė neatsako.";
